@@ -189,3 +189,11 @@
 .pn-root .pn-host .sl-actions .outline-button, .pn-root .pn-host .sb-tools .outline-button { min-height: 52px; border: 2px solid var(--border); background: var(--surface); box-shadow: 0 4px 0 var(--border); color: var(--navy); }
 .pn-root .pn-host .sl-actions .outline-button[aria-pressed="true"], .pn-root .pn-host .sb-tools .outline-button[aria-pressed="true"] { border-color: var(--teal); background: var(--selected); box-shadow: 0 4px 0 var(--teal); color: var(--teal-shade); }
 .pn-root .pn-host .sl-actions .outline-button:disabled { background: var(--page); border-color: var(--subtle); box-shadow: 0 4px 0 var(--subtle); color: #6D8393; }
+
+/* touch targets: the scene's small hotspots get a translucent halo that is also the hit area (each one has a full-size button in the sheet as well) */
+.pn-root .pn-host .al-gap { min-width: 44px; }
+.pn-root .pn-host :is(.sl-tir, .sl-res).is-target { paint-order: stroke; stroke: rgba(255, 255, 255, .3); stroke-width: 44px; stroke-linejoin: round; }
+.pn-root .pn-host .sl-scissors.is-target circle { paint-order: stroke; stroke: rgba(245, 183, 94, .45); stroke-width: 36px; }
+.pn-root .pn-host .sl-scissors.is-target text { fill: var(--orange); }
+.pn-root .pn-host .sl-scissors.is-done circle { stroke: var(--orange-shade); fill: #1E3D57; }
+.pn-root .pn-host .sl-scissors.is-done text { fill: var(--orange); }

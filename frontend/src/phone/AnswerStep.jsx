@@ -1,0 +1,63 @@
+import {useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
+import {hapticCorrect, hapticWrong} from './haptics.js';
+import FeedbackSheet from './FeedbackSheet.jsx';
+
+export function StepShell({chip, tone = 'teal', title, children}) {
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus({preventScroll: true}); window.scrollTo({top: 0, behavior: 'instant'}); }, []);
+  return <div className="pn-step">
+    <span className={`pn-chip-label pn-chip-label--${tone}`}>{chip}</span>
+    <h1 className="pn-h1" ref={heading} tabIndex={-1}>{title}</h1>
+    {children}
+  </div>;
+}
+
+/**
+ * Pick, press Check, read the verdict. Used for the lesson questions and for the explorer
+ * lessons' predictions. `submit(choice)` records through the existing progress calls and answers {ok, xp}.
+ */
+export function AnswerStep({dock, chip, tone, title, lead, diagram, options, correctIndex, savedCorrect, submit, right: rightCopy, wrong: wrongCopy, onContinue, continueLabel, lockWrong = false, wrongTitle = 'Not quite'}) {
+  const [selected, setSelected] = useState(savedCorrect ? correctIndex : null);
+  const [phase, setPhase] = useState(savedCorrect ? 'right' : 'choose');
+  const [tries, setTries] = useState(0);
+  const [xp, setXp] = useState(0);
+  const already = savedCorrect && tries === 0;
+  function check() {
+    if (selected === null) return;
+    const result = submit(selected);
+    setTries(tries + 1);
+    setXp(result.xp);
+    setPhase(result.ok ? 'right' : 'wrong');
+    if (result.ok) hapticCorrect(); else hapticWrong();
+  }
+  const reveal = lockWrong && phase === 'wrong';
+  const verdict = i => phase === 'choose' ? (selected === i ? 'is-selected' : '') : reveal && i === correctIndex ? 'is-right' : i === selected ? (phase === 'right' ? 'is-right' : 'is-wrong') : '';
+  const locked = phase !== 'choose';
+  return <>
+    <StepShell chip={chip} tone={tone} title={title}>
+      {lead}
+      {diagram}
+      <div role="group" aria-label="Answers" className="pn-answers">
+        {options.map((option, i) => <button key={option} type="button" aria-pressed={selected === i} disabled={locked} className={`pn-answer ${verdict(i)}`} onClick={() => setSelected(i)}>
+          <span>{option}</span>
+          {phase !== 'choose' && (i === selected || (reveal && i === correctIndex)) && <Mark right={phase === 'right' || i === correctIndex}/>}
+        </button>)}
+      </div>
+    </StepShell>
+    {dock && createPortal(phase === 'choose'
+      ? <footer className="pn-footer"><button type="button" className="pn-btn pn-btn--teal" disabled={selected === null} onClick={check}>Check</button></footer>
+      : <FeedbackSheet right={phase === 'right'} xp={phase === 'right' ? xp : 0}
+          title={phase === 'right' ? (already ? 'You answered this correctly' : tries === 1 ? 'Right on the first try' : 'Correct') : wrongTitle}
+          text={phase === 'right' ? rightCopy : wrongCopy}
+          actionLabel={phase === 'right' || lockWrong ? continueLabel : 'Try again'}
+          onAction={phase === 'right' || lockWrong ? onContinue : () => { setSelected(null); setPhase('choose'); }}/>, dock)}
+  </>;
+}
+
+function Mark({right}) {
+  return right
+    ? <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>;
+}
+

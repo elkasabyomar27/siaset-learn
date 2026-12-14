@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {Suspense, useEffect, useRef} from 'react';
 import {Link, useLocation} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
 import {useTeacherStatus} from '../classroom/api.js';
@@ -80,4 +80,14 @@ export function TabBar({started}) {
       <span className="pn-tab-icon"><Icon size={22}/></span>{label}
     </Link>; })}
   </nav>;
+}
+
+export const Loading = () => <main className="pn-note-page" aria-busy="true"><p role="status" className="pn-note">Setting up the bench…</p></main>;
+
+/** Screen with the bottom tab bar. */
+export function Framed({started = true, children}) {
+  return <div className="pn-frame">
+    <div className="pn-main" id="main-content" tabIndex={-1}><Suspense fallback={<Loading/>}>{children}</Suspense></div>
+    <TabBar started={started}/>
+  </div>;
 }

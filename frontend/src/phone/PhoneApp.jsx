@@ -4,38 +4,28 @@ import {useAuth} from '../auth/AuthProvider.jsx';
 import {useProgress} from '../features/transposable-elements/useProgress.js';
 import WorkspaceShell from '../ui/WorkspaceShell.jsx';
 import Landing from '../ui/Landing.jsx';
-import ReviewWorkspace from '../ui/ReviewWorkspace.jsx';
 import './phone.css';
 import './station.css';
-import {FontLoader, StatsStrip, TabBar, XpSync} from './chrome.jsx';
+import './screens.css';
+import {FontLoader, Framed, Loading, StatsStrip, XpSync} from './chrome.jsx';
 import LearnPath, {hasOpenedPath} from './LearnPath.jsx';
 import PhoneLesson from './LessonPlayer.jsx';
 import MeSummary from './MeSummary.jsx';
+import PhoneLab from './PhoneLab.jsx';
+import PhoneNotebook from './PhoneNotebook.jsx';
+import PhonePractice from './PhonePractice.jsx';
 import PhoneStation, {StationBar} from './PhoneStation.jsx';
 import {LabFrame} from './ActivityHost.jsx';
 import {useXp} from './xp.js';
 
 // Screens that have not been redesigned yet render their existing component inside the phone shell.
-const LabRoom = lazy(() => import('../ui/LabRoom.jsx'));
 const Account = lazy(() => import('../auth/Account.jsx'));
 const Sandbox = lazy(() => import('../features/transposable-elements/Sandbox.jsx'));
-const Assessment = lazy(() => import('../features/transposable-elements/Assessment.jsx'));
-const ProgressDashboard = lazy(() => import('../features/transposable-elements/ProgressDashboard.jsx'));
 const Teach = lazy(() => import('../classroom/Teach.jsx'));
 const TeacherApprove = lazy(() => import('../classroom/TeacherApprove.jsx'));
 const MyClasses = lazy(() => import('../classroom/MyClasses.jsx'));
 const QuizHost = lazy(() => import('../classroom/QuizHost.jsx'));
 const QuizPlay = lazy(() => import('../classroom/QuizPlay.jsx'));
-
-const Loading = () => <main className="pn-note-page" aria-busy="true"><p role="status" className="pn-note">Setting up the bench…</p></main>;
-
-/** Screen with the bottom tab bar. */
-function Framed({started = true, children}) {
-  return <div className="pn-frame">
-    <div className="pn-main" id="main-content" tabIndex={-1}><Suspense fallback={<Loading/>}>{children}</Suspense></div>
-    <TabBar started={started}/>
-  </div>;
-}
 
 /** An existing screen, shown unchanged under a slim phone top bar. */
 function Legacy({children, extra}) {
@@ -95,16 +85,16 @@ export default function PhoneApp() {
       <Route path="/learn/transposable-elements" element={<Framed><LearnPath/></Framed>}/>
       <Route path="/learn/dna-extraction" element={<Framed><LearnPath/></Framed>}/>
       <Route path="/learn/bench-workflow" element={<Framed><LearnPath/></Framed>}/>
-      <Route path="/learn/transposable-elements/assessment" element={<Legacy><ReviewWorkspace><Assessment/></ReviewWorkspace></Legacy>}/>
-      <Route path="/learn/transposable-elements/progress" element={<Legacy><ReviewWorkspace><ProgressDashboard/></ReviewWorkspace></Legacy>}/>
+      <Route path="/learn/transposable-elements/assessment" element={<PhonePractice/>}/>
+      <Route path="/learn/transposable-elements/progress" element={<PhoneNotebook/>}/>
       <Route path="/learn/transposable-elements/:topicId" element={lessonRoute('transposable-elements')}/>
       <Route path="/learn/dna-extraction/:topicId" element={lessonRoute('dna-extraction')}/>
       <Route path="/learn/bench-workflow/:topicId" element={lessonRoute('bench-workflow')}/>
       <Route path="/lab/transposable-elements" element={lessonRoute(null)}/>
       <Route path="/lab/transposable-elements/sandbox" element={<SandboxScreen/>}/>
-      <Route path="/lab" element={<Legacy><LabRoom/></Legacy>}/>
-      <Route path="/practice" element={<Legacy><ReviewWorkspace><Assessment/></ReviewWorkspace></Legacy>}/>
-      <Route path="/notebook" element={<Legacy><ReviewWorkspace><ProgressDashboard/></ReviewWorkspace></Legacy>}/>
+      <Route path="/lab" element={<PhoneLab/>}/>
+      <Route path="/practice" element={<PhonePractice/>}/>
+      <Route path="/notebook" element={<PhoneNotebook/>}/>
       <Route path="/account" element={<AccountScreen keyName="account"/>}/>
       <Route path="/auth/callback" element={<AccountScreen keyName="callback"/>}/>
       <Route path="/auth/recovery" element={<AccountScreen keyName="recovery"/>}/>
