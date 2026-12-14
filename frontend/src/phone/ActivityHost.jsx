@@ -47,12 +47,22 @@ export const hasActivity = lessonId => lessonId in activities;
 
 /**
  * The wrapper classes reproduce the page context the legacy components' stylesheets expect
- * (data-page, .lab-shell, .laboratory, .lesson-body), so they look and behave as on desktop.
- * Wide experiments scroll sideways inside this box instead of widening the page.
+ * (data-page, .lab-shell, .laboratory, .lesson-body). The phone stylesheet then flattens those wrappers
+ * (display: contents) so the experiment's own section becomes the station: header text on navy,
+ * the visual in a card, the controls in the white sheet.
  */
+export function Host({children, wide = false}) {
+  return <div className={`pn-host${wide ? ' pn-host--lab' : ''}`}>{children}</div>;
+}
+
+/** Wraps any hands-on component in the context its stylesheets expect (used by the sandbox route). */
+export function LabFrame({children, page = 'lab'}) {
+  return <Host wide><div className="app workspace-shell lab-shell" data-surface="immersive" data-page={page} data-guided-lab="true" data-workbench="true"><div className="lab-page">{children}</div></div></Host>;
+}
+
 export default function ActivityHost({lessonId, laboratory = false}) {
   const render = activities[lessonId];
-  if (laboratory) return <div className="pn-activity pn-activity--lab"><div className="app workspace-shell lab-shell" data-surface="immersive" data-page="lab" data-guided-lab="true" data-workbench="true"><div className="lab-page"><Laboratory/></div></div></div>;
+  if (laboratory) return <LabFrame><Laboratory/></LabFrame>;
   if (!render) return <p className="pn-note">This station has no hands-on activity.</p>;
-  return <div className="pn-activity"><div className="app workspace-shell lab-shell" data-surface="academic" data-page="lesson"><div className="lab-page"><main className="laboratory lessons"><article className="panel lesson-body">{render()}</article></main></div></div></div>;
+  return <Host><div className="app workspace-shell lab-shell" data-surface="academic" data-page="lesson"><div className="lab-page"><main className="laboratory lessons"><article className="panel lesson-body">{render()}</article></main></div></div></Host>;
 }

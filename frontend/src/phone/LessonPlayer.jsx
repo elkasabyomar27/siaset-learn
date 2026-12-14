@@ -17,6 +17,7 @@ import {xpStore} from './xp.js';
 import {hapticCorrect, hapticWrong} from './haptics.js';
 import FeedbackSheet from './FeedbackSheet.jsx';
 import StationComplete from './StationComplete.jsx';
+import PhoneStation from './PhoneStation.jsx';
 import {Close} from './icons.jsx';
 
 const ActivityHost = lazy(() => import('./ActivityHost.jsx'));
@@ -133,13 +134,13 @@ function Mark({right}) {
     : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>;
 }
 
-function ActivityStep({topic, lesson, chip, done}) {
+function ActivityStep({topic, lesson, done}) {
   const lab = topic.learning?.kind === 'laboratory';
-  return <StepShell chip={chip} tone="amber" title={lab ? topic.title : (activityFor(topic.id) ?? 'Try it yourself')}>
-    <p className="pn-lede">{lab ? 'Do each step yourself, then save the lab.' : 'Use the bench below. Everything here works exactly as on the full site.'}</p>
-    <Suspense fallback={<p className="pn-note" role="status">Setting up the bench…</p>}><ActivityHost lessonId={lesson?.id} laboratory={lab}/></Suspense>
-    {lab && !done && <p className="pn-note">Finish the lab and press Save to unlock the next step.</p>}
-  </StepShell>;
+  const activity = activityFor(topic.id);
+  return <PhoneStation title={lab ? topic.title : (challengeFor(topic.id) ?? topic.title)} chip={lab || !activity ? 'Hands-on lab' : `Hands-on: ${activity}`}>
+    {lab && !done && <p className="pn-station-note">Finish the lab and press Save to unlock the next step.</p>}
+    <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><ActivityHost lessonId={lesson?.id} laboratory={lab}/></Suspense>
+  </PhoneStation>;
 }
 
 function MoreStep({topic, lesson, chip, onReset}) {
@@ -229,7 +230,7 @@ function Player({topic}) {
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
     }
-    case 'activity': body = <ActivityStep topic={topic} lesson={lesson} chip={chip} done={complete}/>; break;
+    case 'activity': body = <ActivityStep topic={topic} lesson={lesson} done={complete}/>; break;
     case 'question': {
       const question = lesson[step.kind];
       body = <AnswerStep key={step.id} dock={dock} chip={chip} tone={step.kind === 'exercise' ? 'teal' : 'amber'} title={question.question} options={question.options} correctIndex={question.correct}
@@ -244,7 +245,8 @@ function Player({topic}) {
   }
   const ownsFooter = step.type === 'question' || (step.type === 'variant' && isExplorerLesson(lesson));
   const canContinue = gatePassed(step, context);
-  return <div className="pn-lesson">
+  const station = step.type === 'activity';
+  return <div className={`pn-lesson${station ? ' pn-lesson--station' : ''}`}>
     <header className="pn-lesson-top">
       <Link to={module.basePath} className="pn-close" aria-label="Close lesson"><Close size={22} stroke="#526B7C"/></Link>
       <div className="pn-bar pn-bar--lesson" role="progressbar" aria-label="Lesson progress" aria-valuenow={at} aria-valuemin={0} aria-valuemax={steps.length}><span style={{width: `${at / steps.length * 100}%`}}/></div>

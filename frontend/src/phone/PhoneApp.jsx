@@ -6,10 +6,13 @@ import WorkspaceShell from '../ui/WorkspaceShell.jsx';
 import Landing from '../ui/Landing.jsx';
 import ReviewWorkspace from '../ui/ReviewWorkspace.jsx';
 import './phone.css';
+import './station.css';
 import {FontLoader, StatsStrip, TabBar, XpSync} from './chrome.jsx';
 import LearnPath, {hasOpenedPath} from './LearnPath.jsx';
 import PhoneLesson from './LessonPlayer.jsx';
 import MeSummary from './MeSummary.jsx';
+import PhoneStation, {StationBar} from './PhoneStation.jsx';
+import {LabFrame} from './ActivityHost.jsx';
 import {useXp} from './xp.js';
 
 // Screens that have not been redesigned yet render their existing component inside the phone shell.
@@ -60,6 +63,16 @@ function Home() {
   </div>;
 }
 
+/** The free sandbox in the station layout: close goes back to the lab, nothing here records progress. */
+function SandboxScreen() {
+  return <div className="pn-station-page">
+    <StationBar closeTo="/lab" label="Free bench · never records progress"/>
+    <PhoneStation title="Your DNA playground" chip="Hands-on: Sandbox">
+      <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><LabFrame><Sandbox/></LabFrame></Suspense>
+    </PhoneStation>
+  </div>;
+}
+
 function NotFound() {
   return <Framed><main className="pn-note-page"><p className="pn-code">404</p><h1 className="pn-h1">This sample went missing.</h1><p className="pn-body">The page you asked for is not on any bench.</p><Link className="pn-btn pn-btn--teal" to="/learn">Back to the path</Link></main></Framed>;
 }
@@ -88,7 +101,7 @@ export default function PhoneApp() {
       <Route path="/learn/dna-extraction/:topicId" element={lessonRoute('dna-extraction')}/>
       <Route path="/learn/bench-workflow/:topicId" element={lessonRoute('bench-workflow')}/>
       <Route path="/lab/transposable-elements" element={lessonRoute(null)}/>
-      <Route path="/lab/transposable-elements/sandbox" element={<Legacy><Sandbox/></Legacy>}/>
+      <Route path="/lab/transposable-elements/sandbox" element={<SandboxScreen/>}/>
       <Route path="/lab" element={<Legacy><LabRoom/></Legacy>}/>
       <Route path="/practice" element={<Legacy><ReviewWorkspace><Assessment/></ReviewWorkspace></Legacy>}/>
       <Route path="/notebook" element={<Legacy><ReviewWorkspace><ProgressDashboard/></ReviewWorkspace></Legacy>}/>
