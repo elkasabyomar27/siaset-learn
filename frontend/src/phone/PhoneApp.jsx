@@ -1,44 +1,34 @@
 import {lazy, Suspense} from 'react';
-import {Link, Route, Routes, useLocation} from 'react-router';
+import {Link, Route, Routes} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
 import {useProgress} from '../features/transposable-elements/useProgress.js';
-import WorkspaceShell from '../ui/WorkspaceShell.jsx';
-import Landing from '../ui/Landing.jsx';
 import './phone.css';
 import './station.css';
 import './screens.css';
-import {FontLoader, Framed, Loading, StatsStrip, XpSync} from './chrome.jsx';
+import './classes.css';
+import {FontLoader, Framed, Loading, XpSync} from './chrome.jsx';
 import LearnPath, {hasOpenedPath} from './LearnPath.jsx';
 import PhoneLesson from './LessonPlayer.jsx';
-import MeSummary from './MeSummary.jsx';
+import PhoneAccount from './PhoneAccount.jsx';
+import PhoneApprove from './PhoneApprove.jsx';
+import PhoneClasses from './PhoneClasses.jsx';
+import PhoneHost from './PhoneHost.jsx';
 import PhoneLab from './PhoneLab.jsx';
 import PhoneNotebook from './PhoneNotebook.jsx';
+import PhonePlay from './PhonePlay.jsx';
 import PhonePractice from './PhonePractice.jsx';
 import PhoneStation, {StationBar} from './PhoneStation.jsx';
+import PhoneTeach from './PhoneTeach.jsx';
+import PhoneWelcome from './PhoneWelcome.jsx';
 import {LabFrame} from './ActivityHost.jsx';
+import {Helix} from './icons.jsx';
 import {useXp} from './xp.js';
 
-// Screens that have not been redesigned yet render their existing component inside the phone shell.
-const Account = lazy(() => import('../auth/Account.jsx'));
 const Sandbox = lazy(() => import('../features/transposable-elements/Sandbox.jsx'));
-const Teach = lazy(() => import('../classroom/Teach.jsx'));
-const TeacherApprove = lazy(() => import('../classroom/TeacherApprove.jsx'));
-const MyClasses = lazy(() => import('../classroom/MyClasses.jsx'));
-const QuizHost = lazy(() => import('../classroom/QuizHost.jsx'));
-const QuizPlay = lazy(() => import('../classroom/QuizPlay.jsx'));
-
-/** An existing screen, shown unchanged under a slim phone top bar. */
-function Legacy({children, extra}) {
-  return <Framed>
-    <div className="pn-topbar"><Link to="/" aria-label="SiaSet home"><img src="/branding/siaset-logo-compact-light.svg" alt="SiaSet" width="104" height="30"/></Link><StatsStrip compact/></div>
-    {extra}
-    <WorkspaceShell bare>{children}</WorkspaceShell>
-  </Framed>;
-}
 
 /**
  * "/" on a phone: the learning path for anyone who has signed in or started (progress, XP, or opened
- * the path before); the existing landing page, with a Start learning bar, for brand-new visitors.
+ * the path before); a phone-first welcome for brand-new visitors.
  */
 function Home() {
   const {user, ready} = useAuth();
@@ -47,10 +37,7 @@ function Home() {
   const started = !!user || hasOpenedPath() || awards.length > 0 || attempts.length > 0 || Object.keys(progress).length > 0 || Object.keys(labs).length > 0;
   if (!ready && !started) return <Loading/>;
   if (started) return <Framed><LearnPath/></Framed>;
-  return <div className="pn-landing">
-    <WorkspaceShell><Landing/></WorkspaceShell>
-    <div className="pn-start-bar"><Link className="pn-btn pn-btn--orange" to="/learn">Start learning</Link></div>
-  </div>;
+  return <PhoneWelcome/>;
 }
 
 /** The free sandbox in the station layout: close goes back to the lab, nothing here records progress. */
@@ -64,12 +51,11 @@ function SandboxScreen() {
 }
 
 function NotFound() {
-  return <Framed><main className="pn-note-page"><p className="pn-code">404</p><h1 className="pn-h1">This sample went missing.</h1><p className="pn-body">The page you asked for is not on any bench.</p><Link className="pn-btn pn-btn--teal" to="/learn">Back to the path</Link></main></Framed>;
-}
-
-function AccountScreen({keyName}) {
-  const {pathname} = useLocation();
-  return <Legacy extra={pathname.replace(/\/+$/, '') === '/account' ? <MeSummary/> : null}><Account key={keyName}/></Legacy>;
+  return <Framed><main className="pn-note-page pn-notfound">
+    <span className="pn-disc pn-disc--sm"><Helix size={38} stroke="#176D80"/></span>
+    <p className="pn-code">404</p><h1 className="pn-h1">This sample went missing.</h1><p className="pn-body">The page you asked for is not on any bench.</p>
+    <Link className="pn-btn pn-btn--teal" to="/learn">Back to the path</Link><Link className="pn-btn pn-btn--ghost" to="/lab">Open the lab</Link>
+  </main></Framed>;
 }
 
 export default function PhoneApp() {
@@ -95,15 +81,15 @@ export default function PhoneApp() {
       <Route path="/lab" element={<PhoneLab/>}/>
       <Route path="/practice" element={<PhonePractice/>}/>
       <Route path="/notebook" element={<PhoneNotebook/>}/>
-      <Route path="/account" element={<AccountScreen keyName="account"/>}/>
-      <Route path="/auth/callback" element={<AccountScreen keyName="callback"/>}/>
-      <Route path="/auth/recovery" element={<AccountScreen keyName="recovery"/>}/>
-      <Route path="/teach" element={<Legacy><Teach/></Legacy>}/>
-      <Route path="/teach/approve" element={<Legacy><TeacherApprove/></Legacy>}/>
-      <Route path="/teach/live/:sessionId" element={<Legacy><QuizHost/></Legacy>}/>
-      <Route path="/classes" element={<Legacy><MyClasses/></Legacy>}/>
-      <Route path="/play" element={<Legacy><QuizPlay/></Legacy>}/>
-      <Route path="/play/:sessionId" element={<Legacy><QuizPlay/></Legacy>}/>
+      <Route path="/account" element={<Framed><PhoneAccount key="account"/></Framed>}/>
+      <Route path="/auth/callback" element={<PhoneAccount key="callback" variant="callback"/>}/>
+      <Route path="/auth/recovery" element={<PhoneAccount key="recovery" variant="recovery"/>}/>
+      <Route path="/teach" element={<Framed><PhoneTeach/></Framed>}/>
+      <Route path="/teach/approve" element={<PhoneApprove/>}/>
+      <Route path="/teach/live/:sessionId" element={<PhoneHost/>}/>
+      <Route path="/classes" element={<Framed><PhoneClasses/></Framed>}/>
+      <Route path="/play" element={<PhonePlay/>}/>
+      <Route path="/play/:sessionId" element={<PhonePlay/>}/>
       <Route path="*" element={<NotFound/>}/>
     </Routes>
   </div>;
