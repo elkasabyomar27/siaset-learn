@@ -68,6 +68,11 @@
 .pn-tab.is-active { color: var(--teal); font-weight: 700; }
 .pn-tab.is-active .pn-tab-icon { background: var(--selected); }
 .pn-tab:active .pn-tab-icon { transform: scale(.92); }
+/* Landscape or split-screen on a phone (wider than 760px): keep the phone layout as a centred column. */
+@media (min-width: 761px) {
+  .pn-main { width: 100%; max-width: 640px; margin-inline: auto; }
+  .pn-tabs { max-width: 640px; margin-inline: auto; border-inline: 2px solid var(--subtle); border-radius: 16px 16px 0 0; }
+}
 .pn-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(10px + var(--safe-top)) 16px 8px; background: var(--page); border-bottom: 1px solid var(--subtle); }
 .pn-topbar img { display: block; height: 28px; width: auto; }

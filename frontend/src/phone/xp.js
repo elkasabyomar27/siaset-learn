@@ -4,6 +4,9 @@ import {XP_KINDS, awardKey, localDay, mergeAwards, summarize, xpFor} from './xpM
 export const XP_STORAGE_KEY = 'siaset-xp-v1';
 const RETRY_MS = 60000;
 const MAX_REF = 200;
+const MAX_AGE_DAYS = 30; // the server refuses awards dated further back than this
+const SIGN_OUT_FLUSH_MS = 4000;
+const strings = list => (Array.isArray(list) ? list.filter(k => typeof k === 'string') : []);
 const validRemote = row => row && XP_KINDS[row.kind] && typeof row.ref === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(row.day ?? '').slice(0, 10));
 
 /**
@@ -29,7 +32,7 @@ export function createXpStore({
       const clean = list => (Array.isArray(list) ? list : []).filter(a => a && XP_KINDS[a.kind] && typeof a.ref === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.day ?? '')).map(a => ({kind: a.kind, ref: a.ref, xp: xpFor(a.kind), day: a.day, at: a.at}));
       fresh.guest = clean(parsed.guest);
       for (const [id, bucket] of Object.entries(parsed.users ?? {})) {
-        fresh.users[id] = {awards: clean(bucket?.awards), pending: Array.isArray(bucket?.pending) ? bucket.pending.filter(k => typeof k === 'string') : []};
+        fresh.users[id] = {awards: clean(bucket?.awards), pending: strings(bucket?.pending), unsynced: strings(bucket?.unsynced)};
       }
     } catch { /* unreadable storage: start empty */ }
     return fresh;
@@ -39,12 +42,12 @@ export function createXpStore({
     try { storage().setItem(XP_STORAGE_KEY, JSON.stringify({version: 1, ...state})); } catch { /* private mode: keep in memory */ }
   }
 
-  const bucket = id => (state.users[id] ??= {awards: [], pending: []});
+  const bucket = id => (state.users[id] ??= {awards: [], pending: [], unsynced: []});
   const mine = () => (owner ? bucket(owner).awards : state.guest);
 
   function compute() {
     const awards = mine();
-    return {awards, ...summarize(awards, now()), signedIn: !!owner, pending: owner ? bucket(owner).pending.length : 0};
+    return {awards, ...summarize(awards, now()), signedIn: !!owner, pending: owner ? bucket(owner).pending.length : 0, unsynced: owner ? bucket(owner).unsynced.length : 0};
   }
 
   function emit(force = false) {
@@ -79,6 +82,7 @@ export function createXpStore({
       const b = bucket(id), known = new Set(remote.map(r => awardKey(r.kind, r.ref)));
       b.awards = mergeAwards(remote, b.awards);
       b.pending = b.pending.filter(key => !known.has(key));
+      b.unsynced = b.unsynced.filter(key => !known.has(key));
       persist();
       emit();
     } catch { /* offline or table missing: local awards still work */ }
@@ -94,8 +98,14 @@ export function createXpStore({
     if (!c || !id || flushing || now().getTime() < retryAt) return;
     const b = bucket(id);
     if (!b.pending.length) return;
-    const keys = [...b.pending];
-    const rows = keys.map(key => b.awards.find(a => awardKey(a.kind, a.ref) === key)).filter(Boolean)
+    // Awards the server will never take (too old) stay on this phone: kept as unsynced, never sent.
+    const oldest = localDay(new Date(now().getTime() - MAX_AGE_DAYS * 86400000));
+    const keep = key => { b.pending = b.pending.filter(k => k !== key); if (!b.unsynced.includes(key)) b.unsynced.push(key); };
+    const found = b.pending.map(key => [key, b.awards.find(a => awardKey(a.kind, a.ref) === key)]);
+    for (const [key, a] of found) if (!a || a.day < oldest) keep(key);
+    const keys = found.filter(([, a]) => a && a.day >= oldest).map(([key]) => key);
+    if (!keys.length) { persist(); emit(); return; }
+    const rows = keys.map(key => b.awards.find(a => awardKey(a.kind, a.ref) === key))
       .map(a => ({user_id: id, kind: a.kind, ref: a.ref, xp: a.xp, day: a.day}));
     const done = sent => { b.pending = b.pending.filter(key => !sent.includes(key)); };
     const upsert = batch => c.from('xp_awards').upsert(batch, {onConflict: 'user_id,kind,ref', ignoreDuplicates: true});
@@ -108,7 +118,8 @@ export function createXpStore({
         for (const row of rows) {
           const key = awardKey(row.kind, row.ref);
           const single = await upsert([row]);
-          if (!single.error || single.error.code === '23514') done([key]);
+          if (!single.error) done([key]);
+          else if (single.error.code === '23514') keep(key);
           else { retryAt = now().getTime() + RETRY_MS; break; }
         }
       } else retryAt = now().getTime() + RETRY_MS;
@@ -137,6 +148,23 @@ export function createXpStore({
     if (id) { await pull(); await flush(); }
   }
 
+  /**
+   * Before signing out: try to upload what is waiting (never longer than timeoutMs, so being offline
+   * cannot block sign-out), then forget this learner's local copy, as progress does.
+   */
+  async function signOut(timeoutMs = SIGN_OUT_FLUSH_MS) {
+    const id = owner;
+    let timer;
+    try {
+      await Promise.race([retry(), new Promise(resolve => { timer = setTimeout(resolve, timeoutMs); })]);
+    } catch { /* offline or refused: sign-out still goes ahead */ }
+    clearTimeout(timer);
+    if (id) delete state.users[id];
+    owner = null; client = null;
+    persist();
+    emit(true);
+  }
+
   const refresh = () => emit(true);
   const retry = async () => { retryAt = 0; while (inflight) await inflight; return flush(); };
   const onOnline = () => { retryAt = 0; flush(); };
@@ -160,7 +188,7 @@ export function createXpStore({
         }
       };
     },
-    award, attach, flush: retry, refresh,
+    award, attach, flush: retry, refresh, signOut,
   };
 }
 

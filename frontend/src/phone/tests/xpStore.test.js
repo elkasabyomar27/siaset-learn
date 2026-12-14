@@ -81,12 +81,55 @@ test('a missing table or offline keeps the queue and never throws', async () => 
   c.set('2026-12-14T12:10:00');
 });
 
-test('rows the server refuses for good are dropped, others are kept', async () => {
-  const {xp} = make(), client = fakeClient({rejectKinds: ['old']});
+test('rows the server refuses for good are kept as unsynced, others are sent', async () => {
+  const {xp, store} = make(), client = fakeClient({rejectKinds: ['old']});
   await xp.attach(client, {id: 'user-1'});
   xp.award('lesson_complete', 'old');
   xp.award('lesson_complete', 'fresh');
   await xp.flush();
-  assert.equal(xp.getSnapshot().pending, 0);
-  assert.equal(xp.getSnapshot().total, 60); // both stay in local totals, plus the one remote award
+  const s = xp.getSnapshot();
+  assert.equal(s.pending, 0);
+  assert.equal(s.unsynced, 1);
+  assert.equal(s.total, 60); // both stay in local totals, plus the one remote award
+  assert.deepEqual(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].unsynced, ['lesson_complete|old']);
+  const calls = client.calls.length;
+  await xp.flush();
+  assert.equal(client.calls.length, calls); // refused rows are not retried
+});
+
+test('awards older than 30 days are never sent and are kept as unsynced', async () => {
+  const {xp, c} = make(), client = fakeClient();
+  xp.award('lesson_complete', 'ancient'); // dated 2026-12-14
+  c.set('2027-02-01T12:00:00');
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'recent');
+  await xp.flush();
+  const sent = client.calls.flatMap(call => call.rows.map(r => r.ref));
+  assert.deepEqual(sent, ['recent']);
+  const s = xp.getSnapshot();
+  assert.equal(s.pending, 0);
+  assert.equal(s.unsynced, 1);
+});
+
+test('signing out uploads what is waiting, then clears that learner from this browser', async () => {
+  const {xp, store} = make(), client = fakeClient();
+  await xp.attach(client, {id: 'user-1'});
+  client.calls.length = 0;
+  xp.award('lesson_complete', 'last-minute');
+  await xp.signOut();
+  assert.ok(client.calls.some(call => call.rows?.some(r => r.ref === 'last-minute')));
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
+  assert.equal(xp.getSnapshot().signedIn, false);
+  assert.equal(xp.getSnapshot().total, 0);
+});
+
+test('sign-out does not hang when the upload never answers', async () => {
+  const {xp, store} = make();
+  const client = {from: () => ({upsert: () => new Promise(() => {}), select: () => ({order: () => ({limit: () => new Promise(() => {})})})})};
+  xp.attach(client, {id: 'user-1'}); // pull never answers either
+  xp.award('lesson_complete', 'stuck');
+  const started = Date.now();
+  await xp.signOut(50);
+  assert.ok(Date.now() - started < 1000);
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
 });

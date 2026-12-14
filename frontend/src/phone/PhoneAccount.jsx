@@ -7,6 +7,7 @@ import Avatar, {PresetAvatar} from '../auth/Avatar.jsx';
 import {AVATARS, prepareAvatar, profileDetails, saveProfile} from '../auth/profile.js';
 import {MIN_PASSWORD_LENGTH, passwordStrength} from '../auth/passwordStrength.js';
 import {progressSync} from '../auth/ProgressSync.jsx';
+import {xpStore} from './xp.js';
 import {Eye, EyeOff} from './icons.jsx';
 import {Field, FullSheet, Notice, Segmented} from './ui.jsx';
 import MeSummary from './MeSummary.jsx';
@@ -156,7 +157,7 @@ export default function PhoneAccount({variant = 'account'}) {
         </section>
         <p className="pn-note">Signed in, your lessons, labs and assessments sync across your devices. Progress made before signing in is added to your account.</p>
         <section className="pn-session"><span>Signed in on this device</span>
-          <button type="button" className="pn-btn pn-btn--ghost pn-danger" disabled={busy} onClick={() => run(async () => { await progressSync.signOut(); const result = await client.auth.signOut({scope: 'local'}); if (result.error) throw Error('Sign-out could not be confirmed. Please try again.'); setRecoveryOwner(null); setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.'); })}>Sign out</button></section>
+          <button type="button" className="pn-btn pn-btn--ghost pn-danger" disabled={busy} onClick={() => run(async () => { await progressSync.signOut(); await xpStore.signOut(); const result = await client.auth.signOut({scope: 'local'}); if (result.error) throw Error('Sign-out could not be confirmed. Please try again.'); setRecoveryOwner(null); setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.'); })}>Sign out</button></section>
         {editing && <ProfileSheet key={user.id} client={client} user={user} busy={busy} run={run} message={message} onMessage={setMessage} onClose={() => setEditing(false)}/>}
       </> : <section className="pn-card pn-authcard">
         <Segmented label="Account action" value={mode === 'recover' ? 'login' : mode} onChange={id => { if (id === 'signup' && (busy || providers?.signup === false)) return; setMode(id); setMessage(''); }} options={[['login', 'Sign in'], ['signup', 'Create account']]}/>

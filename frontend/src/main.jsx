@@ -21,7 +21,7 @@ import './ui/section-families.css';
 import './ui/topic-pages.css';
 import './ui/lab-shell.css';
 import './mobile.css';
-import { useMediaQuery, PHONE_QUERY } from './phone/useMediaQuery.js';
+import { chooseShell } from './phone/shell.js';
 
 // Route pages load on demand so the overview does not download every lab and lesson up front.
 const LabRoom = lazy(() => import('./ui/LabRoom.jsx'));
@@ -40,9 +40,11 @@ const QuizPlay = lazy(() => import('./classroom/QuizPlay.jsx'));
 const PhoneApp = lazy(() => import('./phone/PhoneApp.jsx'));
 const RouteLoading = () => <main className="lab-loading" aria-busy="true"><p role="status" className="lab-eyebrow">Setting up the bench…</p><div className="lab-skeleton wide"/><div className="lab-skeleton-grid"><div className="lab-skeleton"/><div className="lab-skeleton"/><div className="lab-skeleton"/><div className="lab-skeleton"/></div></main>;
 
+// Chosen once per page load. Rotating or resizing never swaps the tree, so in-progress work survives.
+const PHONE_SHELL = chooseShell() === 'phone';
+
 function App() {
-  const phone = useMediaQuery(PHONE_QUERY);
-  if (phone) return <BrowserRouter><RouteExperience/><Suspense fallback={<div style={{minHeight: "100dvh", background: "#F5F8FC"}} aria-busy="true"/>}><PhoneApp/></Suspense></BrowserRouter>;
+  if (PHONE_SHELL) return <BrowserRouter><RouteExperience/><Suspense fallback={<div style={{minHeight: "100dvh", background: "#F5F8FC"}} aria-busy="true"/>}><PhoneApp/></Suspense></BrowserRouter>;
   return <BrowserRouter><RouteExperience/><a className="skip-link" href="#main-content">Skip to content</a><WorkspaceShell><Suspense fallback={<RouteLoading/>}><Routes><Route path="/account" element={<Account key="account"/>}/><Route path="/auth/callback" element={<Account key="callback"/>}/><Route path="/auth/recovery" element={<Account key="recovery"/>}/><Route path="/teach" element={<Teach/>}/><Route path="/teach/approve" element={<TeacherApprove/>}/><Route path="/teach/live/:sessionId" element={<QuizHost/>}/><Route path="/classes" element={<MyClasses/>}/><Route path="/play" element={<QuizPlay/>}/><Route path="/play/:sessionId" element={<QuizPlay/>}/><Route path="/lab" element={<LabRoom/>}/><Route path="/stations" element={<CurriculumOverview/>}/><Route path="/practice" element={<ReviewWorkspace><Assessment/></ReviewWorkspace>}/><Route path="/notebook" element={<ReviewWorkspace><ProgressDashboard/></ReviewWorkspace>}/><Route path="/lab/transposable-elements/sandbox" element={<Sandbox/>}/><Route path="/learn/transposable-elements/assessment" element={<ReviewWorkspace><Assessment/></ReviewWorkspace>}/><Route path="/learn/transposable-elements/progress" element={<ReviewWorkspace><ProgressDashboard/></ReviewWorkspace>}/><Route path="/learn/transposable-elements" element={<CurriculumOverview/>}/><Route path="/learn/transposable-elements/:topicId" element={<TopicWorkspace><Lessons/></TopicWorkspace>}/><Route path="/learn/dna-extraction/:topicId" element={<TopicWorkspace><Lessons/></TopicWorkspace>}/><Route path="/learn/dna-extraction" element={<Navigate replace to="/lab#module-dna-extraction"/>}/><Route path="/learn/bench-workflow/:topicId" element={<TopicWorkspace><Lessons/></TopicWorkspace>}/><Route path="/learn/bench-workflow" element={<Navigate replace to="/lab#module-bench-workflow"/>}/><Route path="/" element={<Landing/>}/><Route path="/lab/transposable-elements" element={<TopicWorkspace><Laboratory/></TopicWorkspace>}/><Route path="*" element={<main className="lab-not-found"><p className="lab-not-found-code">404</p><h1>This sample went missing.</h1><p>The page you asked for is not on any bench.</p><Link className="lab-button lab-button--amber" to="/lab">Back to the lab room</Link></main>}/></Routes></Suspense></WorkspaceShell></BrowserRouter>;
 }
 createRoot(document.getElementById('root')).render(<React.StrictMode><AuthProvider><ProgressSync/><App/><PwaUpdateToast/></AuthProvider></React.StrictMode>);

@@ -2,8 +2,9 @@
 --
 -- One row per (user, kind, ref): the client upserts with ignore-duplicates, so re-doing a
 -- lesson can never farm XP. The server decides how much a kind is worth (the client's xp is
--- overwritten by a BEFORE INSERT trigger), rejects unknown kinds and back-dated days, and
--- stamps created_at itself. Signed-in, non-anonymous users only; no update or delete.
+-- overwritten by a BEFORE INSERT trigger), rejects unknown kinds and days outside
+-- [today - 30, today + 1], caps how many rows one user can add (300 per day, 20000 in total),
+-- and stamps created_at itself. Signed-in, non-anonymous users only; no update or delete.
 
 create table public.xp_awards (
   user_id    uuid not null references auth.users on delete cascade,
@@ -56,9 +57,14 @@ begin
   if char_length(new.ref) > 200 then
     raise exception 'xp_awards: ref too long' using errcode = '23514';
   end if;
-  -- One day of slack either side for learners in other time zones.
-  if new.day < current_date - 1 or new.day > current_date + 1 then
+  -- Up to 30 days back (an offline phone catching up), one day ahead for learners in other time zones.
+  if new.day < current_date - 30 or new.day > current_date + 1 then
     raise exception 'xp_awards: day out of range' using errcode = '23514';
+  end if;
+  -- Quotas, so one account cannot fill the table. The day count uses the (user_id, day) index.
+  if (select count(*) from public.xp_awards where user_id = new.user_id and day = new.day) >= 300
+     or (select count(*) from public.xp_awards where user_id = new.user_id) >= 20000 then
+    raise exception 'xp_awards: quota' using errcode = '23514';
   end if;
   new.created_at := now();
   return new;

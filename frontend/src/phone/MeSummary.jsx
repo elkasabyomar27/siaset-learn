@@ -6,7 +6,7 @@ import {Helix, Spark} from './icons.jsx';
 
 /** Streak, XP and station count at the top of the Me tab. The account page below is unchanged. */
 export default function MeSummary() {
-  const {streak, longest, total, today, atRisk, signedIn, pending} = useXp();
+  const {streak, longest, total, today, atRisk, signedIn, pending, unsynced} = useXp();
   const {progress, labs} = useProgress();
   const stops = journeyStops(progress, labs, '/'), done = stops.filter(stop => stop.completed).length;
   return <section className="pn-me" aria-labelledby="pn-me-title">
@@ -17,7 +17,7 @@ export default function MeSummary() {
       <div className="pn-me-tile"><b>{today}</b><span>XP today</span></div>
       <div className="pn-me-tile"><b>{longest}</b><span>longest streak</span></div>
     </div>
-    <p className="pn-me-line">{done} of {stops.length} stations done. {signedIn ? (pending ? 'Some XP is waiting to sync.' : 'XP is saved to your account.') : 'XP is saved on this device. Sign in to keep it with your account.'}</p>
+    <p className="pn-me-line">{done} of {stops.length} stations done. {signedIn ? (pending ? 'Some XP is waiting to sync.' : unsynced ? 'Some XP from earlier is kept on this phone only.' : 'XP is saved to your account.') : 'XP is saved on this device. Sign in to keep it with your account.'}</p>
     <Link className="pn-btn pn-btn--ghost" to="/notebook">Open your notebook</Link>
   </section>;
 }

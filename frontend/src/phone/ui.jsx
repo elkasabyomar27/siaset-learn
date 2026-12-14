@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {Link, useNavigate} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
 import {Back, Close} from './icons.jsx';
+import {sheetStack} from './sheetStack.js';
 
 /** The sign-in gate for classroom screens. Same cases and wording as the desktop ClassroomGate. */
 export function Gate({children}) {
@@ -34,17 +35,28 @@ export function Field({label, hint, children}) {
   return <label className="pn-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 }
 
+/**
+ * Focus, Escape and scroll lock for a sheet. Runs once on mount, so a parent re-render (a ticking
+ * countdown, say) never moves focus or resets the lock; the latest onClose is read from a ref.
+ * Only the topmost open sheet answers Escape.
+ */
+function useSheetBehaviour(box, onClose) {
+  const latest = useRef(onClose);
+  useEffect(() => { latest.current = onClose; });
+  useEffect(() => {
+    const previous = document.activeElement, token = {};
+    box.current?.focus({preventScroll: true});
+    const key = event => { if (event.key === 'Escape' && sheetStack.isTop(token)) latest.current(); };
+    window.addEventListener('keydown', key);
+    sheetStack.push(token);
+    return () => { window.removeEventListener('keydown', key); sheetStack.remove(token); previous?.focus?.({preventScroll: true}); };
+  }, [box]);
+}
+
 /** A bottom sheet for short forms and confirmations. Escape and the scrim close it; focus moves in and returns. */
 export function Sheet({title, onClose, children, tall = false}) {
   const box = useRef(null);
-  useEffect(() => {
-    const previous = document.activeElement;
-    box.current?.focus({preventScroll: true});
-    const key = event => { if (event.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', key);
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = ''; previous?.focus?.({preventScroll: true}); };
-  }, [onClose]);
+  useSheetBehaviour(box, onClose);
   return createPortal(<div className="pn-root pn-scrim pn-scrim--sheet" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className={`pn-modal pn-sheetbox${tall ? ' is-tall' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={box} tabIndex={-1}>
       <span className="pn-grabber" aria-hidden="true"/>
@@ -88,14 +100,7 @@ export function useLeave(to) {
 /** A full-screen form with its own top bar and a pinned footer (for the steps that need room: new assignment, quiz editor). */
 export function FullSheet({title, onClose, footer, children}) {
   const box = useRef(null);
-  useEffect(() => {
-    const previous = document.activeElement;
-    box.current?.focus({preventScroll: true});
-    const key = event => { if (event.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', key);
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = ''; previous?.focus?.({preventScroll: true}); };
-  }, [onClose]);
+  useSheetBehaviour(box, onClose);
   return createPortal(<div className="pn-root pn-full" role="dialog" aria-modal="true" aria-label={title} ref={box} tabIndex={-1}>
     <header className="pn-full-top"><button type="button" className="pn-close" onClick={onClose} aria-label="Close"><Close size={24}/></button><h2>{title}</h2></header>
     <div className="pn-full-body">{children}</div>

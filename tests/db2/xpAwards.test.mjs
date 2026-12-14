@@ -43,8 +43,10 @@ test('unknown kinds, over-long refs and out-of-range days are rejected', async (
   await assert.rejects(add('free_xp', 'a', day), /unknown kind/);
   await assert.rejects(add('lesson_complete', 'x'.repeat(201), day), /ref too long/);
   await add('lesson_complete', 'x'.repeat(200), day);
-  await assert.rejects(add('lesson_complete', 'old', await dayOffset(db, -2)), /day out of range/);
+  await assert.rejects(add('lesson_complete', 'old', await dayOffset(db, -31)), /day out of range/);
   await assert.rejects(add('lesson_complete', 'future', await dayOffset(db, 2)), /day out of range/);
+  await add('lesson_complete', 'last-month', await dayOffset(db, -30));
+  await add('lesson_complete', 'two-days-ago', await dayOffset(db, -2));
   await add('lesson_complete', 'yesterday', await dayOffset(db, -1));
   await add('lesson_complete', 'tomorrow', await dayOffset(db, 1));
 });
@@ -76,4 +78,27 @@ test('a duplicate award is a harmless no-op', async () => {
   assert.equal(again.rows.length, 0);
   await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'lesson_complete', 'dup', 20, day]), /duplicate key/);
   assert.equal((await as(db, 'authenticated', ownerA, 'select * from public.xp_awards')).rows.length, 1);
+});
+
+test('one user is capped at 300 awards a day', async () => {
+  const db = await database();
+  const day = (await db.query(`select ${today} as d`)).rows[0].d;
+  await as(db, 'authenticated', ownerA, `insert into public.xp_awards (user_id, kind, ref, xp, day)
+    select $1, 'practice_correct', 'q' || n, 2, $2::date from generate_series(1, 300) n`, [ownerA, day]);
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'q301', 2, day]), /xp_awards: quota/);
+  // Another day and another user are unaffected.
+  await as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'other-day', 2, await dayOffset(db, -1)]);
+  await as(db, 'authenticated', ownerB, insert, [ownerB, 'practice_correct', 'q301', 2, day]);
+});
+
+test('one user is capped at 20000 awards in total', async () => {
+  const db = await database();
+  // Spread over 30 days and the 300/day cap: 30 days x 300 would only reach 9000, so fill as the owner role directly.
+  await db.query(`alter table public.xp_awards disable trigger xp_awards_before_insert`);
+  await db.query(`insert into public.xp_awards (user_id, kind, ref, xp, day)
+    select $1, 'practice_correct', 'bulk' || n, 2, current_date - 5 from generate_series(1, 20000) n`, [ownerA]);
+  await db.query(`alter table public.xp_awards enable trigger xp_awards_before_insert`);
+  const day = (await db.query(`select ${today} as d`)).rows[0].d;
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'one-more', 2, day]), /xp_awards: quota/);
+  await as(db, 'authenticated', ownerB, insert, [ownerB, 'practice_correct', 'fine', 2, day]);
 });
