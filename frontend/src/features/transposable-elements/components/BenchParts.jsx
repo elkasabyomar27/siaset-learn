@@ -17,7 +17,7 @@ export function Controls({config, settings, onChange}) {
   return <div className="cb-controls">
     {config.controls.map(c => c.type === 'toggle'
       ? <label key={c.key} className="mg-toggle bw-toggle"><input type="checkbox" checked={!!settings[c.key]} onChange={e => onChange({[c.key]: e.target.checked})} /> {c.label}</label>
-      : <div key={c.key} className="cb-control" role="group" aria-label={c.label}><span>{c.label}</span><div>{optionList(c.options).map(([value, label]) => <button type="button" key={value} className="outline-button" aria-pressed={String(settings[c.key]) === value} onClick={() => onChange({[c.key]: typeof config.defaults[c.key] === 'number' ? Number(value) : value})}>{label}</button>)}</div></div>)}
+      : <div key={c.key} className={`cb-control${c.cards ? ' cb-control--cards' : ''}`} role="group" aria-label={c.label}><span>{c.label}</span><div>{optionList(c.options).map(([value, label]) => <button type="button" key={value} className="outline-button" aria-label={c.aria?.[value]} aria-pressed={String(settings[c.key]) === value} onClick={() => onChange({[c.key]: typeof config.defaults[c.key] === 'number' ? Number(value) : value})}>{label}{c.hints?.[value] && <small className="cb-hint-line">{c.hints[value]}</small>}</button>)}</div></div>)}
   </div>;
 }
 
