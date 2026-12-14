@@ -1,24 +1,15 @@
-import {useState} from 'react';
-import {Link, useNavigate, useParams} from 'react-router';
+import {Link, useParams} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
 import {profileDetails} from '../auth/profile.js';
-import {friendlyError, OPTION_STYLES, useCountdown, useLive} from './api.js';
+import {OPTION_STYLES} from './api.js';
+import {useJoinQuiz, usePlayGame} from './liveGame.js';
 import {ClassroomGate} from './Teach.jsx';
 import {Leaderboard} from './QuizHost.jsx';
 import ClassroomNav from './ClassroomNav.jsx';
 import './classroom.css';
 
 function JoinGame({client, user}) {
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false), [message, setMessage] = useState('');
-  async function join(event) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    setBusy(true); setMessage('');
-    const {data, error} = await client.rpc('join_quiz', {p_pin: String(values.get('pin')).replace(/\D/g, ''), p_nickname: values.get('nickname')});
-    setBusy(false);
-    if (error) setMessage(friendlyError(error)); else navigate(`/play/${data}`);
-  }
+  const {busy, message, join} = useJoinQuiz(client);
   return <form className="live-join" onSubmit={join}>
     <h1>Join a live quiz</h1>
     <label>Game PIN<input name="pin" required inputMode="numeric" pattern="[0-9 ]{6,7}" maxLength={7} autoComplete="off" placeholder="123 456" className="code-input" disabled={busy}/></label>
@@ -29,30 +20,8 @@ function JoinGame({client, user}) {
 }
 
 export function PlayScreen({client, user, sessionId}) {
-  const [session, setSession] = useState(null), [players, setPlayers] = useState([]), [answers, setAnswers] = useState({}), [message, setMessage] = useState(''), [sending, setSending] = useState(false);
-  useLive(client, sessionId, [{table: 'quiz_sessions', filter: `id=eq.${sessionId}`}, {table: 'quiz_players', filter: `session_id=eq.${sessionId}`}], async () => {
-    const [s, p, a] = await Promise.all([
-      client.from('quiz_sessions').select('id, title, status, question_index, question_count, current, question_started_at, correct_option').eq('id', sessionId).maybeSingle(),
-      client.from('quiz_players').select('user_id, nickname, score, correct_count').eq('session_id', sessionId).order('score', {ascending: false}).order('joined_at'),
-      client.from('quiz_answers').select('question_index, choice, is_correct, points').eq('session_id', sessionId).eq('user_id', user.id),
-    ]);
-    if (s.error || !s.data) { setMessage(s.error ? friendlyError(s.error) : 'This game isn’t available. Check the PIN and join again.'); return; }
-    setSession(s.data); setPlayers(p.data || []);
-    setAnswers(Object.fromEntries((a.data || []).map(r => [r.question_index, r])));
-  }, 1500);
-  const remaining = useCountdown(session?.status === 'question' ? session.question_started_at : null, session?.current?.seconds);
-
+  const {session, players, message, remaining, sending, me, rank, mine, answer} = usePlayGame(client, user, sessionId);
   if (!session) return <p role="status" className="live-wait">{message || 'Connecting…'} {message && <Link to="/play">Join a game</Link>}</p>;
-  const me = players.find(p => p.user_id === user.id), rank = players.findIndex(p => p.user_id === user.id) + 1;
-  const mine = answers[session.question_index];
-  async function answer(choice) {
-    if (sending || mine) return;
-    setSending(true);
-    const {data, error} = await client.rpc('quiz_answer', {p_session: sessionId, p_choice: choice});
-    setSending(false);
-    if (error) setMessage(friendlyError(error));
-    else { setMessage(''); setAnswers(current => ({...current, [session.question_index]: {choice, points: data[0].points, is_correct: null}})); }
-  }
   return <div className={`live-stage player is-${session.status}`}>
     <header className="live-top"><span><b>{me?.nickname}</b></span><span>{session.status !== 'lobby' && session.status !== 'finished' && `Q${session.question_index + 1}/${session.question_count}`}</span><span className="score">{me?.score ?? 0} pts</span></header>
     {session.status === 'lobby' && <div className="live-wait"><h2>You’re in! 🎉</h2><p>Watch the main screen. The quiz starts soon.</p><p className="live-count">{players.length} player{players.length === 1 ? '' : 's'} here</p></div>}

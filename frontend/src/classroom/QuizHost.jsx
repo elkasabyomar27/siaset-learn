@@ -1,7 +1,7 @@
-import {useEffect, useRef, useState} from 'react';
 import {Link, useParams} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
-import {friendlyError, OPTION_STYLES, useCountdown, useLive} from './api.js';
+import {OPTION_STYLES} from './api.js';
+import {useHostGame} from './liveGame.js';
 import {ClassroomGate} from './Teach.jsx';
 import './classroom.css';
 
@@ -11,35 +11,7 @@ export function Leaderboard({players, limit, highlight}) {
 }
 
 export function HostScreen({client, sessionId}) {
-  const [session, setSession] = useState(null), [players, setPlayers] = useState([]), [answered, setAnswered] = useState(0), [message, setMessage] = useState('');
-  const busy = useRef(false);
-  useLive(client, sessionId, [{table: 'quiz_sessions', filter: `id=eq.${sessionId}`}, {table: 'quiz_players', filter: `session_id=eq.${sessionId}`}, {table: 'quiz_answers', filter: `session_id=eq.${sessionId}`}], async () => {
-    const [s, p] = await Promise.all([
-      client.from('quiz_sessions').select('*').eq('id', sessionId).maybeSingle(),
-      client.from('quiz_players').select('user_id, nickname, score, correct_count').eq('session_id', sessionId).order('score', {ascending: false}).order('joined_at'),
-    ]);
-    if (s.error) { setMessage(friendlyError(s.error)); return; }
-    setSession(s.data); setPlayers(p.data || []);
-    if (s.data?.status === 'question') {
-      const a = await client.from('quiz_answers').select('user_id', {count: 'exact', head: true}).eq('session_id', sessionId).eq('question_index', s.data.question_index);
-      setAnswered(a.count || 0);
-    }
-  }, 2000);
-  const remaining = useCountdown(session?.status === 'question' ? session.question_started_at : null, session?.current?.seconds);
-
-  async function advance() {
-    if (busy.current || !session) return;
-    busy.current = true;
-    const {data, error} = await client.rpc('quiz_advance', {p_session: sessionId, p_from_status: session.status, p_from_index: session.question_index});
-    busy.current = false;
-    if (error) setMessage(friendlyError(error));
-    else setSession(current => current && {...current, status: data});
-  }
-  // Reveal automatically when time runs out or everyone has answered.
-  const allIn = players.length > 0 && answered >= players.length;
-  useEffect(() => {
-    if (session?.status === 'question' && (remaining === 0 || allIn)) advance();
-  });
+  const {session, players, answered, message, remaining, advance, endGame} = useHostGame(client, sessionId);
 
   if (!session) return <p role="status">{message || 'Loading game…'}</p>;
   const last = session.question_index + 1 >= session.question_count;
@@ -48,7 +20,7 @@ export function HostScreen({client, sessionId}) {
     <header className="live-top">
       <span><b>{session.title}</b>{session.status !== 'lobby' && session.status !== 'finished' && ` · Question ${session.question_index + 1} of ${session.question_count}`}</span>
       <span className="live-pin-small">PIN <b>{session.pin}</b></span>
-      {session.status !== 'finished' && <button className="class-link" onClick={async () => { if (window.confirm('End this game for everyone?')) { const {error} = await client.rpc('quiz_end', {p_session: sessionId}); if (error) setMessage(friendlyError(error)); } }}>End game</button>}
+      {session.status !== 'finished' && <button className="class-link" onClick={() => { if (window.confirm('End this game for everyone?')) endGame(); }}>End game</button>}
     </header>
 
     {session.status === 'lobby' && <section className="live-lobby">
