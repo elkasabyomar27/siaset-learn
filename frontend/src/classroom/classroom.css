@@ -169,3 +169,28 @@ button.live-option:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
 .classroom-nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;color:var(--color-text-secondary);font-weight:600;text-decoration:none}
 .classroom-nav a:hover{color:var(--color-text);background:var(--color-surface)}
 .classroom-nav a[aria-current="page"]{background:var(--color-surface);color:var(--color-text);box-shadow:0 1px 3px rgba(16,40,63,.12)}
+
+/* Phones: 16px fields (no iOS zoom), 44px controls, tabs and tables that scroll instead of squeezing. */
+@media(max-width:760px){
+  .class-form input,.class-form textarea,.class-form select,.quiz-question-edit textarea,.option-edit input,.question-tools select,
+  .grade-form input,.grade-form textarea,.live-join input,.station-picker-search input{font-size:16px}
+  .code-input{font-size:22px!important}
+  .class-form input,.class-form select,.live-join input,.grade-form input,.option-edit input{min-height:44px}
+  .class-button,.class-link,.class-tabs button,.assignment-toggle,.class-list li button{min-height:44px}
+  .class-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.class-tabs button{white-space:nowrap;flex:0 0 auto}
+  .class-detail-head{flex-direction:column}.join-code{justify-items:start}.join-code strong{font-size:26px;letter-spacing:3px}
+  .assignment-toggle{grid-template-columns:minmax(0,1fr) auto}
+  .roster li{grid-template-columns:minmax(0,1fr) auto}.roster li>*{min-width:0;overflow-wrap:anywhere}
+  .class-card{padding:16px}
+  .class-pill,.join-code span,.option-edit label,.grade-form label,.question-tools label,.station-privacy{font-size:13px}
+  .option-edit label input{width:20px;height:20px}
+  .live-top{font-size:14px}.live-stage{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+  .live-pin{padding:4px 18px;letter-spacing:3px}
+  .live-option{min-height:72px;padding:14px 16px}
+  .answer-buttons{grid-auto-rows:minmax(84px,1fr)}
+  .live-actions .leaderboard,.leaderboard{min-width:0;width:100%}
+  .podium{gap:6px}.podium .block{font-size:26px}
+  .live-join{margin:4vh auto;padding:20px}
+  .bank-list>div{flex-wrap:wrap}
+  .teacher-review dd{overflow-wrap:anywhere}
+}

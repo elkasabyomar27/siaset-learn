@@ -145,3 +145,20 @@
 .password-checks li.is-missing { color:#9B3440; font-weight:550; }
 .password-checks li.is-missing > span[aria-hidden] { color:#9B3440; font-weight:700; }
 .password-checks .password-fix { display:block; margin-top:2px; font-size:11px; font-weight:400; color:#9B3440; }
+
+/* Phones: readable sizes for the sign-in, sign-up and profile forms; 16px fields stop iOS zooming on focus. */
+@media(max-width:760px) {
+  .workspace-shell .account-studio input:not([type=file]), .workspace-shell .account-studio select, .workspace-shell .account-studio textarea { font-size:16px; }
+  .account-studio label, .account-studio legend, .account-status, .password-field > label { font-size:14px; }
+  .account-studio label > small, .password-field > small, .password-strength p, .password-checks li, .password-checks .password-fix, .password-match,
+  .account-privacy span, .confirmation-help p, .signup-avatars > p, .provider-unavailable, .account-or-divider, .avatar-upload > small,
+  .profile-save-note, .profile-live-preview span:not(.profile-avatar), .account-session > span, .avatar-upload > span { font-size:13px; }
+  .account-privacy b, .confirmation-help b { font-size:14px; }
+  .account-story .eyebrow, .profile-editor-heading .eyebrow, .avatar-choices button > span, .profile-live-preview small, .account-verified { font-size:12px; }
+  .workspace-shell .account-studio .account-text-button, .continue-without-account, .account-flow-help summary { font-size:14px; min-height:44px; }
+  .workspace-shell .account-flow-help button, .workspace-shell .confirmation-help button { font-size:14px; min-height:44px; }
+  .account-flow-help { font-size:13px; }
+  .avatar-choices { flex-wrap:wrap; }
+  .account-mode-tabs { min-width:0; }
+  .account-main-panel, .account-story, .profile-editor { min-width:0; overflow-wrap:anywhere; }
+}
