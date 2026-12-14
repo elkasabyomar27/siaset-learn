@@ -18,3 +18,18 @@ export const Cross = icon(<path d="M6 6l12 12M18 6L6 18"/>, {width: 3});
 export const Back = icon(<path d="M15 5l-7 7 7 7"/>, {width: 2.6});
 // A short run of a helix with a spark: the streak and XP mark (no flame, no mascot).
 export const Spark = icon(<><path d="M5 3c0 5 8 5 8 10s-8 3-8 8"/><path d="M13 3c0 5-8 5-8 10"/><path d="M18.5 4.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor" strokeWidth="1"/></>, {width: 2.2});
+export const Plus = icon(<path d="M12 5v14M5 12h14"/>, {width: 3});
+export const Copy = icon(<><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></>, {width: 2.2});
+export const Clip = icon(<path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.2 3.2 0 0 1 4.5 4.5L9.5 17a1.4 1.4 0 0 1-2-2L15 7.5"/>, {width: 2.1});
+export const Play = icon(<path d="M8 5l11 7-11 7z" fill="currentColor"/>, {width: 2});
+export const Up = icon(<path d="M6 15l6-6 6 6"/>, {width: 2.6});
+export const Down = icon(<path d="M6 9l6 6 6-6"/>, {width: 2.6});
+export const Trash = icon(<><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></>, {width: 2.2});
+export const Pencil = icon(<><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/></>, {width: 2.2});
+export const Eye = icon(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></>, {width: 2.1});
+export const EyeOff = icon(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></>, {width: 2.1});
+export const Cap = icon(<><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.2 2.7 3 6 3s6-1.8 6-3v-4.5"/></>, {width: 2.1});
+// The four live-quiz answer shapes: a second cue next to the colour.
+export const Shape = ({kind, size = 22, ...rest}) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false" fill="currentColor" {...rest}>
+  {kind === 0 ? <path d="M12 3l10 18H2z"/> : kind === 1 ? <path d="M12 2l10 10-10 10L2 12z"/> : kind === 2 ? <circle cx="12" cy="12" r="10"/> : <rect x="3" y="3" width="18" height="18" rx="2"/>}
+</svg>;
