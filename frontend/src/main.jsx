@@ -19,6 +19,7 @@ import './ui/curriculum-overview.css';
 import './ui/section-families.css';
 import './ui/topic-pages.css';
 import './ui/lab-shell.css';
+import './mobile.css';
 
 // Route pages load on demand so the overview does not download every lab and lesson up front.
 const LabRoom = lazy(() => import('./ui/LabRoom.jsx'));

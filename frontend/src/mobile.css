@@ -1,0 +1,69 @@
+/* Phone legibility and touch layer. Only active below 760px, imported last in main.jsx.
+   Raises text that the desktop design sets under 12-14px and grows small tap targets.
+   It never changes colours, copy or layout structure; SVG diagram text scales with its viewBox and is left alone. */
+@media (max-width: 760px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  /* Body copy and controls: at least 14px */
+  html body :is(
+    .lesson-section > p, .lesson-section li:not(.bw-card), .quiet, .lab-quiet, .pb-goal, .pb-goals li,
+    .model-notes-list li, .tsd-text p, details summary, .tsd-goal, .advance-hint, .mg-toggle, .mg-gate b, .mg-gate p,
+    .cb-control span, .cb-control label, .cb-control p, .tsd-slider, .hg-range, .op-toggles label, .op-result p,
+    .answer-text, .lesson-question label, .lesson-reset-trigger, .reference-list a, .reference-list small,
+    .journey-location, .journey-model-note summary, .journey-preview-toggle,
+    .journey-heading p, .journey-tools a, .curriculum-endnote a, .course-next a, .lab-station-kind, .lab-next-copy p,
+    .lab-room-progress p, .notebook-badges b, .notebook-badges small, .notebook-fields small, .progress-module small,
+    .feature-pill, .cell-ownership-facts p, .cell-ownership-diagram figcaption,
+    figcaption, .hg-step-label, .tsd-legend span, .pb-legend span, .pb-stage-head span, .pb-empty,
+    .rl-block, .learning-transitions p, .stage-explanation p, .sl-scene-note, .sl-steps li, .tsd-steps li, .cl-steps li,
+    .sl-site, .sl-site b, .bench-mode small, .bench-switcher small, .cs-col-head, .cs-row-head,
+    .account-privacy b, .account-privacy span, .account-status, .confirmation-help b, .confirmation-help p,
+    .account-studio label, .account-studio legend, .account-studio label > small, .password-field > label,
+    .password-field > small, .password-strength p, .password-checks li, .password-match, .password-checks .password-fix,
+    .provider-unavailable, .account-or-divider, .avatar-upload > span, .avatar-upload > small, .profile-save-note,
+    .account-session > span, .signup-avatars > p, .profile-live-preview span:not(.profile-avatar),
+    .class-form label, .grade-form label, .question-tools label, .option-edit label, .station-privacy,
+    .al-inspector p, .al-inspector .quiet
+  ) { font-size: 14px !important; }
+
+  /* Buttons and link-buttons: 14px text */
+  html body :is(button.outline-button, a.outline-button, button.primary-button, a.primary-button, .feature-nav a,
+    .google-auth-button, .continue-without-account, .account-flow-help button,
+    .confirmation-help button, .account-studio .account-submit, .experiment-tabs button) { font-size: 14px !important; }
+
+  /* Small caps labels, eyebrows and badges: at least 12px */
+  html body :is(.eyebrow:not(.account-page-heading *, .account-story *), .class-eyebrow, .journey-status, .journey-kind,
+    .journey-jump-module, .journey-jump-module a, .journey-jump-module span, .station-challenge-label,
+    .topic-evidence-state, .annotation-label span, .concept-diagram-kicker, .concept-diagram-count, .tags span,
+    .mg-state, .course-facts span, .course-next span, .lab-status, .lab-field-chip, .sl-vitals span, .sl-task .eyebrow,
+    .molecule-card-title span, .ph-plate-wrap small, .rl-label, .rl-block i, .lab-footer, .state-badge,
+    .metrics > div > span, .metrics strong small, .stage-strip b, .legend, .compare-toggle, .al-seg-name, .al-seg-mark,
+    .tsd-presets small, .tsd-presets button small, .outline-button small, .bench-mode span, .bench-switcher span,
+    .home-summary, .home-card strong, .home-footer p, .home-card-number, .landing-stage-note,
+    .account-verified, .profile-live-preview small, .profile-editor-heading .eyebrow,
+    .account-flow-help, .account-flow-help summary, abbr, .cl-count, .ph-num, .journey-label small,
+    .notebook-fields small, .tile-teal span, .tile-amber span, .topbar, .topbar b, .topbar-badge, .lab-pills span,
+    .metrics > div > span, .stage-explanation .eyebrow, .checkpoint .eyebrow, .evidence .eyebrow, .tsd-steps span,
+    .hero-emblem p, .reference-list small,
+    .journey-preview, .mg-toggle small, .cl-table th, .hg-compare th, .rs-stage-head small, .bw-table th,
+    .journey-heading p, .tags a small, .mg-state) { font-size: 12px !important; }
+
+  /* Tap targets: 44px for primary controls */
+  html body :is(button.outline-button, a.outline-button, button.primary-button, a.primary-button,
+    .lesson-reset-trigger, .account-text-button, .continue-without-account, .account-flow-help summary,
+    .bench-switcher a, .tsd-text summary, .journey-jump-module a, .journey-tools a) { min-height: 44px !important; }
+  html body :is(a.outline-button, .bench-switcher a, .continue-without-account, .journey-tools a) {
+    display: inline-flex; align-items: center;
+  }
+  html body .eyebrow a { display: inline-flex; align-items: center; min-height: 44px !important; }
+  html body .tsd-text summary, html body details > summary { display: list-item; padding-block: 10px; }
+  html body .tsd-slider input { min-height: 44px !important; }
+
+  /* Form fields: 16px so iOS Safari does not zoom on focus */
+  html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { font-size: 16px !important; }
+}
+
+/* Very narrow phones */
+@media (max-width: 360px) {
+  html body :is(.laboratory, .lab-room, .classroom-page) { overflow-wrap: anywhere; }
+}
