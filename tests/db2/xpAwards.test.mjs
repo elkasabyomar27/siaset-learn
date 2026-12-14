@@ -21,7 +21,7 @@ test('an owner can add and read their own awards, and nobody else can', async ()
   const mine = async sub => (await as(db, 'authenticated', sub, 'select kind, ref from public.xp_awards order by ref')).rows.map(r => `${r.kind}:${r.ref}`);
   assert.deepEqual(await mine(ownerA), ['lesson_complete:anatomy']);
   assert.deepEqual(await mine(ownerB), ['lab_complete:tn5']);
-  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerB, 'lesson_complete', 'x', 20, day]), /row-level security/);
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerB, 'lesson_complete', 'x', 20, day]), /xp_awards: not allowed/);
   await assert.rejects(as(db, 'authenticated', ownerA, "update public.xp_awards set ref = 'y'"), /permission denied/);
   await assert.rejects(as(db, 'authenticated', ownerA, 'delete from public.xp_awards'), /permission denied/);
 });
@@ -101,4 +101,16 @@ test('one user is capped at 20000 awards in total', async () => {
   const day = (await db.query(`select ${today} as d`)).rows[0].d;
   await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'one-more', 2, day]), /xp_awards: quota/);
   await as(db, 'authenticated', ownerB, insert, [ownerB, 'practice_correct', 'fine', 2, day]);
+});
+
+test('inserting for another user fails with 42501 and never reveals their quota', async () => {
+  const db = await database();
+  const day = (await db.query(`select ${today} as d`)).rows[0].d;
+  await as(db, 'authenticated', ownerB, `insert into public.xp_awards (user_id, kind, ref, xp, day)
+    select $1, 'practice_correct', 'q' || n, 2, $2::date from generate_series(1, 300) n`, [ownerB, day]);
+  for (const target of [ownerB, ownerA]) {
+    const attempt = as(db, 'authenticated', ownerA, insert, [target === ownerB ? ownerB : ownerA, 'practice_correct', 'probe', 2, day]);
+    if (target === ownerB) await assert.rejects(attempt, error => error.code === '42501' && !/quota/.test(error.message));
+    else await attempt;
+  }
 });

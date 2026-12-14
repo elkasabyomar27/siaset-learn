@@ -116,20 +116,62 @@ test('signing out uploads what is waiting, then clears that learner from this br
   await xp.attach(client, {id: 'user-1'});
   client.calls.length = 0;
   xp.award('lesson_complete', 'last-minute');
-  await xp.signOut();
+  await xp.flushForSignOut();
   assert.ok(client.calls.some(call => call.rows?.some(r => r.ref === 'last-minute')));
+  assert.ok(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1']);
+  xp.clearUser('user-1');
   assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
   assert.equal(xp.getSnapshot().signedIn, false);
   assert.equal(xp.getSnapshot().total, 0);
 });
 
-test('sign-out does not hang when the upload never answers', async () => {
+test('sign-out is blocked, not hung, when the upload never answers', async () => {
   const {xp, store} = make();
   const client = {from: () => ({upsert: () => new Promise(() => {}), select: () => ({order: () => ({limit: () => new Promise(() => {})})})})};
   xp.attach(client, {id: 'user-1'}); // pull never answers either
   xp.award('lesson_complete', 'stuck');
   const started = Date.now();
-  await xp.signOut(50);
+  await assert.rejects(() => xp.flushForSignOut(50), /hasn't reached your account/);
   assert.ok(Date.now() - started < 1000);
+  assert.ok(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].pending.length);
+  assert.equal(xp.getSnapshot().signedIn, true);
+});
+
+test('sign-out is blocked when offline, and the unsent award is kept', async () => {
+  const {xp, store} = make();
+  const client = fakeClient({failWith: {code: '', message: 'Failed to fetch'}});
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'offline');
+  await assert.rejects(() => xp.flushForSignOut(), /hasn't reached your account/);
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].awards.filter(a => a.ref === 'kept' || a.ref === 'offline').length, 1);
+});
+
+test('permanently refused awards do not block sign-out and are reported', async () => {
+  const {xp} = make();
+  const client = fakeClient({rejectKinds: ['too-old']});
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'too-old');
+  const result = await xp.flushForSignOut();
+  assert.equal(result.discarded, 1);
+});
+
+test('a failed auth sign-out leaves the store attached and untouched', async () => {
+  const {xp, store} = make();
+  const client = fakeClient();
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'kept');
+  await xp.flushForSignOut();
+  // auth.signOut fails here, so clearUser is never called
+  assert.equal(xp.getSnapshot().signedIn, true);
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].awards.filter(a => a.ref === 'kept' || a.ref === 'offline').length, 1);
+});
+
+test('clearUser removes the bucket and detaches', async () => {
+  const {xp, store} = make();
+  await xp.attach(fakeClient(), {id: 'user-1'});
+  xp.award('lesson_complete', 'x');
+  await xp.flushForSignOut();
+  xp.clearUser('user-1');
   assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
+  assert.equal(xp.getSnapshot().signedIn, false);
 });

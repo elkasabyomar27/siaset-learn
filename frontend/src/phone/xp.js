@@ -149,18 +149,27 @@ export function createXpStore({
   }
 
   /**
-   * Before signing out: try to upload what is waiting (never longer than timeoutMs, so being offline
-   * cannot block sign-out), then forget this learner's local copy, as progress does.
+   * Step one of signing out: try to upload what is waiting (never longer than timeoutMs). Throws if any
+   * award is still unsent, so sign-out is blocked rather than losing it. Awards the server refused for
+   * good (unsynced) can never sync and do not block. Returns how many of those will be dropped.
    */
-  async function signOut(timeoutMs = SIGN_OUT_FLUSH_MS) {
+  async function flushForSignOut(timeoutMs = SIGN_OUT_FLUSH_MS) {
     const id = owner;
+    if (!id) return {discarded: 0};
     let timer;
     try {
       await Promise.race([retry(), new Promise(resolve => { timer = setTimeout(resolve, timeoutMs); })]);
-    } catch { /* offline or refused: sign-out still goes ahead */ }
+    } catch { /* offline or refused: pending is checked below */ }
     clearTimeout(timer);
+    const b = bucket(id);
+    if (b.pending.length) throw Error("Some XP hasn't reached your account yet. Connect to the internet and try again.");
+    return {discarded: b.unsynced.length};
+  }
+
+  /** Step two, only after auth sign-out succeeded: forget this learner's local copy and detach. */
+  function clearUser(id = owner) {
     if (id) delete state.users[id];
-    owner = null; client = null;
+    if (!id || id === owner) { owner = null; client = null; }
     persist();
     emit(true);
   }
@@ -188,7 +197,7 @@ export function createXpStore({
         }
       };
     },
-    award, attach, flush: retry, refresh, signOut,
+    award, attach, flush: retry, refresh, flushForSignOut, clearUser,
   };
 }
 

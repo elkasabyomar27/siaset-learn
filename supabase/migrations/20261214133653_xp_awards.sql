@@ -43,6 +43,10 @@ security definer
 set search_path = ''
 as $function$
 begin
+  -- Before anything else, so the quota counts below cannot reveal another user's activity.
+  if new.user_id is distinct from (select auth.uid()) then
+    raise exception 'xp_awards: not allowed' using errcode = '42501';
+  end if;
   new.xp := case new.kind
     when 'lesson_complete'  then 20
     when 'check_first_try'  then 10

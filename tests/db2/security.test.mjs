@@ -60,7 +60,7 @@ test('real PostgreSQL grants/RLS deny anonymous, cross-owner access, direct writ
       // (full coverage in progressOps.test.mjs). Every other table stays service-write-only.
       if (table === 'progress_ops') await assert.rejects(asRole(db, 'authenticated', ownerA, `insert into public.${table}(user_id,op_id,op) values($1,'x','{"id":"x","version":1,"clock":1,"type":"resetAttempts"}')`, [ownerB]), /row-level security/);
       // xp_awards is the other browser-writable table: owners append their own awards only (xpAwards.test.mjs).
-      else if (table === 'xp_awards') await assert.rejects(asRole(db, 'authenticated', ownerA, `insert into public.${table}(user_id,kind,ref,xp,day) values($1,'lesson_complete','x',20,current_date)`, [ownerB]), /row-level security/);
+      else if (table === 'xp_awards') await assert.rejects(asRole(db, 'authenticated', ownerA, `insert into public.${table}(user_id,kind,ref,xp,day) values($1,'lesson_complete','x',20,current_date)`, [ownerB]), /xp_awards: not allowed|row-level security/);
       else await assert.rejects(asRole(db, 'authenticated', ownerA, `insert into public.${table}(user_id) values($1)`, [ownerA]), /permission denied/);
     }
     for (const role of ['anon', 'authenticated']) {
