@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import WorkspaceSidebar from './WorkspaceSidebar.jsx';
 
-export default function WorkspaceShell({ children }) {
+// `bare` is for the phone shell, which supplies its own navigation and #main-content.
+export default function WorkspaceShell({ children, bare = false }) {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
@@ -25,7 +26,7 @@ export default function WorkspaceShell({ children }) {
   }, [menuOpen]);
 
   return <div className="app workspace-shell lab-shell" data-surface={immersive ? 'immersive' : 'academic'} data-page={page} data-guided-lab={page === 'lab' && !pathname.endsWith('/sandbox') ? 'true' : undefined} data-workbench={page === 'lab' ? 'true' : undefined}>
-    <WorkspaceSidebar pathname={pathname} landing={landing} menuOpen={menuOpen} setMenuOpen={setMenuOpen} menuButton={menuButton}/>
-    <div className="lab-page"><div id="main-content" tabIndex={-1}>{children}</div></div>
+    {!bare && <WorkspaceSidebar pathname={pathname} landing={landing} menuOpen={menuOpen} setMenuOpen={setMenuOpen} menuButton={menuButton}/>}
+    {bare ? <div className="lab-page">{children}</div> : <div className="lab-page"><div id="main-content" tabIndex={-1}>{children}</div></div>}
   </div>;
 }
