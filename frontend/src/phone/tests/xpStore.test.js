@@ -4,16 +4,18 @@ import {createXpStore, XP_STORAGE_KEY} from '../xp.js';
 
 const clock = (iso = '2026-12-14T12:00:00') => { let t = new Date(iso); return {now: () => new Date(t), set: v => { t = new Date(v); }}; };
 function memory() { const map = new Map(); return {getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), map}; }
-function fakeClient({failWith = null, rejectKinds = []} = {}) {
+function fakeClient({failWith = null, rejectKinds = [], respond = null} = {}) {
   const calls = [];
+  const builder = (run, signal = {}) => ({abortSignal: value => builder(run, {value}), then: (ok, bad) => run(signal.value).then(ok, bad)});
   return {calls, from: table => ({
-    upsert: async (rows, options) => {
-      calls.push({table, rows, options});
+    upsert: (rows, options) => builder(async signal => {
+      calls.push({table, rows, options, signal});
+      if (respond) return respond(rows, calls.length);
       if (failWith) return {error: failWith};
       if (rows.some(r => rejectKinds.includes(r.ref))) return {error: {code: '23514', message: 'xp_awards: day out of range'}};
       return {error: null};
-    },
-    select: () => ({order: () => ({limit: async () => ({data: failWith ? null : [{kind: 'lesson_complete', ref: 'remote', xp: 20, day: '2026-12-13'}], error: failWith})})}),
+    }),
+    select: () => ({order: () => ({limit: () => builder(async () => ({data: failWith ? null : [{kind: 'lesson_complete', ref: 'remote', xp: 20, day: '2026-12-13'}], error: failWith}))})}),
   })};
 }
 const make = (extra = {}) => { const store = memory(), c = clock(); return {store, c, xp: createXpStore({storage: () => store, now: c.now, events: null, ...extra})}; };
@@ -116,61 +118,114 @@ test('signing out uploads what is waiting, then clears that learner from this br
   await xp.attach(client, {id: 'user-1'});
   client.calls.length = 0;
   xp.award('lesson_complete', 'last-minute');
-  await xp.flushForSignOut();
-  assert.ok(client.calls.some(call => call.rows?.some(r => r.ref === 'last-minute')));
-  assert.ok(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1']);
+  const r = await xp.prepareSignOut();
+  assert.deepEqual(r, {unsent: 0, discarded: 0});
+  assert.ok(client.calls.some(call => call.rows?.some(row => row.ref === 'last-minute')));
   xp.clearUser('user-1');
   assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
   assert.equal(xp.getSnapshot().signedIn, false);
   assert.equal(xp.getSnapshot().total, 0);
 });
 
-test('sign-out is blocked, not hung, when the upload never answers', async () => {
+test('a hung upload is aborted, and a later flush sends a fresh request', async () => {
   const {xp, store} = make();
-  const client = {from: () => ({upsert: () => new Promise(() => {}), select: () => ({order: () => ({limit: () => new Promise(() => {})})})})};
-  xp.attach(client, {id: 'user-1'}); // pull never answers either
-  xp.award('lesson_complete', 'stuck');
-  const started = Date.now();
-  await assert.rejects(() => xp.flushForSignOut(50), /hasn't reached your account/);
-  assert.ok(Date.now() - started < 1000);
-  assert.ok(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].pending.length);
-  assert.equal(xp.getSnapshot().signedIn, true);
+  let hang = true;
+  const client = fakeClient({respond: () => (hang ? new Promise(() => {}) : {error: null})});
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...rest) => realSetTimeout(fn, ms >= 4000 ? 30 : ms, ...rest); // shrink the 4s cap for the test
+  try {
+    await xp.attach(client, {id: 'user-1'});
+    xp.award('lesson_complete', 'stuck');
+    await xp.flush();
+    assert.equal(client.calls.length, 1);
+    assert.equal(client.calls[0].signal.aborted, true);
+    assert.equal(xp.getSnapshot().pending, 1);
+    hang = false;
+    await xp.flush();
+    assert.equal(client.calls.length, 2);
+    assert.equal(xp.getSnapshot().pending, 0);
+    assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].pending.length, 0);
+  } finally { globalThis.setTimeout = realSetTimeout; }
 });
 
-test('sign-out is blocked when offline, and the unsent award is kept', async () => {
+test('a missing table does not block sign-out: unsent is reported and the caller proceeds', async () => {
   const {xp, store} = make();
-  const client = fakeClient({failWith: {code: '', message: 'Failed to fetch'}});
-  await xp.attach(client, {id: 'user-1'});
+  await xp.attach(fakeClient({failWith: {code: 'PGRST205', message: 'table not found'}}), {id: 'user-1'});
   xp.award('lesson_complete', 'offline');
-  await assert.rejects(() => xp.flushForSignOut(), /hasn't reached your account/);
-  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].awards.filter(a => a.ref === 'kept' || a.ref === 'offline').length, 1);
+  const r = await xp.prepareSignOut();
+  assert.deepEqual(r, {unsent: 1, discarded: 0});
+  xp.clearUser('user-1');
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
 });
 
-test('permanently refused awards do not block sign-out and are reported', async () => {
+test('401, 5xx and network errors keep the award pending', async () => {
+  for (const failWith of [{code: 'PGRST301', message: 'JWT expired'}, {code: '', message: 'Failed to fetch'}, {code: '42501', message: 'denied'}, {code: '', status: 503, message: 'Service unavailable'}]) {
+    const {xp} = make();
+    await xp.attach(fakeClient({failWith}), {id: 'user-1'});
+    xp.award('lesson_complete', 'a');
+    assert.deepEqual(await xp.prepareSignOut(), {unsent: 1, discarded: 0});
+  }
+});
+
+test('permanently refused awards do not count as unsent and are reported as discarded', async () => {
   const {xp} = make();
-  const client = fakeClient({rejectKinds: ['too-old']});
-  await xp.attach(client, {id: 'user-1'});
+  await xp.attach(fakeClient({rejectKinds: ['too-old']}), {id: 'user-1'});
   xp.award('lesson_complete', 'too-old');
-  const result = await xp.flushForSignOut();
-  assert.equal(result.discarded, 1);
+  assert.deepEqual(await xp.prepareSignOut(), {unsent: 0, discarded: 1});
 });
 
-test('a failed auth sign-out leaves the store attached and untouched', async () => {
-  const {xp, store} = make();
-  const client = fakeClient();
+test('a quota error keeps the award pending, skips retries the same day and retries the next', async () => {
+  const {xp, c} = make();
+  const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
   await xp.attach(client, {id: 'user-1'});
-  xp.award('lesson_complete', 'kept');
-  await xp.flushForSignOut();
-  // auth.signOut fails here, so clearUser is never called
-  assert.equal(xp.getSnapshot().signedIn, true);
-  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].awards.filter(a => a.ref === 'kept' || a.ref === 'offline').length, 1);
+  xp.award('lesson_complete', 'a');
+  await xp.flush();
+  const s = xp.getSnapshot();
+  assert.equal(s.pending, 1);
+  assert.equal(s.unsynced, 0);
+  const calls = client.calls.length;
+  await xp.flush();
+  c.set('2026-12-14T23:50:00');
+  await xp.flush();
+  assert.equal(client.calls.length, calls);
+  c.set('2026-12-15T08:00:00');
+  await xp.flush();
+  assert.equal(client.calls.length, calls + 1);
+  assert.equal(xp.getSnapshot().pending, 1);
+});
+
+test('awards after prepareSignOut do not land in the learner bucket, and cancelSignOut restores', async () => {
+  const {xp, store} = make();
+  await xp.attach(fakeClient(), {id: 'user-1'});
+  await xp.prepareSignOut();
+  xp.award('lesson_complete', 'during');
+  let saved = JSON.parse(store.map.get(XP_STORAGE_KEY));
+  assert.equal(saved.users['user-1'].awards.some(a => a.ref === 'during'), false);
+  assert.equal(saved.guest.length, 1);
+  xp.cancelSignOut();
+  saved = JSON.parse(store.map.get(XP_STORAGE_KEY));
+  assert.equal(saved.users['user-1'].awards.some(a => a.ref === 'during'), true);
+  assert.equal(saved.guest.length, 0);
+  xp.award('lesson_complete', 'after');
+  saved = JSON.parse(store.map.get(XP_STORAGE_KEY));
+  assert.equal(saved.users['user-1'].awards.some(a => a.ref === 'after'), true);
+});
+
+test('awards made while signing out survive clearUser as guest awards', async () => {
+  const {xp, store} = make();
+  await xp.attach(fakeClient(), {id: 'user-1'});
+  await xp.prepareSignOut();
+  xp.award('lesson_complete', 'during');
+  xp.clearUser('user-1');
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).guest.length, 1);
+  assert.equal(xp.getSnapshot().total, 20);
 });
 
 test('clearUser removes the bucket and detaches', async () => {
   const {xp, store} = make();
   await xp.attach(fakeClient(), {id: 'user-1'});
   xp.award('lesson_complete', 'x');
-  await xp.flushForSignOut();
+  await xp.prepareSignOut();
   xp.clearUser('user-1');
   assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
   assert.equal(xp.getSnapshot().signedIn, false);

@@ -85,7 +85,7 @@ test('one user is capped at 300 awards a day', async () => {
   const day = (await db.query(`select ${today} as d`)).rows[0].d;
   await as(db, 'authenticated', ownerA, `insert into public.xp_awards (user_id, kind, ref, xp, day)
     select $1, 'practice_correct', 'q' || n, 2, $2::date from generate_series(1, 300) n`, [ownerA, day]);
-  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'q301', 2, day]), /xp_awards: quota/);
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'q301', 2, day]), error => error.code === '54000' && /xp_awards: quota/.test(error.message));
   // Another day and another user are unaffected.
   await as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'other-day', 2, await dayOffset(db, -1)]);
   await as(db, 'authenticated', ownerB, insert, [ownerB, 'practice_correct', 'q301', 2, day]);
@@ -99,7 +99,7 @@ test('one user is capped at 20000 awards in total', async () => {
     select $1, 'practice_correct', 'bulk' || n, 2, current_date - 5 from generate_series(1, 20000) n`, [ownerA]);
   await db.query(`alter table public.xp_awards enable trigger xp_awards_before_insert`);
   const day = (await db.query(`select ${today} as d`)).rows[0].d;
-  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'one-more', 2, day]), /xp_awards: quota/);
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'one-more', 2, day]), error => error.code === '54000' && /xp_awards: quota/.test(error.message));
   await as(db, 'authenticated', ownerB, insert, [ownerB, 'practice_correct', 'fine', 2, day]);
 });
 

@@ -68,7 +68,7 @@ begin
   -- Quotas, so one account cannot fill the table. The day count uses the (user_id, day) index.
   if (select count(*) from public.xp_awards where user_id = new.user_id and day = new.day) >= 300
      or (select count(*) from public.xp_awards where user_id = new.user_id) >= 20000 then
-    raise exception 'xp_awards: quota' using errcode = '23514';
+    raise exception 'xp_awards: quota' using errcode = '54000';
   end if;
   new.created_at := now();
   return new;

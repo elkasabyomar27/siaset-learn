@@ -9,7 +9,7 @@ import {MIN_PASSWORD_LENGTH, passwordStrength} from '../auth/passwordStrength.js
 import {progressSync} from '../auth/ProgressSync.jsx';
 import {xpStore} from './xp.js';
 import {Eye, EyeOff} from './icons.jsx';
-import {Field, FullSheet, Notice, Segmented} from './ui.jsx';
+import {Field, FullSheet, Notice, Segmented, useConfirm} from './ui.jsx';
 import MeSummary from './MeSummary.jsx';
 
 function AvatarGrid({value, onChange, disabled}) {
@@ -102,7 +102,7 @@ export default function PhoneAccount({variant = 'account'}) {
   const [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [mode, setMode] = useState('login'), [signupAvatar, setSignupAvatar] = useState('helix');
   const [recoveryOwner, setRecoveryOwner] = useState(null), callback = useRef(null);
   const [confirmationEmail, setConfirmationEmail] = useState(''), [editing, setEditing] = useState(false);
-  const inFlight = useRef(false);
+  const inFlight = useRef(false), [confirm, confirmNode] = useConfirm();
   const callbackRoute = ['/auth/callback', '/auth/recovery'].includes(location.pathname);
   useEffect(() => {
     if (!callbackRoute) return;
@@ -112,6 +112,18 @@ export default function PhoneAccount({variant = 'account'}) {
     return () => { active = false; };
   }, [client, callbackRoute, location.pathname, navigate]);
   async function run(action) { if (inFlight.current) return; inFlight.current = true; setBusy(true); setMessage(''); try { await action(); } catch (error) { setMessage(error.message || 'Account request failed. Please try again.'); } finally { inFlight.current = false; setBusy(false); } }
+  async function signOut() {
+    const xpUser = user?.id;
+    const {unsent, discarded} = await xpStore.prepareSignOut();
+    try {
+      if (unsent > 0 && !await confirm({title: 'Sign out anyway?', text: `${unsent} XP ${unsent === 1 ? 'award hasn’t' : 'awards haven’t'} reached your account yet. Sign out anyway and remove ${unsent === 1 ? 'it' : 'them'} from this phone?`, action: 'Sign out anyway', cancel: 'Stay signed in'})) { xpStore.cancelSignOut(); return; }
+      await progressSync.signOut();
+      const result = await client.auth.signOut({scope: 'local'});
+      if (result.error) throw Error('Sign-out could not be confirmed. Please try again.');
+    } catch (error) { xpStore.cancelSignOut(); throw error; }
+    xpStore.clearUser(xpUser); setRecoveryOwner(null);
+    setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.' + (unsent + discarded > 0 ? ' XP that had not reached your account was removed from this phone.' : ''));
+  }
   async function submit(event) {
     event.preventDefault(); const form = event.currentTarget, values = new FormData(form), intent = event.nativeEvent.submitter?.value || mode;
     const email = String(values.get('email') || '').trim(), password = String(values.get('password') || ''), displayName = String(values.get('displayName') || '').trim();
@@ -157,7 +169,7 @@ export default function PhoneAccount({variant = 'account'}) {
         </section>
         <p className="pn-note">Signed in, your lessons, labs and assessments sync across your devices. Progress made before signing in is added to your account.</p>
         <section className="pn-session"><span>Signed in on this device</span>
-          <button type="button" className="pn-btn pn-btn--ghost pn-danger" disabled={busy} onClick={() => run(async () => { const xpUser = user?.id; const {discarded} = await xpStore.flushForSignOut(); await progressSync.signOut(); const result = await client.auth.signOut({scope: 'local'}); if (result.error) throw Error('Sign-out could not be confirmed. Please try again.'); xpStore.clearUser(xpUser); setRecoveryOwner(null); setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.' + (discarded ? " XP from earlier that couldn't be saved was removed from this phone." : '')); })}>Sign out</button></section>
+          <button type="button" className="pn-btn pn-btn--ghost pn-danger" disabled={busy} onClick={() => run(signOut)}>Sign out</button></section>
         {editing && <ProfileSheet key={user.id} client={client} user={user} busy={busy} run={run} message={message} onMessage={setMessage} onClose={() => setEditing(false)}/>}
       </> : <section className="pn-card pn-authcard">
         <Segmented label="Account action" value={mode === 'recover' ? 'login' : mode} onChange={id => { if (id === 'signup' && (busy || providers?.signup === false)) return; setMode(id); setMessage(''); }} options={[['login', 'Sign in'], ['signup', 'Create account']]}/>
@@ -184,6 +196,6 @@ export default function PhoneAccount({variant = 'account'}) {
     <h1 className="pn-title">{recoveryOwner ? 'Choose a new password' : callbackRoute ? 'Checking your link' : user ? 'Your account' : 'Curiosity looks good on you.'}</h1>
     {!user && !callbackRoute && <p className="pn-body">Create your profile, choose an avatar, and make yourself at home.</p>}</header>;
   const tail = <Link className="pn-link-btn pn-continue" to="/learn/transposable-elements">Continue learning in this browser</Link>;
-  if (solo) return <main className="pn-solo" id="main-content" tabIndex={-1}><header><Link to="/" aria-label="SiaSet home"><img src="/branding/siaset-logo-compact-light.svg" alt="SiaSet" width="104" height="30"/></Link></header>{heading}{body}{tail}</main>;
-  return <><MeSummary/><main className="pn-screen pn-account" aria-label="Account">{heading}{body}{tail}</main></>;
+  if (solo) return <main className="pn-solo" id="main-content" tabIndex={-1}><header><Link to="/" aria-label="SiaSet home"><img src="/branding/siaset-logo-compact-light.svg" alt="SiaSet" width="104" height="30"/></Link></header>{heading}{body}{tail}{confirmNode}</main>;
+  return <><MeSummary/><main className="pn-screen pn-account" aria-label="Account">{heading}{body}{tail}</main>{confirmNode}</>;
 }

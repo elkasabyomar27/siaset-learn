@@ -6,6 +6,9 @@ const RETRY_MS = 60000;
 const MAX_REF = 200;
 const MAX_AGE_DAYS = 30; // the server refuses awards dated further back than this
 const SIGN_OUT_FLUSH_MS = 4000;
+const UPLOAD_MS = 4000;
+const QUOTA_CODE = '54000'; // the server's daily/total quota; the award is fine and syncs on a later day
+const PERMANENT_CODE = '23514'; // the server will never take this award
 const strings = list => (Array.isArray(list) ? list.filter(k => typeof k === 'string') : []);
 const validRemote = row => row && XP_KINDS[row.kind] && typeof row.ref === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(row.day ?? '').slice(0, 10));
 
@@ -21,7 +24,7 @@ export function createXpStore({
   events = globalThis.window,
 } = {}) {
   let state = load();
-  let owner = null, client = null, retryAt = 0, flushing = false, inflight = null, snapshot = null, signature = '';
+  let owner = null, client = null, retryAt = 0, quotaDay = '', signingOut = false, flushing = false, inflight = null, snapshot = null, signature = '';
   const listeners = new Set();
 
   function load() {
@@ -44,6 +47,25 @@ export function createXpStore({
 
   const bucket = id => (state.users[id] ??= {awards: [], pending: [], unsynced: []});
   const mine = () => (owner ? bucket(owner).awards : state.guest);
+  // While signing out, nothing new may land in the owner's bucket (it is about to be removed).
+  const accepting = () => !!owner && !signingOut;
+  const target = () => (accepting() ? bucket(owner).awards : state.guest);
+
+  /** Runs one request with a hard time limit: abort the call, and stop waiting even if it ignores the abort. */
+  function bounded(build, ms = UPLOAD_MS) {
+    const control = new AbortController();
+    let timer;
+    const timeout = new Promise((_, reject) => { timer = setTimeout(() => { control.abort(); reject(Error('xp request timed out')); }, ms); });
+    const query = build();
+    const request = Promise.resolve(typeof query?.abortSignal === 'function' ? query.abortSignal(control.signal) : query);
+    return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+  }
+
+  function mergeGuest(id) {
+    const b = bucket(id);
+    for (const g of state.guest) if (!b.awards.some(a => a.kind === g.kind && a.ref === g.ref)) { b.awards.push(g); b.pending.push(awardKey(g.kind, g.ref)); }
+    state.guest = [];
+  }
 
   function compute() {
     const awards = mine();
@@ -61,11 +83,11 @@ export function createXpStore({
 
   function award(kind, ref) {
     if (!XP_KINDS[kind] || typeof ref !== 'string' || !ref || ref.length > MAX_REF) return 0;
-    const list = mine();
+    const list = target(), toOwner = accepting();
     if (list.some(a => a.kind === kind && a.ref === ref)) return 0;
     const when = now();
     list.push({kind, ref, xp: xpFor(kind), day: localDay(when), at: when.toISOString()});
-    if (owner) bucket(owner).pending.push(awardKey(kind, ref));
+    if (toOwner) bucket(owner).pending.push(awardKey(kind, ref));
     persist();
     emit();
     flush();
@@ -76,7 +98,7 @@ export function createXpStore({
     const id = owner, c = client;
     if (!c || !id) return;
     try {
-      const {data, error} = await c.from('xp_awards').select('kind,ref,xp,day').order('day', {ascending: false}).limit(2000);
+      const {data, error} = await bounded(() => c.from('xp_awards').select('kind,ref,xp,day').order('day', {ascending: false}).limit(2000));
       if (error || !Array.isArray(data) || owner !== id) return;
       const remote = data.filter(validRemote).map(r => ({kind: r.kind, ref: r.ref, xp: xpFor(r.kind), day: String(r.day).slice(0, 10)}));
       const b = bucket(id), known = new Set(remote.map(r => awardKey(r.kind, r.ref)));
@@ -95,7 +117,7 @@ export function createXpStore({
 
   async function write() {
     const id = owner, c = client;
-    if (!c || !id || flushing || now().getTime() < retryAt) return;
+    if (!c || !id || flushing || now().getTime() < retryAt || quotaDay === localDay(now())) return;
     const b = bucket(id);
     if (!b.pending.length) return;
     // Awards the server will never take (too old) stay on this phone: kept as unsynced, never sent.
@@ -108,22 +130,26 @@ export function createXpStore({
     const rows = keys.map(key => b.awards.find(a => awardKey(a.kind, a.ref) === key))
       .map(a => ({user_id: id, kind: a.kind, ref: a.ref, xp: a.xp, day: a.day}));
     const done = sent => { b.pending = b.pending.filter(key => !sent.includes(key)); };
-    const upsert = batch => c.from('xp_awards').upsert(batch, {onConflict: 'user_id,kind,ref', ignoreDuplicates: true});
+    const upsert = batch => bounded(() => c.from('xp_awards').upsert(batch, {onConflict: 'user_id,kind,ref', ignoreDuplicates: true}));
+    const later = () => { retryAt = now().getTime() + RETRY_MS; };
     flushing = true;
     try {
+      // Network, abort, timeout, 5xx, 401 / PGRST301, 42501 and a missing table all land in "later": the award stays pending.
       const {error} = await upsert(rows);
       if (!error) done(keys);
-      else if (error.code === '23514') {
+      else if (error.code === QUOTA_CODE) quotaDay = localDay(now());
+      else if (error.code === PERMANENT_CODE) {
         // The server refused at least one row for good (for example a day older than it allows). Find which.
         for (const row of rows) {
           const key = awardKey(row.kind, row.ref);
-          const single = await upsert([row]);
+          let single;
+          try { single = await upsert([row]); } catch { later(); break; }
           if (!single.error) done([key]);
-          else if (single.error.code === '23514') keep(key);
-          else { retryAt = now().getTime() + RETRY_MS; break; }
+          else if (single.error.code === PERMANENT_CODE) keep(key);
+          else { if (single.error.code === QUOTA_CODE) quotaDay = localDay(now()); else later(); break; }
         }
-      } else retryAt = now().getTime() + RETRY_MS;
-    } catch { retryAt = now().getTime() + RETRY_MS; }
+      } else later();
+    } catch { later(); }
     finally {
       flushing = false;
       persist();
@@ -138,38 +164,44 @@ export function createXpStore({
     if (id === owner && nextClient === client) return;
     owner = id;
     client = nextClient ?? null;
-    if (id) {
-      const b = bucket(id);
-      for (const g of state.guest) if (!b.awards.some(a => a.kind === g.kind && a.ref === g.ref)) { b.awards.push(g); b.pending.push(awardKey(g.kind, g.ref)); }
-      state.guest = [];
-      persist();
-    }
+    signingOut = false;
+    quotaDay = '';
+    if (id) { mergeGuest(id); persist(); }
     emit(true);
     if (id) { await pull(); await flush(); }
   }
 
   /**
-   * Step one of signing out: try to upload what is waiting (never longer than timeoutMs). Throws if any
-   * award is still unsent, so sign-out is blocked rather than losing it. Awards the server refused for
-   * good (unsynced) can never sync and do not block. Returns how many of those will be dropped.
+   * Step one of signing out. From now on new awards go to the guest bucket, one flush is tried (never
+   * longer than timeoutMs), and the caller learns what would be lost: `unsent` awards still waiting
+   * for the server and `discarded` ones the server refused for good. Never throws and never blocks.
    */
-  async function flushForSignOut(timeoutMs = SIGN_OUT_FLUSH_MS) {
+  async function prepareSignOut(timeoutMs = SIGN_OUT_FLUSH_MS) {
     const id = owner;
-    if (!id) return {discarded: 0};
+    if (!id) return {unsent: 0, discarded: 0};
+    signingOut = true;
     let timer;
     try {
       await Promise.race([retry(), new Promise(resolve => { timer = setTimeout(resolve, timeoutMs); })]);
-    } catch { /* offline or refused: pending is checked below */ }
+    } catch { /* offline or refused: pending is counted below */ }
     clearTimeout(timer);
     const b = bucket(id);
-    if (b.pending.length) throw Error("Some XP hasn't reached your account yet. Connect to the internet and try again.");
-    return {discarded: b.unsynced.length};
+    return {unsent: b.pending.length, discarded: b.unsynced.length};
+  }
+
+  /** The sign-out was abandoned or failed: the learner keeps their account, so owner awards resume. */
+  function cancelSignOut() {
+    if (!signingOut) return;
+    signingOut = false;
+    if (owner) { mergeGuest(owner); persist(); }
+    emit(true);
+    flush();
   }
 
   /** Step two, only after auth sign-out succeeded: forget this learner's local copy and detach. */
   function clearUser(id = owner) {
     if (id) delete state.users[id];
-    if (!id || id === owner) { owner = null; client = null; }
+    if (!id || id === owner) { owner = null; client = null; signingOut = false; quotaDay = ''; }
     persist();
     emit(true);
   }
@@ -197,7 +229,7 @@ export function createXpStore({
         }
       };
     },
-    award, attach, flush: retry, refresh, flushForSignOut, clearUser,
+    award, attach, flush: retry, refresh, prepareSignOut, cancelSignOut, clearUser,
   };
 }
 

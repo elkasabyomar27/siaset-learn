@@ -75,7 +75,7 @@ export function useConfirm() {
     {state.text && <p className="pn-body">{state.text}</p>}
     <div className="pn-actions">
       <button type="button" className={`pn-btn ${state.danger === false ? 'pn-btn--teal' : 'pn-btn--red'}`} onClick={() => close(true)}>{state.action}</button>
-      <button type="button" className="pn-btn pn-btn--ghost" onClick={() => close(false)}>Cancel</button>
+      <button type="button" className="pn-btn pn-btn--ghost" onClick={() => close(false)}>{state.cancel ?? 'Cancel'}</button>
     </div>
   </Sheet>;
   return [ask, node];
