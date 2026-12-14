@@ -8,7 +8,7 @@
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",
-    "test": "node --test frontend/src/features/transposable-elements/tests/*.test.js",
+    "test": "node --test frontend/src/features/transposable-elements/tests/*.test.js frontend/src/phone/tests/*.test.js",
     "test:phase1": "node --test frontend/src/features/transposable-elements/tests/contracts.test.js"
   },
   "devDependencies": {
