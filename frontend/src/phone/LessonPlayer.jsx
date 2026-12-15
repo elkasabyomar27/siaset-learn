@@ -141,7 +141,7 @@ function Player({topic}) {
     return {ok, xp: gained};
   };
 
-  if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lesson={lesson} onReset={lesson ? () => { progressRepository.resetLesson(lesson.id); navigate({pathname, search, hash: ''}, {replace: true}); } : undefined}/>;
+  if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lesson={lesson} onReset={lesson ? () => { progressRepository.resetLesson(lesson.id); session.current = {xp: 0, wrong: 0, answered: 0, questions: {}, practice: {}}; navigate({pathname, search, hash: ''}, {replace: true}); } : undefined}/>;
 
   const chip = step.chip;
   const continueLabel = last ? 'Finish' : 'Continue';

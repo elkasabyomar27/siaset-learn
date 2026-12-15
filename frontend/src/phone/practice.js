@@ -24,11 +24,12 @@ export function seededShuffle(list, seed) {
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Whole word, any case. An acronym (no lowercase letter, like IS or TIR) must match its own case, or "IS" would match every "is".
-const wordPattern = (term, flags = 'giu') => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(term)}(?![\\p{L}\\p{N}])`, /\p{Ll}/u.test(term) ? flags : flags.replace('i', ''));
+// No lookbehind (Safari before 16.4 cannot parse it): the preceding character is captured as group 1 and kept.
+const wordPattern = (term, flags = 'giu') => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(term)}(?![\\p{L}\\p{N}])`, /\p{Ll}/u.test(term) ? flags : flags.replace('i', ''));
 export const containsWord = (text, term) => wordPattern(term, 'iu').test(text);
 
 export const BLANK = '_____';
-const sentencesOf = text => String(text ?? '').split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map(s => s.trim()).filter(Boolean);
+const sentencesOf = text => String(text ?? '').replace(/([.!?])\s+(?=[A-Z0-9])/g, '$1\n').split('\n').map(s => s.trim()).filter(Boolean);
 
 /** Sentences of the concept (then the objectives) that contain a lesson term as a whole word, each with the term to blank. */
 function clozeCandidates(lesson) {
@@ -57,7 +58,7 @@ export function clozeItems(lesson) {
   return picked.map(({sentence, answer, others}, n) => {
     const distractors = seededShuffle([...new Map(others.map(t => [t.toLowerCase(), t])).values()], `${lesson.id}:terms:${n + 1}:d`).slice(0, 2);
     const options = seededShuffle([answer, ...distractors], `${lesson.id}:terms:${n + 1}:o`);
-    return {sentence, blanked: sentence.replace(wordPattern(answer), BLANK), answer, options, correctIndex: options.indexOf(answer)};
+    return {sentence, blanked: sentence.replace(wordPattern(answer), (_, before) => before + BLANK), answer, options, correctIndex: options.indexOf(answer)};
   });
 }
 
