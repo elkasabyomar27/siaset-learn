@@ -324,3 +324,8 @@
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .sl-vitals span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9px; padding: 0 2px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .sl-vitals b { display: inline; font-size: 11px; margin-left: 2px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].hg-actions[aria-label=Experiment] > button { font-size: 12px; padding: 2px 6px; line-height: 1.15; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .mg-gate b { font-size: 9.5px; max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .mg-gate { min-width: 0; overflow: hidden; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid { padding: 4px; gap: 4px; grid-template-columns: 58px 1fr 1fr; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid :is(.cs-col-head, .cs-row-head, .cs-col-head *, .cs-row-head *) { font-size: 10.5px; line-height: 1.15; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=verdict]:is(.pb-verdict, [role=status]) { max-height: 64px; overflow-y: auto; font-size: 12px; line-height: 1.3; padding: 6px 10px; }
