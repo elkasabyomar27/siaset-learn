@@ -41,6 +41,7 @@ test('the lab header is the single navigation and marks exactly one current dest
     ['/lab/transposable-elements?experiment=tn3', 'Lab room'],
     ['/lab/transposable-elements/sandbox', 'Lab room'],
     ['/practice', 'Practice'],
+    ['/review', 'Daily review'],
     ['/learn/transposable-elements/assessment', 'Practice'],
     ['/notebook', 'Notebook'],
     ['/learn/transposable-elements/progress', 'Notebook'],
@@ -61,7 +62,7 @@ test('the lab header is the single navigation and marks exactly one current dest
 
 test('every phone and desktop route that is not a lesson has a real title, not the not-found fallback', async () => {
   const {modules} = await server.ssrLoadModule('/src/features/transposable-elements/curriculum/modules.js');
-  for (const path of ['/', '/learn', '/stations', '/lab', '/practice', '/notebook', '/account', '/teach', '/classes', '/play', ...modules.map(m => m.basePath), '/learn/transposable-elements/assessment', '/learn/transposable-elements/progress', '/lab/transposable-elements/sandbox', '/teach/live/x', '/play/x']) {
+  for (const path of ['/', '/learn', '/stations', '/lab', '/practice', '/review', '/notebook', '/account', '/teach', '/classes', '/play', ...modules.map(m => m.basePath), '/learn/transposable-elements/assessment', '/learn/transposable-elements/progress', '/lab/transposable-elements/sandbox', '/teach/live/x', '/play/x']) {
     assert.notEqual(routePresentation(path).title, 'Page not found', path);
   }
   assert.equal(routePresentation('/learn').title, 'Learn');

@@ -15,6 +15,7 @@ export function routePresentation(pathname, search = '') {
     '/learn': ['Learn', 'curriculum'],
     '/stations': ['Station finder', 'curriculum'],
     '/practice': ['Practice', 'assessment'],
+    '/review': ['Daily review', 'assessment'],
     '/notebook': ['Your notebook', 'progress'],
     '/account': ['Your account', null],
     '/auth/callback': ['Verify sign-in', null],
