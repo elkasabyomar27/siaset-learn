@@ -22,6 +22,8 @@
 //   gel-electrophoresis     GelBench              result: gel + verdict                      ctl: Gel | Load | Run | Size                        gated (Run)
 //   restriction-digest      DigestBench           result: gel + verdict; circle verdict      ctl: Enzymes | Fragments | Circle                   gated (Digest / Reveal)
 //   guided lab, sandbox     StoryLab / Sandbox    result: scene + message                    ctl: Task | Experiment (+ Tools)                    stepwise
+// Optional plan keys: title (opts the result into the light app-style card and names it), challenge + preview (the empty start
+// screen: a generic picture from fitWidgets.jsx, never drawn from the current settings), ordered (tabs become numbered steps).
 // The "From the last station" cards, goals lists, legends, footnotes, text alternatives and practice notes are not shown inline: they
 // open from the Info button. Roles: result (dark panel), verdict (outcome line under it), ctl (controls zone), info (Info sheet),
 // flat (wrapper dissolved so its children become part of the card), tabs: labels a part belongs to (none = always shown).
@@ -55,7 +57,7 @@ const shortLabel = text => ({
 
 const mobilityPlan = root => {
   const controls = groupsIn(root);
-  return {tabs: ['System', 'Element', 'Conditions'], parts: [
+  return {tabs: ['System', 'Element', 'Conditions'], title: 'Gates in order', parts: [
     ...basics(root), part(own(root, '.cb-controls'), 'flat'),
     part(own(root, '.mg-systems'), 'ctl', 'System'),
     part(controls.filter(el => el.classList.contains('cb-control')), 'ctl', 'Element'),
@@ -112,7 +114,7 @@ const PLANS = {
 
   composite: root => {
     const groups = groupsIn(root);
-    return {tabs: ['Modules', 'Direction', 'Cargo', 'Ends', 'Rebuild'], parts: [
+    return {tabs: ['Modules', 'Direction', 'Cargo', 'Ends', 'Rebuild'], title: 'Your composite', parts: [
       ...basics(root).map(p => p.role === 'info' && p.els.some(el => el.classList.contains('pb-goals')) ? part(p.els.filter(el => !el.classList.contains('pb-goals')), 'info') : p),
       part(own(root, '.cb-controls'), 'flat'), part(own(root, '.cb-run'), 'flat'),
       part(pick(groups, [0]), 'ctl', 'Modules'), part(pick(groups, [1]), 'ctl', 'Direction'), part(pick(groups, [2]), 'ctl', 'Cargo'),
@@ -198,7 +200,7 @@ const PLANS = {
     const estimate = root.querySelector(':scope > .bw-step');
     const [run, reset] = own(root, '.pb-actions');
     const live = ['Gel', 'Load', 'Predict'];
-    return {tabs: ['Gel', 'Load', 'Predict', 'Size'], start: 'Predict', hint: tab => tab === 'Size' ? 'Estimate the band size from the gel.' : 'Choose a prediction, then run the gel.', parts: [
+    return {tabs: ['Gel', 'Load', 'Predict', 'Size'], start: 'Predict', ordered: true, title: 'Your gel', preview: 'gel', challenge: 'Where will your product run?', hint: tab => tab === 'Size' ? 'Estimate the band size from the gel.' : 'Choose a prediction, then run the gel.', parts: [
       ...basics(root), part(own(root, '.cb-controls'), 'flat'),
       part(pick(groups, [0, 1]), 'ctl', 'Gel'), part(pick(groups, [2, 3]), 'ctl', 'Load'),
       part([...own(root, '.bw-predict'), run].filter(Boolean), 'ctl', 'Predict'), part(reset ? [reset] : [], 'ctl', 'Gel'),
