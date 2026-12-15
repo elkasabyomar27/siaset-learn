@@ -2,6 +2,8 @@ import {useEffect, useLayoutEffect, useRef} from 'react';
 import {Link} from 'react-router';
 import {Close} from './icons.jsx';
 import {sheetTop} from './stationLayout.js';
+import StationFit from './StationFit.jsx';
+import {hasPlan} from './stationPlans.js';
 
 const SHEET_LEAD = 24;
 const ROOT = '.lesson-body > section, .lab-page > main.story-lab';
@@ -12,13 +14,14 @@ const ROOT = '.lesson-body > section, .lab-page > main.story-lab';
  * sections (header text and the first figure above, everything else in the sheet). Here we only measure where
  * the sheet starts and flag visuals that are wider than the screen so they can show a swipe hint.
  */
-export default function PhoneStation({title, chip, children}) {
+export default function PhoneStation({title, chip, activity, children}) {
+  const fit = !!activity && hasPlan(activity);
   const heading = useRef(null);
   const station = useRef(null);
   useEffect(() => { heading.current?.focus({preventScroll: true}); window.scrollTo({top: 0, behavior: 'instant'}); }, []);
   useLayoutEffect(() => {
     const el = station.current;
-    if (!el) return undefined;
+    if (!el || fit) return undefined;
     let observed = new Set();
     const resizer = new ResizeObserver(() => measure());
     function measure() {
@@ -43,10 +46,10 @@ export default function PhoneStation({title, chip, children}) {
     mutations.observe(el, {childList: true, subtree: true});
     watch();
     return () => { resizer.disconnect(); mutations.disconnect(); };
-  }, []);
-  return <div className="pn-station" ref={station}>
+  }, [fit]);
+  return <div className={`pn-station${fit ? ' pn-fit' : ''}`} ref={station}>
     <h1 className="pn-sr" ref={heading} tabIndex={-1}>{title}</h1>
-    {chip && <p className="pn-station-chip" aria-hidden="true">{chip}</p>}
+    {fit ? <StationFit activity={activity} chip={chip}/> : chip && <p className="pn-station-chip" aria-hidden="true">{chip}</p>}
     {children}
   </div>;
 }
