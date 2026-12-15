@@ -11,8 +11,9 @@ import {localDay} from './xpMath.js';
 export async function showReminder(streak) {
   const title = `Keep your ${streak}-day streak`;
   const options = {body: 'One station or a quick review is enough.', icon: '/icons/icon-192.png', tag: 'siaset-streak', data: {url: '/learn'}};
+  // Android Chrome has no page Notification constructor, so give a first-visit worker time to activate.
   try {
-    const registration = await Promise.race([navigator.serviceWorker?.ready, new Promise(resolve => setTimeout(resolve, 1500))]);
+    const registration = await Promise.race([navigator.serviceWorker?.ready, new Promise(resolve => setTimeout(resolve, 10000))]);
     if (registration?.showNotification) { await registration.showNotification(title, options); return true; }
   } catch { /* fall through to the page notification */ }
   try { new Notification(title, options); return true; } catch { return false; }
