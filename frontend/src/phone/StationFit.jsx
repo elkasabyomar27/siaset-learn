@@ -10,7 +10,7 @@ const SCROLLERS = '.cb-canvas, .kg-canvas, .tsd-canvas, .al-strip, .pb-rail, .rl
 const GOALS = '.pb-goals .eyebrow, .investigations-head b';
 const SAY_SKIP = '.op-results, .what-changed, figcaption, .hg-step-label';
 const COVER = {slots: '.pb-empty', meter: '.bw-readings', genes: '.op-result > b'};
-const TAGS = ['data-pn-cover', 'data-pn', 'data-pn-off', 'data-pn-pan', 'data-pn-solo', 'data-pn-title', 'data-pn-say', 'data-pn-tone'];
+const TAGS = ['data-pn-short', 'data-pn-cover', 'data-pn-lone', 'data-pn', 'data-pn-off', 'data-pn-pan', 'data-pn-solo', 'data-pn-title', 'data-pn-say', 'data-pn-tone'];
 const NO_VIEW = {ordered: false, empty: false, hint: '', challenge: '', preview: '', overlay: ''};
 const NO_AFTER = {predicted: '', clamped: false};
 
@@ -192,6 +192,9 @@ function tagParts(root, plan, wanted, marked) {
     }
   }
   for (const node of marked) node.toggleAttribute('data-pn-solo', shownControls.length === 1 && node === shownControls[0]);
+  // one group of options plus its action row: on short phones the tab name stands in for the group's label
+  const groups = shownControls.filter(node => !node.matches('.pb-actions, .tsd-actions, .sl-actions, .hg-actions'));
+  for (const node of marked) node.toggleAttribute('data-pn-lone', groups.length === 1 && node === groups[0]);
   for (const node of marked) if (node.dataset.pn === 'result') node.toggleAttribute('data-pn-pan', [node, ...node.querySelectorAll(SCROLLERS)].some(box => box.scrollWidth > box.clientWidth + 2));
 
   // a plan with a title opts into the app-style result card: the title replaces the experiment's all-caps heading
@@ -232,6 +235,13 @@ function tagParts(root, plan, wanted, marked) {
   }
   const related = (a, b) => a === undefined || b === undefined || [].concat(a).some(x => [].concat(b).includes(x));
   const answered = found.find(c => c.value && says.some(s => related(s.tab, c.tab)));
+
+  // long names on the anatomy naming buttons get their short form ("Target-site duplication (host repeat)" -> "TSD")
+  for (const button of root.querySelectorAll('.al-labels button')) {
+    const name = button.textContent.trim();
+    const short = /\(/.test(name) ? name.split(/[\s-]+/).filter(word => /^[A-Za-z]/.test(word)).slice(0, 3).map(word => word[0].toUpperCase()).join('') : '';
+    if (short.length > 1) { button.setAttribute('data-pn-short', short); marked.add(button); }
+  }
 
   // a drawn overlay covers the experiment's own text for the same thing (the text stays in the DOM for screen readers)
   const overlay = built.overlay ? overlayOf(built.overlay, root) : '';

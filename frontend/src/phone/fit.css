@@ -104,7 +104,7 @@
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].bw-fieldset > legend { grid-column: 1 / -1; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].bw-fieldset .mg-toggle { padding: 4px 8px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].bw-fieldset .mg-toggle small { display: none; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector { padding: 0; border: 0; background: none; gap: 4px; max-height: 150px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector { padding: 0; border: 0; background: none; gap: 4px; max-height: none; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector :is(.eyebrow) { display: none; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector .al-clue { margin: 0; font-size: 13px; line-height: 1.35; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector .al-labels { grid-template-columns: repeat(3, 1fr); }
@@ -605,8 +605,8 @@
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-placed { font-size: 13px; }
 
 /* ---- anatomy: bigger pieces along the strand, which wraps instead of swiping ---- */
-.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-strip { flex-wrap: wrap; overflow: visible; align-content: center; justify-content: center; gap: 14px 0; padding: 10px 6px; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-gap { width: 22px; height: 76px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-strip { flex-wrap: wrap; overflow: visible; align-content: safe center; justify-content: center; gap: 14px 0; padding: 10px 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-gap { width: 22px; min-width: 0; height: 76px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg { height: 64px; min-width: 40px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-host { width: 40px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tsd { width: 48px; }
@@ -620,15 +620,16 @@
 /* ---- element builder: the parts wrap into rows instead of swiping ---- */
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail { overflow: visible; min-height: 96px; align-content: center; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail ol { min-width: 0; flex-wrap: wrap; gap: 6px; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile { flex: 1 1 30%; min-width: 88px; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile-tools button { min-width: 0; flex: 1; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile { flex: 1 1 28%; min-width: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile-tools { width: 100%; margin-top: 2px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile-tools button { min-width: 0; flex: 1 1 0; padding: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail::before, .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail::after { display: none; }
 
 /* ---- copy ledger: a big copy counter, the molecules across the card ---- */
 .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead]:is(header) { padding: 8px 12px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count { display: flex; align-items: center; gap: 4px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count i { width: 16px; height: 28px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count em { margin-left: 6px; font: 800 26px/1 var(--display); font-style: normal; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn=result].molecule-grid { grid-template-columns: 1fr 1fr; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result].molecule-grid .molecule-card { width: auto; max-width: none; }
 
 /* ---- lab and sandbox: the scene scales to the card, the readouts wrap ---- */
@@ -649,6 +650,64 @@
 .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].sl-stage-wrap::before { padding: 6px 12px 0; color: #DFE8EC !important; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .sl-vitals { color: #A8BAC3; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .sl-vitals b { color: #eef5f8; }
-/* the composite's drawing is cropped a little at its host ends, so the modules themselves are bigger */
-.pn-root .pn-station.pn-fit .pn-host [data-pn-activity="composite"] [data-pn=result] .cb-canvas { overflow: hidden; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn-activity="composite"] [data-pn=result] .cb-canvas svg { transform: scale(1.16); }
+
+/* ---- thermocycler: the requirements are a compact 2 x 2 list above the gel ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead].pb-stage { padding: 6px 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-pipeline { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; column-gap: 6px; text-align: left; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate .mg-node { width: 20px; height: 20px; font-size: 11px; grid-row: auto; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate b { font-size: 11.5px; line-height: 1.15; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate :is(.mg-state, small, p) { display: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate--open .mg-node { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate--closed .mg-node { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate--restricted .mg-node { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.pr-tube { overflow: visible; }
+
+/* ---- short phones (320 x 640): the pictures give a little so everything stays whole ---- */
+@media (max-height: 700px) {
+  .pn-root .pn-fit-choice { min-height: 44px; }
+  .pn-fit-slots--used { display: none !important; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail { padding: 8px 8px 6px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result]:has(.pr-layout) .pb-stage-head { display: none; }
+  .pn-fit-meter::before, .pn-fit-meter .pn-fit-challenge, .pn-fit-meter-rows small { display: none; }
+  .pn-fit-cuv { height: 64px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=meter] { overflow: clip; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pr-layout { grid-template-columns: minmax(0, 26%) minmax(0, 1fr); gap: 8px; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate { flex: 1 0 auto; max-height: none; min-height: 0; padding: 0; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate b { font-size: 11.5px !important; line-height: 1.15; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate { min-height: 22px; padding: 0; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate b { font-size: 12.5px !important; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate .mg-node { width: 20px; height: 20px; font-size: 11px; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline { padding: 0 6px; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome { min-height: 32px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-pipeline { display: flex; justify-content: center; gap: 18px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate { display: block; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate .mg-node { width: 26px; height: 26px; font-size: 13px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead].pb-stage { padding: 4px 8px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl][data-pn-lone] > :is(span, legend) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---- anatomy: the naming buttons say the short word ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl] .al-labels button[data-pn-short] { font-size: 0 !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl] .al-labels button[data-pn-short]::before { content: attr(data-pn-short); font: 700 14px/1.15 var(--body); }
+
+/* ---- v2 headings: the title keeps its words, the status line gives way ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > span:first-child[data-pn-title] { flex: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > :last-child:not(:first-child) { flex: 1 1 0; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; }
+
+@media (max-height: 700px) {
+  /* anatomy: smaller pieces so two rows hold the whole strand */
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-strip { gap: 6px 0; padding: 4px 2px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-gap { width: 16px; min-width: 0; height: 44px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg { height: 40px; min-width: 32px; padding: 0 2px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-host, .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tir { width: 34px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tsd { width: 40px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-gene { width: 60px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg-name { font-size: 10.5px; }
+  /* recombination: once there is an "after", it is the picture */
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result]:has(.rl-after-head) .rl-stage:first-of-type { display: none; }
+  /* copy ledger: the steps row is slimmer */
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead].cl-steps { padding: 3px 6px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead].cl-steps li { min-height: 0; padding: 2px 8px; }
+}

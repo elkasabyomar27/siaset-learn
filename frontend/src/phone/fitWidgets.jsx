@@ -54,7 +54,7 @@ export function Overlay({root, spec, challenge}) {
   const [kind, ...rest] = spec.split(':');
   if (kind === 'slots') {
     const [n, total] = rest.map(Number);
-    return createPortal(<div className="pn-fit-slots" data-pn="overlay" data-pn-kind="slots" aria-hidden="true">
+    return createPortal(<div className={`pn-fit-slots${n > 0 ? ' pn-fit-slots--used' : ''}`} data-pn="overlay" data-pn-kind="slots" aria-hidden="true">
       {Array.from({length: total}, (_, i) => <span key={i} className={`pn-fit-slot${i < n ? ' is-filled' : i === n ? ' is-next' : ''}`}>{i < n ? '✓' : i === n ? <>+<small>Add a part</small></> : '+'}</span>)}
     </div>, root);
   }
