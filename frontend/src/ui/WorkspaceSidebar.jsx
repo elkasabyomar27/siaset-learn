@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import Avatar from '../auth/Avatar.jsx';
 import { profileDetails } from '../auth/profile.js';
 import { useSyncStatus } from '../auth/ProgressSync.jsx';
+import InstallEntry from '../pwa/InstallEntry.jsx';
 // Avatar styles live with the account page; load them eagerly because /account is lazy.
 import '../auth/account.css';
 
@@ -41,6 +42,7 @@ export default function WorkspaceSidebar({pathname, landing, menuOpen, setMenuOp
         {landing
           ? <><a href="#how" onClick={close}>How it works</a><a href="#fields" onClick={close}>Fields</a><a href="#teachers" onClick={close}>For teachers</a></>
           : destinations.map(([title, to]) => <Link key={to} to={to} aria-label={title} aria-current={current === title ? 'page' : undefined} onClick={close}>{title}</Link>)}
+      <InstallEntry onDone={close}/>
       </nav>
       <div className="lab-account">
         {user && <span className={`lab-sync is-${syncStatus}`} role="status"><i aria-hidden="true"/>{SYNC_NOTES[syncStatus]}</span>}

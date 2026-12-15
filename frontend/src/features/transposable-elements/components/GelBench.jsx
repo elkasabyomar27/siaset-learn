@@ -1,4 +1,4 @@
-import { useId, useReducer } from 'react';
+import { useEffect, useId, useReducer, useRef } from 'react';
 import { SAMPLE, GEL, GEL_OUTCOMES, runGel, bracket } from '../benchWorkflow.js';
 import { benchStep, initialStep } from '../benchStep.js';
 import { SampleHandoff, Controls, Predict, Verdict, LiveRegion, PracticeNote } from './BenchParts.jsx';
@@ -30,7 +30,14 @@ export default function GelBench() {
   const [step, act] = useReducer(gelStep, CONFIG.defaults, initialGel);
   const {estimate, checked} = step;
   const r = step.result, outcome = r && GEL_OUTCOMES[r.gelOutcome];
-  return <section className="lesson-section parts-bench" aria-labelledby={`${uid}-title`}>
+  const benchRef = useRef(null);
+  // On phones the result sits above the controls; bring it into view when a run is revealed.
+  useEffect(() => {
+    if (!r || !window.matchMedia('(max-width: 759px)').matches) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    benchRef.current?.querySelector('.pb-verdict')?.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+  }, [r]);
+  return <section className="lesson-section parts-bench parts-bench--gel" ref={benchRef} aria-labelledby={`${uid}-title`}>
     <p className="eyebrow">HANDS-ON · GEL RIG</p>
     <h2 id={`${uid}-title`}>Run your PCR product beside a ladder.</h2>
     <SampleHandoff from={{title: 'PCR Amplification', href: '/learn/bench-workflow/pcr-amplification'}} items={[

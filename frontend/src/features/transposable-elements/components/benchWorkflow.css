@@ -30,3 +30,34 @@
   .gel-band { animation: bw-band-in .6s ease-out both; }
   @keyframes bw-band-in { from { opacity: 0; transform: translateY(-6px); } }
 }
+
+/* Gel station on phones: chunky choice cards, and the gel result placed right after the step intro. */
+@media (max-width: 759px) {
+  html body .parts-bench--gel { display: flex; flex-direction: column; }
+  html body .parts-bench--gel > * { order: 2; }
+  html body .parts-bench--gel > :is(.eyebrow, h2, .bw-handoff, .pb-goal) { order: 0; }
+  html body .parts-bench--gel > :is(.pb-actions + [role="status"], .gel-figure) { order: 1; }
+  html body .parts-bench--gel .gel-svg { width: 100%; height: auto; max-height: none; }
+  html body .parts-bench--gel .gel-figure { margin: var(--space-3) 0; }
+
+  html body .parts-bench--gel .cb-controls { display: grid; gap: var(--space-3); }
+  html body .parts-bench--gel .cb-control > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  html body .parts-bench--gel .cb-control--cards > div { grid-template-columns: 1fr; }
+  html body .parts-bench--gel .cb-control button {
+    min-height: 56px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+    padding: 8px 14px 8px 18px; text-align: left; white-space: nowrap; font-size: 16px !important; font-weight: 600;
+    border: 2px solid var(--color-border); border-radius: var(--radius-md); position: relative;
+  }
+  html body .parts-bench--gel .cb-control:not(.cb-control--cards) button { align-items: center; padding-inline: 8px; }
+  html body .parts-bench--gel .cb-control button small { font-weight: 400; color: var(--color-text-secondary); opacity: 1; white-space: normal; line-height: 1.25; }
+  html body .parts-bench--gel .cb-control button[aria-pressed="true"] {
+    border-color: var(--color-brand-secondary); background: var(--color-surface-selected); color: var(--color-action-hover);
+    box-shadow: inset 6px 0 0 var(--color-brand-highlight);
+  }
+  html body .parts-bench--gel .cb-control:not(.cb-control--cards) button[aria-pressed="true"] { box-shadow: inset 0 -5px 0 var(--color-brand-highlight); }
+  html body .parts-bench--gel .cb-control button[aria-pressed="true"]::after {
+    content: "\2713"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--color-brand-secondary);
+  }
+  html body .parts-bench--gel .cb-control:not(.cb-control--cards) button[aria-pressed="true"]::after { display: none; }
+  html body .parts-bench--gel .bw-toggle { min-height: 56px; }
+}

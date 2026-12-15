@@ -110,8 +110,12 @@ export const GEL = {
   defaults: {agarose: '1', polarity: 'wells-negative', run: 'right'},
   controls: [
     {key: 'agarose', label: 'Agarose', options: [['0.7', '0.7%'], ['1', '1%'], ['2', '2%']]},
-    {key: 'polarity', label: 'Wells sit at the', options: {'wells-negative': 'Negative (black) electrode', 'wells-positive': 'Positive (red) electrode'}},
-    {key: 'run', label: 'Run time', options: {short: 'Stopped early', right: 'Run until the dye front is near the end'}},
+    {key: 'polarity', label: 'Wells sit at the', cards: true, options: {'wells-negative': 'Negative (black)', 'wells-positive': 'Positive (red)'},
+      hints: {'wells-negative': 'DNA runs down toward +', 'wells-positive': 'DNA runs out of the gel'},
+      aria: {'wells-negative': 'Wells at the negative (black) electrode: DNA is negatively charged and runs toward the positive electrode, down the gel', 'wells-positive': 'Wells at the positive (red) electrode: DNA runs away from the wells, out of the gel'}},
+    {key: 'run', label: 'Run time', cards: true, options: {short: 'Stopped early', right: 'Full run'},
+      hints: {short: 'Dye front far from the end', right: 'Dye front near the end'},
+      aria: {short: 'Stopped early, with the dye front still far from the end of the gel', right: 'Run until the dye front is near the end of the gel'}},
   ],
 };
 export const GEL_WINDOWS = {'0.7': [300, 12000], '1': [70, 1300], '2': [30, 1100]};

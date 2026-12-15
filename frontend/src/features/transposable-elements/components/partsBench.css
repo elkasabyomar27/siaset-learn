@@ -392,3 +392,9 @@
 .hg-compare th, .hg-compare td { border:1px solid #d6ddd0; padding:6px 10px; text-align:left; }
 .hg-actions button[aria-pressed="true"] { outline:2px solid #ffd27a; outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { .hg-arrow, .hg-dots i { transition:none; } }
+
+/* Phones: wider touch areas for the anatomy strip, which scrolls sideways. */
+@media (max-width: 760px) {
+  .al-gap { width:28px; }
+  .al-seg { min-width:44px; }
+}

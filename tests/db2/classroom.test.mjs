@@ -32,10 +32,10 @@ test('only approved teachers can create classes, and request status is the only 
   await db.query("insert into public.teacher_requests (user_id, display_name, token_hash) values ($1,'T',repeat('a',64))", [teacher]);
   await assert.rejects(as(db, teacher, 'select token_hash from public.teacher_requests'), /permission denied/);
   assert.equal((await one(db, teacher, 'select status from public.teacher_requests')).status, 'pending');
-  assert.equal((await one(db, teacher, 'select public.is_teacher() t')).t, false);
+  assert.equal((await one(db, teacher, 'select private.is_teacher() t')).t, false);
   await db.query("update public.teacher_requests set status='approved' where user_id=$1", [teacher]);
-  assert.equal((await one(db, teacher, 'select public.is_teacher() t')).t, true);
-  assert.equal((await one(db, teacher, 'select public.is_teacher() t', [], {is_anonymous: true})).t, false);
+  assert.equal((await one(db, teacher, 'select private.is_teacher() t')).t, true);
+  assert.equal((await one(db, teacher, 'select private.is_teacher() t', [], {is_anonymous: true})).t, false);
   const cls = await one(db, teacher, "insert into public.classes (name) values ('Bio 1') returning id, join_code");
   assert.match(cls.join_code, /^[A-HJ-NP-Z2-9]{6}$/);
   assert.equal((await as(db, student, 'select user_id from public.teacher_requests')).rows.length, 0);

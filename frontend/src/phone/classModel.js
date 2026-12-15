@@ -1,0 +1,21 @@
+// Pure helpers for the phone classroom screens. The rules match the desktop pages so a student sees the same status in both.
+
+/** The status pill: a handed-in file decides it when there is one; otherwise station progress does. */
+export function assignmentPill({submission, overdue, stationsTotal, stationsDone}) {
+  if (submission?.graded_at) return {label: 'Graded', tone: 'graded'};
+  if (submission) return {label: 'Handed in', tone: 'done'};
+  if (stationsTotal > 0 && stationsDone === stationsTotal) return {label: 'Stations done', tone: 'done'};
+  return overdue ? {label: 'Overdue', tone: 'late'} : {label: 'To do', tone: ''};
+}
+
+/** "123456" -> "123 456", for the big join PIN. */
+export const formatPin = pin => String(pin || '').replace(/\D/g, '').replace(/^(\d{3})(\d+)$/, '$1 $2');
+
+/** Share of a whole as a whole percent, 0 when there is nothing to count. */
+export const percent = (part, whole) => whole > 0 ? Math.round(part / whole * 100) : 0;
+
+/** Whether this student's file counts as handed in after the due time. */
+export const isLate = (submittedAt, dueAt) => !!dueAt && new Date(submittedAt) > new Date(dueAt);
+
+/** A short label for an answer's position, used with a shape so colour is never the only cue. */
+export const ANSWER_LETTERS = ['A', 'B', 'C', 'D'];
