@@ -4,9 +4,10 @@ import {BadgeGrid} from './BadgesUi.jsx';
 import {HeartPill} from './HeartsUi.jsx';
 import {InstallCard} from './InstallUi.jsx';
 import {goalState, heartsState, remindersState, useHearts, useLocalState} from './localState.js';
-import {Bell, HeartLine, Target} from './icons.jsx';
+import {Bell, HeartLine, Speaker, Target} from './icons.jsx';
 import {Segmented} from './ui.jsx';
 import {useGoal} from './DailyUi.jsx';
+import {playSound, setSoundOn, soundOn} from './sound.js';
 
 function Switch({label, on, onChange, describedBy, disabled}) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} aria-describedby={describedBy} disabled={disabled} className={`pn-switch${on ? ' is-on' : ''}`} onClick={() => onChange(!on)}><span aria-hidden="true"/></button>;
@@ -45,6 +46,18 @@ function Reminders() {
   </section>;
 }
 
+function SoundSetting() {
+  const [on, setOn] = useState(soundOn);
+  const change = value => { setSoundOn(value); setOn(value); if (value) playSound('correct'); };
+  return <section className="pn-feat" aria-labelledby="pn-sound-h">
+    <div className="pn-feat-row">
+      <h2 id="pn-sound-h" className="pn-feat-title"><Speaker size={22}/>Sounds<small>{on ? 'On' : 'Off'}</small></h2>
+      <Switch label="Sounds" on={on} onChange={change} describedBy="pn-sound-note"/>
+    </div>
+    <p className="pn-note" id="pn-sound-note">Short sounds for answers, finished stations, hearts and badges. They follow your phone’s volume, and stay silent if it is muted. Saved on this phone.</p>
+  </section>;
+}
+
 function HeartsSetting() {
   const hearts = useHearts();
   return <section className="pn-feat" aria-labelledby="pn-hearts-h">
@@ -59,5 +72,5 @@ function HeartsSetting() {
 
 /** The Me tab sections for the phone features. */
 export default function MeFeatures() {
-  return <div className="pn-feats"><DailyGoal/><Reminders/><HeartsSetting/><BadgeGrid/><InstallCard/></div>;
+  return <div className="pn-feats"><DailyGoal/><Reminders/><SoundSetting/><HeartsSetting/><BadgeGrid/><InstallCard/></div>;
 }

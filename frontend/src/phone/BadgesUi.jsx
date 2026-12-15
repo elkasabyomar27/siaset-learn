@@ -1,7 +1,9 @@
+import {useEffect, useRef} from 'react';
 import {badgeState, useLocalState} from './localState.js';
 import {catalog} from './featureFacts.js';
 import {BadgeArt} from './badgeArt.jsx';
 import {Sheet} from './ui.jsx';
+import {playSound} from './sound.js';
 
 const dateLabel = day => { try { return new Date(`${day}T12:00:00`).toLocaleDateString([], {day: 'numeric', month: 'short', year: 'numeric'}); } catch { return day; } };
 
@@ -9,6 +11,10 @@ const dateLabel = day => { try { return new Date(`${day}T12:00:00`).toLocaleDate
 export function BadgeSheet() {
   const {unseen} = useLocalState(badgeState);
   const fresh = catalog.filter(badge => unseen.includes(badge.id));
+  // One sparkle per set of newly earned badges, not per render.
+  const sparkled = useRef('');
+  const key = fresh.map(badge => badge.id).join();
+  useEffect(() => { if (key && key !== sparkled.current) playSound('badge', 0.9); sparkled.current = key; }, [key]);
   if (!fresh.length) return null;
   const close = () => badgeState.set(state => ({...state, unseen: []}));
   return <Sheet title={fresh.length === 1 ? 'Badge earned' : `${fresh.length} badges earned`} onClose={close}>
