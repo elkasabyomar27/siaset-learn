@@ -104,7 +104,7 @@
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].bw-fieldset > legend { grid-column: 1 / -1; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].bw-fieldset .mg-toggle { padding: 4px 8px; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].bw-fieldset .mg-toggle small { display: none; }
-.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector { padding: 0; border: 0; background: none; gap: 4px; max-height: 150px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector { padding: 0; border: 0; background: none; gap: 4px; max-height: none; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector :is(.eyebrow) { display: none; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector .al-clue { margin: 0; font-size: 13px; line-height: 1.35; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector .al-labels { grid-template-columns: repeat(3, 1fr); }
@@ -140,8 +140,8 @@
 /* the tab row keeps its own height */
 .pn-fit-tabs { min-height: 0; align-items: stretch; box-sizing: content-box; }
 
-/* no result yet: a quiet placeholder keeps the controls at the bottom of the card */
-.pn-root .pn-station.pn-fit .pn-host [data-pn-root][data-pn-empty]::before { display: flex; content: attr(data-pn-hint); order: 20; flex: 1 1 0; min-height: 60px; align-items: center; justify-content: center; padding: 12px; text-align: center; border-radius: 16px; background: #0E1419; color: #A8BAC3; font: 600 14px/1.4 var(--body); }
+/* no result yet: pn-fit-empty (fitWidgets.jsx) shows a generic preview and the challenge */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root][data-pn-empty]::before { display: none; }
 
 /* ---- results: visuals scale to the panel ---- */
 .pn-root .pn-station.pn-fit .pn-host [data-pn=result]::after, .pn-root .pn-station.pn-fit .pn-host [data-pn=result][data-pn-pan]::after { content: none !important; display: none !important; }
@@ -376,3 +376,338 @@
 .pn-root .pn-station.pn-fit .pn-host [data-pn-activity="ethanol-wash"] [data-pn=result] .mg-pipeline:not(.pr-layout .mg-pipeline) .mg-gate b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn-activity="ethanol-wash"] [data-pn=result] .mg-pipeline:not(.pr-layout .mg-pipeline) .mg-gate :is(.mg-state, small) { display: none; }
 .pn-root .pn-station.pn-fit .pn-host [data-pn-activity="ethanol-wash"] [data-pn=result] .mg-pipeline:not(.pr-layout .mg-pipeline) { gap: 4px 8px; padding: 4px 10px; }
+
+/* =====================================================================================================================
+   Phone experiment redesign. Everything below is generic (every station) except the blocks scoped to [data-pn-v2], the
+   app-style result card that a plan opts into with a `title`.
+   ===================================================================================================================== */
+.pn-fit-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- goals: a progress ring, and a short confirmation when one is met ---- */
+.pn-fit-goal { position: relative; flex: none; display: inline-flex; }
+.pn-fit-ring { width: 22px; height: 22px; flex: none; }
+.pn-fit-pop { position: absolute; top: 50%; margin-top: -17px; right: calc(100% + 8px); z-index: 30; padding: 9px 14px; border-radius: 12px; border: 2px solid var(--success); background: var(--success-bg); color: var(--success); font: 800 13px/1 var(--body); white-space: nowrap; pointer-events: none; box-shadow: 0 3px 0 var(--success); }
+@media (prefers-reduced-motion: no-preference) {
+  .pn-fit-pop { animation: pn-fit-pop 2.2s ease both; }
+  @keyframes pn-fit-pop { 0% { opacity: 0; transform: translateY(-6px) scale(.92); } 12% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+}
+
+/* ---- ordered stations: the tab row is a numbered strand ---- */
+.pn-root .pn-fit-tabs.pn-fit-tabs--steps { padding: 0; gap: 0; background: none; border-radius: 0; overflow: visible; }
+.pn-root .pn-fit-tabs--steps button { position: relative; flex: 1 1 0; min-height: 52px; padding: 2px 2px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; border-radius: 12px; background: none; box-shadow: none; color: var(--muted-strong); font: 700 12px/1.15 var(--body); }
+.pn-root .pn-fit-tabs--steps button[aria-selected="true"] { background: none; box-shadow: none; color: var(--teal-shade); }
+.pn-fit-stepn { position: relative; z-index: 1; width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--border); background: var(--surface); color: var(--muted-strong); font: 800 14px/1 var(--display); }
+.pn-fit-stepl { max-width: 100%; white-space: nowrap; }
+.pn-root .pn-fit-tabs--steps button::before, .pn-root .pn-fit-tabs--steps button::after { content: ''; position: absolute; top: 15px; height: 4px; background: var(--border); }
+.pn-root .pn-fit-tabs--steps button::before { left: 0; right: calc(50% + 15px); }
+.pn-root .pn-fit-tabs--steps button::after { left: calc(50% + 15px); right: 0; }
+.pn-root .pn-fit-tabs--steps button:first-child::before, .pn-root .pn-fit-tabs--steps button:last-child::after { display: none; }
+.pn-root .pn-fit-tabs--steps button[aria-selected="true"]::before, .pn-root .pn-fit-tabs--steps button:has(~ button[aria-selected="true"])::before, .pn-root .pn-fit-tabs--steps button:has(~ button[aria-selected="true"])::after { background: var(--teal); }
+.pn-root .pn-fit-tabs--steps button:has(~ button[aria-selected="true"]) .pn-fit-stepn { border-color: var(--teal); background: var(--selected); color: var(--teal-shade); }
+.pn-root .pn-fit-tabs--steps button[aria-selected="true"] .pn-fit-stepn { border-color: var(--teal-shade); background: var(--teal); color: #fff; box-shadow: 0 0 0 4px var(--selected); }
+.pn-root .pn-fit-tabs--steps button:focus-visible { outline: 3px solid #0C657B; outline-offset: 0; }
+
+/* ---- start screen: a faint generic preview and the challenge ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=empty] { order: 20; flex: 1 1 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 16px; border: 2px dashed var(--border); background: var(--page); text-align: center; overflow: clip; }
+.pn-fit-prev { flex: 1 1 0; min-height: 0; width: 100%; max-width: 250px; opacity: .5; }
+.pn-fit-challenge { margin: 0; flex: none; font: 800 22px/1.15 var(--display); color: var(--navy); text-wrap: balance; }
+.pn-fit-hint { margin: 0; flex: none; font: 600 13px/1.3 var(--body); color: var(--muted); }
+
+/* ---- predictions: the select becomes big answer buttons (the real select stays, hidden, and is driven by them) ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl] select[data-pn-sel] { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; box-shadow: none !important; white-space: nowrap; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl]:has(> select[data-pn-sel]) { position: relative; gap: 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl]:has(> select[data-pn-sel]) > span { font: 700 14px/1.25 var(--body); color: var(--navy); }
+.pn-fit-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
+.pn-root .pn-fit-choice { min-height: 48px; margin: 0; padding: 6px 4px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); box-shadow: 0 3px 0 var(--border); color: var(--muted-strong); font: 700 14px/1.2 var(--body); text-align: center; touch-action: manipulation; transition: transform .08s, box-shadow .08s; }
+.pn-root .pn-fit-choice:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+.pn-root .pn-fit-choice[aria-pressed="true"] { border-color: var(--teal); background: var(--selected); box-shadow: 0 3px 0 var(--teal); color: var(--teal-shade); }
+.pn-root .pn-fit-choice:focus-visible { outline: 3px solid #0C657B; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pn-root .pn-fit-choice { transition: none; } }
+
+/* ---- outcome: a tone-coloured title, two lines, and "Why?" for the rest ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=verdict] [data-pn-say][data-pn-say], .pn-root .pn-station.pn-fit .pn-host [data-pn-say][data-pn-say] { --pn-say-bg: var(--page); --pn-say-edge: var(--border); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-height: none; padding: 7px 12px 0; border: 0; border-bottom: 7px solid var(--pn-say-bg); border-radius: 12px; background: var(--pn-say-bg); box-shadow: 0 0 0 2px var(--pn-say-edge); font: 600 12.5px/1.3 var(--body); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say][data-pn-say][data-pn-tone="good"] { --pn-say-bg: var(--success-bg); --pn-say-edge: var(--success); color: var(--success); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say][data-pn-say][data-pn-tone="bad"] { --pn-say-bg: var(--error-bg); --pn-say-edge: var(--error); color: var(--error); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say] > :is(b, strong):first-child { font: 800 14px/1.25 var(--display); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=after] { order: 31; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pn-fit-predicted { margin: 0; min-width: 0; padding: 0 4px; font: 600 12.5px/1.25 var(--body); color: var(--muted-strong); }
+.pn-fit-predicted b { color: var(--navy); font-weight: 800; }
+.pn-root .pn-fit-why { flex: none; min-width: 44px; min-height: 44px; margin: 0 0 0 auto; padding: 0 16px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); box-shadow: 0 2px 0 var(--border); color: var(--teal-shade); font: 800 14px/1 var(--body); touch-action: manipulation; }
+.pn-root .pn-fit-why:focus-visible { outline: 3px solid #0C657B; outline-offset: 2px; }
+.pn-fit-whybody { padding: 14px 16px; border-radius: 14px; border: 2px solid var(--border); background: var(--page); color: var(--navy); font: 500 15px/1.5 var(--body); }
+.pn-fit-whybody[data-tone="good"] { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.pn-fit-whybody[data-tone="bad"] { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+.pn-fit-whybody > :is(b, strong):first-child { font: 800 17px/1.3 var(--display); }
+
+/* ---- v2 result card: light, sentence-case title in the heading font; the dark stays only behind the drawing ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root][data-pn-v2] > [data-pn=result] { margin: 0; gap: 4px; padding: 8px; border-color: var(--subtle); background: var(--page); color: var(--navy); overflow-x: clip; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head { flex: none; justify-content: space-between; padding: 0 2px; border: 0; color: var(--muted-strong); font: 700 12px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > span:first-child[data-pn-title] { display: block; font-size: 0 !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > span:first-child[data-pn-title]::before, .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result][data-pn-title]:not(:has(.pb-stage-head))::before { content: attr(data-pn-title); display: block; padding: 0 2px; font: 800 16px/1.2 var(--display); color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > :last-child:not(:first-child) { max-width: none; color: var(--teal-shade); font: 700 12px/1.2 var(--body); font-size: 12px !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > * { text-overflow: clip; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas { flex: 1 1 0; border-radius: 12px; background: #0E1419; color: #DFE8EC; padding: 6px 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].gel-figure > svg { flex: 1 1 0; border-radius: 12px; }
+
+/* ---- the gel's bands slide in from the wells when a run appears ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .gel-band { animation: pn-fit-band-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes pn-fit-band-in { from { opacity: 0; transform: translateY(calc(var(--pn-dy, 40) * -1px)); } 60% { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .gel-band { animation: none; } }
+
+/* ---- gates as a short vertical strand: each requirement a node on a line that ends at "Mobility" ---- */
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; margin: 0; padding: 2px 6px; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate { position: relative; flex: none; min-height: 40px; padding: 4px 0; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; column-gap: 10px; text-align: left; overflow: visible; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate::before { content: ''; position: absolute; left: 13.5px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--border); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate:first-child::before { top: 50%; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate:last-child::before { bottom: 50%; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate.is-reached::before { background: var(--teal); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate .mg-node { position: relative; z-index: 1; grid-column: 1; grid-row: 1; justify-self: center; width: 28px; height: 28px; margin: 0; font-size: 14px; border-width: 2px; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate b { grid-column: 2; grid-row: 1; margin: 0; max-width: none; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual; color: var(--navy); font: 700 14px/1.2 var(--body); text-align: left; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate .mg-state { grid-column: 3; grid-row: 1; justify-self: end; padding: 4px 9px; border-radius: 999px; background: var(--subtle); color: var(--muted-strong); font: 800 10.5px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate p { display: none; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome { min-height: 48px; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome .mg-node { width: 32px; height: 32px; font-size: 16px; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome b { font: 800 16px/1.2 var(--display); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--open .mg-node { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--restricted .mg-node { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--closed .mg-node { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--unknown .mg-node { border-color: var(--muted); background: var(--subtle); color: var(--muted-strong); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--open .mg-state { background: var(--success-bg); color: var(--success); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--restricted .mg-state { background: var(--warn-bg); color: var(--warn); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-gate--closed .mg-state { background: var(--error-bg); color: var(--error); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--permitted .mg-node { border-color: var(--success); background: var(--success); color: #fff; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--reduced .mg-node { border-color: var(--warn); background: var(--warn); color: #fff; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--not-permitted .mg-node { border-color: var(--error); background: var(--error); color: #fff; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--undetermined .mg-node { border-color: var(--muted); border-style: dashed; background: var(--surface); color: var(--muted-strong); }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--permitted .mg-state { background: var(--success); color: #fff; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--reduced .mg-state { background: var(--warn); color: #fff; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-outcome--not-permitted .mg-state { background: var(--error); color: #fff; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate b { font-size: 14px !important; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome b { font-size: 16px !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas { flex: 0 1 auto; margin: auto 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas svg { height: auto; max-height: 100%; }
+
+/* short phones (320x640): the answer buttons say it all, so the question line gives its room to the result */
+@media (max-height: 700px) {
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl]:has(> select[data-pn-sel]) > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pn-root .pn-fit-tabs--steps button { min-height: 48px; }
+}
+@media (max-height: 700px) { .pn-fit-predicted { display: none; } }
+
+/* =====================================================================================================================
+   Phase 2: every experiment on the new card.
+   ===================================================================================================================== */
+
+/* ---- "Why?" sits inline at the right edge of the clamped outcome, on every size ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=after].pn-fit-after--inline { height: 0; margin-top: -6px; position: relative; overflow: visible; }
+.pn-root .pn-fit-after--inline .pn-fit-why { position: absolute; right: 6px; bottom: 2px; margin: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root]:has(.pn-fit-after--inline) [data-pn-say][data-pn-say] { padding-right: 68px; }
+/* outcome lines flow as one paragraph, so the clamp's ellipsis never lands against a full stop */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say] br { display: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say] br + b { margin-left: .35em; }
+
+/* ---- a covered element stays for screen readers, out of sight (a phone overlay draws it instead) ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-cover][data-pn-cover] { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap; }
+
+/* ---- tab rows never scroll sideways: they wrap before they cut a label off ---- */
+.pn-root .pn-fit-tabs:not(.pn-fit-tabs--steps) { overflow: visible; flex-wrap: wrap; }
+.pn-root .pn-fit-tabs:not(.pn-fit-tabs--steps) button { flex: 1 1 auto; padding: 0 5px; }
+.pn-root .pn-fit-tabs--steps button { padding-left: 0; padding-right: 0; min-width: 0; }
+.pn-root .pn-fit-tabs--steps .pn-fit-stepl { font-size: 11.5px; letter-spacing: -.01em; }
+
+/* ---- v2: everything inside a result card reads on the light card; the dark stays behind the drawings ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.cb-canvas, .kg-canvas, .tsd-canvas, .al-strip, .pb-rail, .rl-stage, .molecule-grid, .hg-cj-svg, .sl-scene) { border-radius: 12px; background: #0E1419; color: #DFE8EC; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].molecule-grid { background: var(--page); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result]:is(.bw-readings, h3) { color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result][data-pn-title]:not(:has(.pb-stage-head))::before { grid-column: 1 / -1; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.pb-target, .rl-after-head, .sl-vitals) { color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] { background: var(--page); border-color: var(--subtle); color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] :is(b, .mg-gate b) { color: var(--navy); }
+
+/* ---- start screen previews ---- */
+.pn-fit-prev { stroke-linecap: round; }
+
+/* ---- element builder: five slots, so the target is visible from the start ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=slots] { order: 19; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.pn-fit-slot { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px dashed var(--border); border-radius: 12px; color: var(--muted-strong); font: 800 20px/1 var(--display); }
+.pn-fit-slot small { font: 700 10px/1.1 var(--body); text-align: center; }
+.pn-fit-slot.is-next { border-color: var(--teal); background: var(--selected); color: var(--teal-shade); }
+.pn-fit-slot.is-filled { border-style: solid; border-color: var(--teal-shade); background: var(--teal); color: #fff; }
+
+/* ---- spectrophotometer: a sample tube and a meter ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=meter] { order: 20; flex: 1 1 0; min-height: 72px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 8px 12px; border: 2px solid var(--subtle); border-radius: 16px; background: var(--page); }
+.pn-fit-meter::before { content: 'Your reading'; grid-column: 1 / -1; font: 800 16px/1.2 var(--display); color: var(--navy); }
+.pn-fit-cuv { height: clamp(56px, 16dvh, 118px); width: auto; align-self: center; }
+.pn-fit-meter-rows { display: grid; gap: 8px; min-width: 0; }
+.pn-fit-meter-row { display: grid; grid-template-columns: 44px 1fr 38px; align-items: center; gap: 8px; font: 700 13px/1 var(--body); color: var(--muted-strong); }
+.pn-fit-meter-row b { font: 800 16px/1 var(--display); color: var(--navy); text-align: right; }
+.pn-fit-meter-bar { height: 14px; border-radius: 999px; background: var(--navy-tint); overflow: hidden; }
+.pn-fit-meter-bar i { display: block; height: 100%; border-radius: 999px; background: var(--cyan); }
+.pn-fit-meter-rows small { font: 600 11px/1.2 var(--body); color: var(--muted); }
+.pn-fit-meter .pn-fit-challenge { grid-column: 1 / -1; font-size: 18px; text-align: center; }
+
+/* ---- operon explorer: A and B status badges over the outcome cards ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=genes] { order: 29; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: -2px; }
+.pn-fit-gene { min-height: 34px; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--subtle); border: 2px solid var(--border); color: var(--navy); font: 700 12.5px/1.15 var(--body); }
+.pn-fit-gene > b { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; font: 800 13px/1 var(--display); }
+.pn-fit-gene > span { min-width: 0; }
+.pn-fit-gene[data-tone="good"] { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.pn-fit-gene[data-tone="bad"] { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+.pn-fit-gene[data-tone="warn"] { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-activity="expression"] [data-pn=verdict] .op-result { border-radius: 10px; }
+
+/* ---- dark behind the drawings that need it ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.ph-layout) { border-radius: 12px; background: #0E1419; color: #DFE8EC; padding: 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .ph-layout :is(b, p, span) { color: inherit; }
+
+/* ---- tsd step chips: the open step is named, the others are numbers; the row never scrolls ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .tsd-steps { flex-wrap: nowrap; overflow: hidden; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .tsd-steps li:not(.current) { flex: none; width: 30px; max-width: 30px; overflow: hidden; white-space: nowrap; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .tsd-steps li.current { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .tsd-steps li { color: var(--muted-strong); background: var(--subtle); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .tsd-steps li.current { color: var(--teal-shade); background: var(--selected); }
+
+/* ---- long answer words get wider buttons ---- */
+.pn-fit-choices--wide { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+
+/* ---- gates fill the panel ---- */
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate { flex: 1 1 0; max-height: 64px; min-height: 40px; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome { max-height: 72px; }
+
+/* ---- protocol bench: the tube is the picture, the requirements are ticks beside it ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pr-layout { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; align-items: stretch; padding: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pr-layout > svg { display: block; width: 100%; height: 100%; max-height: none; min-height: 0; padding: 6px 4px; border-radius: 12px; background: #0E1419; color: #DFE8EC; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate { grid-template-columns: 30px minmax(0, 1fr); min-height: 0; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate .mg-state { display: none; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate b { font-size: 13.5px !important; line-height: 1.2; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result]:has(.pr-layout) .pb-stage-head { display: flex; }
+
+/* ---- sorting bench: two big class bins ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 0 6px; padding: 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid :is(.cs-corner, .cs-row-head) { display: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 44px; border-radius: 14px 14px 0 0; text-align: center; font-size: 0 !important; color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head::before { font: 800 17px/1.1 var(--display); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head::after { font: 700 11.5px/1.2 var(--body); color: var(--muted-strong); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(2)::before { content: 'Class I'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(2)::after { content: 'RNA intermediate'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(3)::before { content: 'Class II'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(3)::after { content: 'DNA-based'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell { position: relative; margin: 0; border-radius: 0; border-top: 0; justify-content: center; padding: 22px 6px 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell::before { position: absolute; top: 4px; left: 8px; font: 700 11px/1 var(--body); color: var(--muted-strong); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row:first-of-type .cs-cell::before { content: 'Copies increase'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row:last-of-type .cs-cell::before { content: 'Copies stay the same'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row:last-of-type .cs-cell { border-radius: 0 0 14px 14px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(2), .pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell:nth-of-type(1) { background: var(--selected); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(3), .pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell:nth-of-type(2) { background: var(--warn-bg); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-cell.is-target { border-color: var(--teal); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-placed { font-size: 13px; }
+
+/* ---- anatomy: bigger pieces along the strand, which wraps instead of swiping ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-strip { flex-wrap: wrap; overflow: visible; align-content: safe center; justify-content: center; gap: 14px 0; padding: 10px 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-gap { width: 22px; min-width: 0; height: 76px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg { height: 64px; min-width: 40px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-host { width: 40px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tsd { width: 48px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tir { width: 40px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-gene { width: 72px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg-name { font-size: 12px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg-arrow { font-size: 18px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector p.quiet { display: block; margin: 0; font-size: 13px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector .al-clue { padding: 8px 10px; border-radius: 12px; background: var(--page); border: 2px solid var(--subtle); }
+
+/* ---- element builder: the parts wrap into rows instead of swiping ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail { overflow: visible; min-height: 96px; align-content: center; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail ol { min-width: 0; flex-wrap: wrap; gap: 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile { flex: 1 1 28%; min-width: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile-tools { width: 100%; margin-top: 2px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile-tools button { min-width: 0; flex: 1 1 0; padding: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail::before, .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail::after { display: none; }
+
+/* ---- copy ledger: a big copy counter, the molecules across the card ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead]:is(header) { padding: 8px 12px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count { display: flex; align-items: center; gap: 4px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count i { width: 16px; height: 28px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count em { margin-left: 6px; font: 800 26px/1 var(--display); font-style: normal; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].molecule-grid .molecule-card { width: auto; max-width: none; }
+
+/* ---- lab and sandbox: the scene scales to the card, the readouts wrap ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].sl-stage-wrap { overflow: clip; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .sl-vitals span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+
+
+/* ---- the dark stage fills the result card, the drawing is centred on it ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.cb-canvas, .kg-canvas, .tsd-canvas, .al-strip, .pb-rail, .rl-stage, .ph-layout) { flex: 1 1 0; min-height: 0; margin: 0; align-content: center; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas { display: flex; align-items: center; justify-content: center; padding: 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas svg { height: auto; width: 100%; max-height: 100%; }
+
+/* ---- lab and sandbox scenes keep their aspect and the panel's width ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].sl-stage-wrap { justify-content: center; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .sl-scene { flex: 0 1 auto; width: 100%; min-width: 0; max-width: 100%; height: auto; max-height: 100%; }
+
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].sl-stage-wrap { background: #0E1419; border-color: var(--navy-tint); color: #DFE8EC; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].sl-stage-wrap::before { padding: 6px 12px 0; color: #DFE8EC !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .sl-vitals { color: #A8BAC3; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .sl-vitals b { color: #eef5f8; }
+
+/* ---- thermocycler: the requirements are a compact 2 x 2 list above the gel ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead].pb-stage { padding: 6px 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-pipeline { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; column-gap: 6px; text-align: left; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate .mg-node { width: 20px; height: 20px; font-size: 11px; grid-row: auto; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate b { font-size: 11.5px; line-height: 1.15; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate :is(.mg-state, small, p) { display: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate--open .mg-node { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate--closed .mg-node { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate--restricted .mg-node { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.pr-tube { overflow: visible; }
+
+/* ---- short phones (320 x 640): the pictures give a little so everything stays whole ---- */
+@media (max-height: 700px) {
+  .pn-root .pn-fit-choice { min-height: 44px; }
+  .pn-fit-slots--used { display: none !important; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail { padding: 8px 8px 6px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result]:has(.pr-layout) .pb-stage-head { display: none; }
+  .pn-fit-meter::before, .pn-fit-meter .pn-fit-challenge, .pn-fit-meter-rows small { display: none; }
+  .pn-fit-cuv { height: 64px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=meter] { overflow: clip; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pr-layout { grid-template-columns: minmax(0, 26%) minmax(0, 1fr); gap: 8px; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate { flex: 1 0 auto; max-height: none; min-height: 0; padding: 0; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate b { font-size: 11.5px !important; line-height: 1.15; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate { min-height: 22px; padding: 0; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate b { font-size: 12.5px !important; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate .mg-node { width: 20px; height: 20px; font-size: 11px; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline { padding: 0 6px; }
+  .pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome { min-height: 32px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-pipeline { display: flex; justify-content: center; gap: 18px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate { display: block; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] .mg-gate .mg-node { width: 26px; height: 26px; font-size: 13px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead].pb-stage { padding: 4px 8px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl][data-pn-lone] > :is(span, legend) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---- anatomy: the naming buttons say the short word ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl] .al-labels button[data-pn-short] { font-size: 0 !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl] .al-labels button[data-pn-short]::before { content: attr(data-pn-short); font: 700 14px/1.15 var(--body); }
+
+/* ---- v2 headings: the title keeps its words, the status line gives way ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > span:first-child[data-pn-title] { flex: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pb-stage-head > :last-child:not(:first-child) { flex: 1 1 0; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; }
+
+@media (max-height: 700px) {
+  /* anatomy: smaller pieces so two rows hold the whole strand */
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-strip { gap: 6px 0; padding: 4px 2px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-gap { width: 16px; min-width: 0; height: 44px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg { height: 40px; min-width: 32px; padding: 0 2px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-host, .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tir { width: 34px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tsd { width: 40px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-gene { width: 60px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg-name { font-size: 10.5px; }
+  /* recombination: once there is an "after", it is the picture */
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=result]:has(.rl-after-head) .rl-stage:first-of-type { display: none; }
+  /* copy ledger: the steps row is slimmer */
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead].cl-steps { padding: 3px 6px; }
+  .pn-root .pn-station.pn-fit .pn-host [data-pn=rhead].cl-steps li { min-height: 0; padding: 2px 8px; }
+}

@@ -15,6 +15,7 @@ import {heartsState, useHearts} from './localState.js';
 import {HeartPill, OutOfHearts} from './HeartsUi.jsx';
 import {AnswerStep, StepShell} from './AnswerStep.jsx';
 import OrderStep from './OrderStep.jsx';
+import {playSound} from './sound.js';
 import StationComplete from './StationComplete.jsx';
 import PhoneStation from './PhoneStation.jsx';
 import {Close} from './icons.jsx';
@@ -103,7 +104,7 @@ function Player({topic}) {
   const [, bump] = useState(0);
   const [dock, setDock] = useState(null);
   // A wrong answer in a lesson costs a heart, except when reviewing a station that was already finished (or with hearts off).
-  const miss = () => { session.current.misses += 1; if (!completeAtOpen.current) heartsState.lose(); };
+  const miss = () => { session.current.misses += 1; if (!completeAtOpen.current) { if (heartsState.get().enabled) playSound('heart', 0.45); heartsState.lose(); } };
 
   // XP for finishing the station, once, and only when it happened during this visit.
   useEffect(() => {

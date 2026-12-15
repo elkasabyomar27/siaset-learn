@@ -6,10 +6,20 @@ import {useProgress} from '../features/transposable-elements/useProgress.js';
 import {scoreAssessment} from '../features/transposable-elements/assessment.js';
 import {xpStore, useXp} from './xp.js';
 import {Spark, Helix, Flask, Bars, People, Person} from './icons.jsx';
+import {unlockSound} from './sound.js';
 
 const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@500;600;700&display=swap';
 
 /** Bricolage Grotesque and Figtree are for the phone shell only: the link is added when it mounts and removed when it leaves. */
+/** iOS only lets audio start inside a tap: every tap in the phone app wakes the sound context (also after a call or app switch). */
+export function SoundUnlock() {
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockSound, true);
+    return () => document.removeEventListener('pointerdown', unlockSound, true);
+  }, []);
+  return null;
+}
+
 export function FontLoader() {
   useEffect(() => {
     const link = document.createElement('link');

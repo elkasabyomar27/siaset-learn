@@ -36,6 +36,7 @@ export const Shape = ({kind, size = 22, ...rest}) => <svg viewBox="0 0 24 24" wi
 export const Heart = icon(<path d="M12 20.5C5 15.4 3 12.2 3 9a4.7 4.7 0 0 1 9-1.9A4.7 4.7 0 0 1 21 9c0 3.2-2 6.4-9 11.5z" fill="currentColor"/>, {width: 2});
 export const HeartLine = icon(<path d="M12 20.5C5 15.4 3 12.2 3 9a4.7 4.7 0 0 1 9-1.9A4.7 4.7 0 0 1 21 9c0 3.2-2 6.4-9 11.5z"/>, {width: 2.2});
 export const Bell = icon(<><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21.5h4"/></>, {width: 2.2});
+export const Speaker = icon(<><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></>, {width: 2.2});
 export const Install = icon(<><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M12 8v6"/><path d="M9.5 11.8L12 14.3l2.5-2.5"/></>, {width: 2.2});
 export const Target = icon(<><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></>, {width: 2.1});
 export const Refresh = icon(<><path d="M20 11a8 8 0 0 0-14.5-4.2L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.5 4.2L20 15.5"/><path d="M20 20v-4.5h-4.5"/></>, {width: 2.3});

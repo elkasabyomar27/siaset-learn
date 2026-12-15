@@ -8,7 +8,7 @@ import './fit.css';
 import './screens.css';
 import './classes.css';
 import './features.css';
-import {FontLoader, Framed, Loading, XpSync} from './chrome.jsx';
+import {FontLoader, Framed, Loading, SoundUnlock, XpSync} from './chrome.jsx';
 import FeatureSync from './FeatureSync.jsx';
 import LearnPath, {hasOpenedPath} from './LearnPath.jsx';
 import PhoneLesson from './LessonPlayer.jsx';
@@ -66,6 +66,7 @@ export default function PhoneApp() {
   const lessonRoute = moduleId => <PhoneLesson moduleId={moduleId}/>;
   return <div className="pn-root">
     <FontLoader/>
+    <SoundUnlock/>
     <XpSync/>
     <FeatureSync/>
     <a className="skip-link" href="#main-content">Skip to content</a>

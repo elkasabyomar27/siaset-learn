@@ -22,6 +22,9 @@
 //   gel-electrophoresis     GelBench              result: gel + verdict                      ctl: Gel | Load | Run | Size                        gated (Run)
 //   restriction-digest      DigestBench           result: gel + verdict; circle verdict      ctl: Enzymes | Fragments | Circle                   gated (Digest / Reveal)
 //   guided lab, sandbox     StoryLab / Sandbox    result: scene + message                    ctl: Task | Experiment (+ Tools)                    stepwise
+// Optional plan keys: isEmpty(root) (the experiment shows a result that is not yet one, e.g. an ungrown kernel), overlay (a phone-only
+// picture read from the experiment's text: 'slots' | 'meter' | 'genes'), title (opts the result into the light app-style card and names it), challenge + preview (the empty start
+// screen: a generic picture from fitWidgets.jsx, never drawn from the current settings), ordered (tabs become numbered steps).
 // The "From the last station" cards, goals lists, legends, footnotes, text alternatives and practice notes are not shown inline: they
 // open from the Info button. Roles: result (dark panel), verdict (outcome line under it), ctl (controls zone), info (Info sheet),
 // flat (wrapper dissolved so its children become part of the card), tabs: labels a part belongs to (none = always shown).
@@ -39,10 +42,10 @@ const pick = (list, indexes) => indexes.map(i => list[i]).filter(Boolean);
 const groupsIn = (root, parent = ':scope > .cb-controls') => all(root, `${parent} > *`);
 
 /** A bench whose controls live in .cb-controls: `layout` assigns the control groups (by index) to tabs. */
-const bench = (layout, extras) => root => {
+const bench = (layout, extras, meta = {}) => root => {
   const groups = groupsIn(root);
   const tabs = Object.keys(layout);
-  return {tabs, parts: [
+  return {tabs, ...meta, parts: [
     ...basics(root), part(own(root, '.cb-controls'), 'flat'),
     ...tabs.map(label => part(pick(groups, layout[label]), 'ctl', label)),
     result(root), verdicts(root), ...(extras ? extras(root, tabs) : []),
@@ -53,9 +56,11 @@ const shortLabel = text => ({
   'Insertion site': 'Site', 'Promoter information': 'Promoter', 'Backup enzyme': 'Backup', 'Growth test': 'Test',
 }[text] ?? text);
 
+const notGrown = root => /not grown yet/i.test(root.querySelector('.pb-stage-head')?.textContent ?? '');
+
 const mobilityPlan = root => {
   const controls = groupsIn(root);
-  return {tabs: ['System', 'Element', 'Conditions'], parts: [
+  return {tabs: ['System', 'Element', 'Conditions'], title: 'Gates in order', parts: [
     ...basics(root), part(own(root, '.cb-controls'), 'flat'),
     part(own(root, '.mg-systems'), 'ctl', 'System'),
     part(controls.filter(el => el.classList.contains('cb-control')), 'ctl', 'Element'),
@@ -68,13 +73,13 @@ const PLANS = {
   introduction: mobilityPlan,
   regulation: mobilityPlan,
 
-  discovery: root => ({tabs: ['Setup', 'Predict'], start: 'Predict', parts: [
+  discovery: root => ({tabs: ['Setup', 'Predict'], start: 'Predict', ordered: true, title: 'Your kernel', preview: 'kernel', challenge: 'What will this kernel look like?', hint: () => 'Choose a prediction, then grow the kernel.', isEmpty: notGrown, parts: [
     ...basics(root), part(own(root, '.advance-hint'), 'info'),
     part(own(root, '.cb-controls'), 'ctl', 'Setup'), part(own(root, '.tsd-predict'), 'ctl', 'Predict'),
     result(root), part(own(root, '.pb-actions'), 'ctl'), verdicts(root),
   ]}),
 
-  anatomy: root => ({tabs: ['Example', 'Name it', 'Direction'], start: 'Name it', parts: [
+  anatomy: root => ({tabs: ['Example', 'Name it', 'Direction'], start: 'Name it', title: 'Your dissection', parts: [
     ...basics(root), result(root), verdicts(root),
     part(own(root, '.al-cases'), 'ctl', 'Example'), part(own(root, '.al-inspector'), 'ctl', 'Name it'),
     part(own(root, '.al-direction'), 'ctl', 'Direction'), part(own(root, '.pb-actions'), 'ctl'),
@@ -94,7 +99,7 @@ const PLANS = {
     const lanes = all(root, '.cl-lane');
     const tabs = lanes.map((lane, i) => ['Tn5 lane', 'Tn3 lane'][i] ?? `Lane ${i + 1}`);
     const each = fn => lanes.flatMap((lane, i) => fn(lane, tabs[i]));
-    return {tabs, parts: [
+    return {tabs, title: 'Copy count', parts: [
       ...basics(root), part(own(root, '.cl-lanes'), 'flat'), part(lanes, 'flat'),
       ...each((lane, tab) => [
         part(all(lane, ':scope > header'), 'rhead', tab), part(all(lane, ':scope > .cl-steps'), 'rhead', tab),
@@ -106,13 +111,13 @@ const PLANS = {
     ]};
   },
 
-  'insertion-sequences': root => ({tabs: [], parts: [
+  'insertion-sequences': root => ({tabs: [], title: 'Your element', overlay: 'slots', parts: [
     ...basics(root), part(own(root, '.pb-palette'), 'ctl'), result(root), part(own(root, '.pb-actions'), 'ctl'), verdicts(root),
   ]}),
 
   composite: root => {
     const groups = groupsIn(root);
-    return {tabs: ['Modules', 'Direction', 'Cargo', 'Ends', 'Rebuild'], parts: [
+    return {tabs: ['Modules', 'Direction', 'Cargo', 'Ends', 'Rebuild'], ordered: true, title: 'Your composite', parts: [
       ...basics(root).map(p => p.role === 'info' && p.els.some(el => el.classList.contains('pb-goals')) ? part(p.els.filter(el => !el.classList.contains('pb-goals')), 'info') : p),
       part(own(root, '.cb-controls'), 'flat'), part(own(root, '.cb-run'), 'flat'),
       part(pick(groups, [0]), 'ctl', 'Modules'), part(pick(groups, [1]), 'ctl', 'Direction'), part(pick(groups, [2]), 'ctl', 'Cargo'),
@@ -124,7 +129,7 @@ const PLANS = {
 
   'genomic-consequences': root => {
     const groups = groupsIn(root);
-    return {tabs: ['Direction', 'Pairing', 'Similar?'], parts: [
+    return {tabs: ['Direction', 'Pairing', 'Similar?'], title: 'Your recombination', parts: [
       ...basics(root), part(own(root, '.cb-controls'), 'flat'),
       part(pick(groups, [0]), 'ctl', 'Direction'), part(pick(groups, [1]), 'ctl', 'Pairing'), part(pick(groups, [2]), 'ctl', 'Similar?'),
       result(root), part(own(root, '.pb-actions'), 'ctl'), verdicts(root),
@@ -134,14 +139,14 @@ const PLANS = {
   phenotypes: root => {
     const groups = groupsIn(root);
     const labels = groups.map(g => shortLabel(g.getAttribute('aria-label')));
-    return {tabs: ['Site', 'Promoter', 'Backup', 'Test'], parts: [
+    return {tabs: ['Site', 'Promoter', 'Backup', 'Test'], title: 'Reasoning chain', parts: [
       ...basics(root), part(own(root, '.cb-controls'), 'flat'),
       ...labels.map((label, i) => part([groups[i]], 'ctl', label)),
       result(root), verdicts(root),
     ]};
   },
 
-  expression: root => ({tabs: ['Site', 'Promoter', 'Options'], parts: [
+  expression: root => ({tabs: ['Site', 'Promoter', 'Options'], title: 'Your operon', overlay: 'genes', parts: [
     ...basics(root), part(own(root, '.cb-controls'), 'flat'),
     part(all(root, ':scope > .cb-controls > .cb-control[aria-label="Insertion site"]'), 'ctl', 'Site'),
     part(all(root, ':scope > .cb-controls > .cb-control[aria-label="Element outward promoter"]'), 'ctl', 'Promoter'),
@@ -149,7 +154,7 @@ const PLANS = {
     result(root), part(own(root, '.op-results'), 'verdict'), part(own(root, '.op-notes'), 'info'),
   ]}),
 
-  tsd: root => ({tabs: ['Cuts', 'Predict', 'Steps'], start: 'Steps', parts: [
+  tsd: root => ({tabs: ['Cuts', 'Predict', 'Steps'], start: 'Steps', ordered: true, title: 'Your target', parts: [
     ...basics(root), part(own(root, '.tsd-controls'), 'flat'),
     part(all(root, ':scope > .tsd-controls > *'), 'ctl', 'Cuts'), part(own(root, '.tsd-predict'), 'ctl', 'Predict'),
     part(own(root, '.tsd-actions'), 'ctl', 'Steps'),
@@ -157,13 +162,13 @@ const PLANS = {
     result(root), part(own(root, '.tsd-narration'), 'verdict'),
   ]}),
 
-  'isopropanol-precipitation': bench({Sample: [0, 1], Amount: [2], Incubate: [3], 'Add-ons': [4, 5]}, root => [part(own(root, '.pb-actions'), 'ctl')]),
-  'ethanol-wash': bench({Wash: [0], Dry: [1], Dissolve: [2]}, root => [part(own(root, '.pb-actions'), 'ctl')]),
+  'isopropanol-precipitation': bench({Sample: [0, 1], Amount: [2], Incubate: [3], 'Add-ons': [4, 5]}, root => [part(own(root, '.pb-actions'), 'ctl')], {title: 'Your tube'}),
+  'ethanol-wash': bench({Wash: [0], Dry: [1], Dissolve: [2]}, root => [part(own(root, '.pb-actions'), 'ctl')], {title: 'Your wash'}),
 
   'dna-quantification': root => {
     const cards = all(root, ':scope > .bw-cards > li');
     const tabs = [...cards.map((_, i) => String(i + 1)), 'Conc.'];
-    return {tabs, parts: [
+    return {tabs, title: 'Your reading', overlay: 'meter', challenge: 'What does this sample show?', parts: [
       ...basics(root), part(own(root, '.bw-cards'), 'flat'), part(cards, 'flat'),
       ...cards.flatMap((card, i) => [
         part(all(card, ':scope > b'), 'rhead', tabs[i]), part(all(card, ':scope > .bw-readings'), 'result', tabs[i]),
@@ -179,7 +184,7 @@ const PLANS = {
     const [run, reset] = own(root, '.pb-actions');
     const figures = own(root, 'figure');
     const live = ['Primers', 'Enzyme', 'Run'];
-    return {tabs: ['Primers', 'Enzyme', 'Run', 'Doubling'], start: 'Run', hint: tab => tab === 'Doubling' ? 'Predict the copy number, then reveal the curve.' : 'Choose a prediction, then run the cycler to see the gel.', parts: [
+    return {tabs: ['Primers', 'Enzyme', 'Run', 'Doubling'], start: 'Run', ordered: true, title: 'Your gel', preview: 'gel', challenge: 'What will the cycler make?', hint: tab => tab === 'Doubling' ? 'Predict the copy number, then reveal the curve.' : 'Choose a prediction, then run the cycler to see the gel.', parts: [
       ...basics(root), part(own(root, '.cb-controls'), 'flat'),
       part(pick(groupsIn(root), [0, 1]), 'ctl', 'Primers'), part(pick(groupsIn(root), [2, 3]), 'ctl', 'Enzyme'),
       part([...own(root, '.bw-predict'), run].filter(Boolean), 'ctl', 'Run'), part(reset ? [reset] : [], 'ctl', 'Primers'),
@@ -198,7 +203,7 @@ const PLANS = {
     const estimate = root.querySelector(':scope > .bw-step');
     const [run, reset] = own(root, '.pb-actions');
     const live = ['Gel', 'Load', 'Predict'];
-    return {tabs: ['Gel', 'Load', 'Predict', 'Size'], start: 'Predict', hint: tab => tab === 'Size' ? 'Estimate the band size from the gel.' : 'Choose a prediction, then run the gel.', parts: [
+    return {tabs: ['Gel', 'Load', 'Predict', 'Size'], start: 'Predict', ordered: true, title: 'Your gel', preview: 'gel', challenge: 'Where will your product run?', hint: tab => tab === 'Size' ? 'Estimate the band size from the gel.' : 'Choose a prediction, then run the gel.', parts: [
       ...basics(root), part(own(root, '.cb-controls'), 'flat'),
       part(pick(groups, [0, 1]), 'ctl', 'Gel'), part(pick(groups, [2, 3]), 'ctl', 'Load'),
       part([...own(root, '.bw-predict'), run].filter(Boolean), 'ctl', 'Predict'), part(reset ? [reset] : [], 'ctl', 'Gel'),
@@ -214,7 +219,7 @@ const PLANS = {
     const circle = root.querySelector(':scope > .bw-step');
     const [digest, reset] = own(root, '.pb-actions');
     const live = ['Enzymes', 'Fragments'];
-    return {tabs: ['Enzymes', 'Fragments', 'Circle'], start: 'Fragments', hint: tab => tab === 'Circle' ? 'Predict what one cut does to a circle, then reveal.' : 'Pick the fragments you expect, then digest and run the gel.', parts: [
+    return {tabs: ['Enzymes', 'Fragments', 'Circle'], start: 'Fragments', title: 'Your gel', preview: 'gel', challenge: 'Where will the fragments run?', hint: tab => tab === 'Circle' ? 'Predict what one cut does to a circle, then reveal.' : 'Pick the fragments you expect, then digest and run the gel.', parts: [
       ...basics(root),
       part(own(root, '.bw-fieldset'), 'ctl', 'Enzymes'), part(reset ? [reset] : [], 'ctl', 'Enzymes'),
       part(own(root, '.bw-choices'), 'ctl', 'Fragments'), part(digest ? [digest] : [], 'ctl', 'Fragments'),
@@ -236,7 +241,7 @@ const PLANS = {
     if (modeA) {
       const [steps] = rest;
       const [donor, mix] = all(root, ':scope > .hg-prereqs > .cb-control');
-      return {tabs: ['Step', 'Donor', 'Mix', 'Quiz'], start: 'Step', parts: [
+      return {tabs: ['Step', 'Donor', 'Mix', 'Quiz'], start: 'Step', title: 'Conjugation', parts: [
         part(note, 'info'), part(figures[0] ? all(figures[0], '.hg-note') : [], 'info'), part(modes ? [modes] : [], 'ctl'),
         part(figures.slice(0, 1), 'result'), part(figures[0] ? cap(figures[0]) : [], 'verdict'),
         part(steps ? [steps] : [], 'ctl', 'Step'), part(own(root, '.hg-prereqs'), 'flat'),
@@ -244,7 +249,7 @@ const PLANS = {
       ]};
     }
     const [toggles] = rest;
-    return {tabs: ['Join', 'Mating', 'Quiz 1', 'Quiz 2', 'Quiz 3'], start: 'Join', parts: [
+    return {tabs: ['Join', 'Mating', 'Quiz 1', 'Quiz 2', 'Quiz 3'], start: 'Join', title: 'Conjugation', parts: [
       part(note, 'info'), part(figures[1] ? all(figures[1], '.hg-note') : [], 'info'), part(modes ? [modes] : [], 'ctl'),
       part(figures.slice(0, 1), 'result', ['Join', 'Quiz 1', 'Quiz 2', 'Quiz 3']), part(figures[0] ? cap(figures[0]) : [], 'verdict', ['Join', 'Quiz 1', 'Quiz 2', 'Quiz 3']),
       part(figures.slice(1, 2), 'result', 'Mating'), part(figures[1] ? cap(figures[1]) : [], 'verdict', 'Mating'),
@@ -257,7 +262,7 @@ const PLANS = {
     const task = root.querySelector(':scope > .sl-task');
     const claimed = '.bench-switcher, .sl-stage-wrap, .sl-task, .pn-fit-tabs';
     const checkpoint = task ? all(task, ':scope > .checkpoint') : [];
-    return {tabs: ['Step', 'Predict', 'Element'], start: checkpoint.length ? 'Predict' : 'Step', parts: [
+    return {tabs: ['Step', 'Predict', 'Element'], start: checkpoint.length ? 'Predict' : 'Step', title: 'Live scene', parts: [
       part(all(root, ':scope > *').filter(el => !el.matches(claimed)), 'info'),
       part(task ? all(task, ':scope > .eyebrow') : [], 'info'),
       part(task ? all(task, ':scope > h2') : [], 'rhead'),
@@ -276,7 +281,7 @@ const PLANS = {
     const restart = kids.find(el => el.matches('.sl-restart'));
     const tn5 = kids[0]?.textContent.trim().startsWith('Bind') ?? true;
     const claimed = '.bench-switcher, .sl-stage-wrap, .sl-task, .pn-fit-tabs';
-    return {tabs: tn5 ? ['Bind', 'Cut', 'Insert', 'Element'] : ['Join', 'Copy', 'Resolve', 'Element'], start: tn5 ? 'Bind' : 'Join', parts: [
+    return {tabs: tn5 ? ['Bind', 'Cut', 'Insert', 'Element'] : ['Join', 'Copy', 'Resolve', 'Element'], start: tn5 ? 'Bind' : 'Join', title: 'Live scene', parts: [
       part(all(root, ':scope > *').filter(el => !el.matches(claimed)), 'info'),
       part(task ? all(task, ':scope > .eyebrow') : [], 'info'),
       part(own(root, '.sl-stage-wrap'), 'result'),
