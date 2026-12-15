@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build:db2": "node scripts/build-db2.mjs",
+    "audit:mcq": "node scripts/mcq-audit.mjs",
     "test:db2": "node --test tests/db2/*.test.mjs",
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",

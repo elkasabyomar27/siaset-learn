@@ -198,7 +198,7 @@ test('the module practice bank has 12 importable questions with the spec answers
   assert.equal(answer('pcr-amplification', 'exercise'), 'About 1.1 million');
   assert.equal(answer('gel-electrophoresis', 'exercise'), 'About 850 bp');
   assert.equal(answer('restriction-digest', 'exercise'), '300 + 550 bp');
-  assert.equal(answer('restriction-digest', 'check'), 'Three');
+  assert.equal(answer('restriction-digest', 'check'), '3 fragments');
   assert.equal(answer('restriction-digest', 'check2'), 'The digest was incomplete');
   assert.match(answer('gel-electrophoresis', 'check'), /positive electrode/);
 });

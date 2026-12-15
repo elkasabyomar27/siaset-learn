@@ -1,5 +1,5 @@
 {
-  "version": "siaset-v4",
+  "version": "siaset-v5",
   "topics": [
     {
       "id": "introduction",
@@ -659,9 +659,9 @@
       "exercise": {
         "question": "Ds moves when Ac protein is supplied. What is Ds?",
         "options": [
-          "Autonomous now",
+          "Autonomous, because it is moving right now",
           "Non-autonomous, complemented in trans",
-          "An RNA element"
+          "A Class I element, moved through RNA"
         ],
         "correct": 1,
         "explanation": "Supplying protein changes mobility conditions, not the genetic capacity encoded by Ds."
@@ -669,8 +669,8 @@
       "check": {
         "question": "Does an intact transposase gene guarantee an insertion now?",
         "options": [
-          "Yes",
-          "No: compatible ends, protein activity and host conditions also matter"
+          "Yes: an intact gene is enough to make an insertion happen",
+          "No: ends, protein activity and host conditions also matter"
         ],
         "correct": 1,
         "explanation": "Autonomy describes capacity, not a guaranteed event."
@@ -711,9 +711,9 @@
       "exercise": {
         "question": "Remove Ac and every other compatible transposase source. Predict Ds mobility.",
         "options": [
-          "Ds self-mobilizes",
-          "Ac-dependent movement is unsupported",
-          "Ds becomes Class I"
+          "Ds self-mobilizes using its own transposase gene",
+          "Ds movement is unsupported without Ac protein",
+          "Ds switches to RNA-based Class I movement"
         ],
         "correct": 1,
         "explanation": "The selected Ds cannot encode functional transposase."
@@ -721,8 +721,8 @@
       "check": {
         "question": "Why qualify claims about Ds?",
         "options": [
-          "All copies are identical",
-          "Different Ds derivatives have different structures"
+          "All Ds copies share one identical structure",
+          "Ds derivatives are structurally diverse"
         ],
         "correct": 1,
         "explanation": "A single schematic cannot explain every Ds-associated chromosome or phenotype outcome."
@@ -768,9 +768,9 @@
       "exercise": {
         "question": "Which regions move as part of this element?",
         "options": [
-          "Host TSDs",
+          "Host TSDs plus the terminal ends",
           "Terminal ends and internal genes",
-          "All nearby host DNA"
+          "All host DNA near the insertion site"
         ],
         "correct": 1,
         "explanation": "TIRs lie inside element boundaries; TSDs lie outside."
@@ -778,7 +778,7 @@
       "check": {
         "question": "Two flanking direct host repeats demonstrate what?",
         "options": [
-          "Two element copies",
+          "Two copies of the element",
           "Target-site duplication"
         ],
         "correct": 1,
@@ -821,9 +821,9 @@
       "exercise": {
         "question": "An element uses RNA followed by reverse transcription. Classify it.",
         "options": [
-          "Class II because its product is DNA",
-          "Class I",
-          "Cannot classify"
+          "Class II, since the final product is a DNA copy",
+          "Class I, since it uses an RNA intermediate",
+          "Neither class, since it uses RNA and DNA"
         ],
         "correct": 1,
         "explanation": "The intermediate and reverse-transcription step identify Class I."
@@ -831,8 +831,8 @@
       "check": {
         "question": "Does DNA-based movement always require conservative excision?",
         "options": [
-          "Yes",
-          "No, replicative pathways also exist"
+          "Yes, it always cuts the element out first",
+          "No, some DNA elements move by replication"
         ],
         "correct": 1,
         "explanation": "Tn3 is a counterexample to a universal cut-and-paste claim."
@@ -873,9 +873,9 @@
       "exercise": {
         "question": "One circle contains both backbones and two direct Tn3 copies. What occurred?",
         "options": [
-          "Resolution removed a copy",
+          "Resolution removing one Tn3 copy",
           "Replicative cointegrate formation",
-          "Conservative Tn5 excision"
+          "Conservative Tn5-style excision"
         ],
         "correct": 1,
         "explanation": "The selected replicative transition joins backbones and increases copy number."
@@ -925,9 +925,9 @@
       "exercise": {
         "question": "Which region directly supplies movement machinery?",
         "options": [
-          "Transposition-related gene",
-          "Resistance cargo",
-          "Host TSD"
+          "The transposition-related gene",
+          "The antibiotic resistance cargo",
+          "The flanking host-derived TSD"
         ],
         "correct": 0,
         "explanation": "Resistance cargo has a different function from transposition genes."
@@ -935,7 +935,7 @@
       "check": {
         "question": "Can one IS diagram establish every IS family’s mechanism?",
         "options": [
-          "Yes",
+          "Yes, all families share one mechanism",
           "No, family-specific evidence is needed"
         ],
         "correct": 1,
@@ -978,8 +978,8 @@
         "question": "Both Tn9 IS1 arrows point the same way. What follows?",
         "options": [
           "Direct IS modules, not host TSDs",
-          "They are short TIR motifs",
-          "Tn9 must use the Tn5 pathway"
+          "Short TIR motifs, not IS modules",
+          "Tn9 must move by the Tn5 pathway"
         ],
         "correct": 0,
         "explanation": "Whole IS modules flank cargo. Their orientation does not establish a transposition mechanism."
@@ -987,8 +987,8 @@
       "check": {
         "question": "Does resistance cargo itself encode the movement machinery in these examples?",
         "options": [
-          "Yes",
-          "No, that role is associated with the IS modules"
+          "Yes, the cargo genes supply the movement machinery",
+          "No, the IS modules are associated with that role"
         ],
         "correct": 1,
         "explanation": "Cargo and transposition functions are distinct; intact ends and functional machinery still matter."
@@ -1045,9 +1045,9 @@
       "exercise": {
         "question": "Which event produces the modeled duplication?",
         "options": [
-          "Generic insertion",
-          "Unequal crossover between misaligned sisters",
-          "Intramolecular inversion"
+          "Conservative insertion at a new target site",
+          "Unequal crossover of misaligned sisters",
+          "Inversion between inverted repeats"
         ],
         "correct": 1,
         "explanation": "Duplication requires the explicitly selected recombination substrates."
@@ -1055,7 +1055,7 @@
       "check": {
         "question": "Where is the excised interval after direct-repeat recombination?",
         "options": [
-          "Destroyed automatically",
+          "Lost automatically from the cell",
           "In the modeled excised circle"
         ],
         "correct": 1,
@@ -1064,7 +1064,7 @@
       "check2": {
         "question": "Does inversion require a new transposition event here?",
         "options": [
-          "Yes",
+          "Yes, a new transposition inverts the segment",
           "No, pre-existing homologous repeats recombine"
         ],
         "correct": 1,
@@ -1118,9 +1118,9 @@
       "exercise": {
         "question": "An insertion lies in a regulatory region, but the assay and promoter functions are unknown. Predict phenotype.",
         "options": [
-          "Always loss of function",
-          "Undetermined",
-          "Always neutral"
+          "A loss-of-function phenotype",
+          "Undetermined from this context",
+          "A neutral, unchanged phenotype"
         ],
         "correct": 1,
         "explanation": "Position alone is insufficient."
@@ -1129,7 +1129,7 @@
         "question": "Can supplementation mask a biosynthetic defect?",
         "options": [
           "Yes, if the defined bypass assumptions hold",
-          "No"
+          "No, the lost pathway still limits growth"
         ],
         "correct": 0,
         "explanation": "Phenotype can depend on environment."
@@ -1198,7 +1198,7 @@
       "exercise": {
         "question": "A TE disrupts gene A but an independent promoter drives B. Must B transcription decrease?",
         "options": [
-          "Yes",
+          "Yes, disrupting A lowers B transcription",
           "Undetermined from A disruption alone"
         ],
         "correct": 1,
@@ -1216,7 +1216,7 @@
       "check2": {
         "question": "What is needed to infer strong downstream transcriptional polarity here?",
         "options": [
-          "Any insertion",
+          "Any insertion upstream of the downstream gene",
           "Effective termination and no bypass promoter"
         ],
         "correct": 1,
@@ -1260,9 +1260,9 @@
       "exercise": {
         "question": "Which features are host-derived?",
         "options": [
-          "TIRs",
-          "TSDs",
-          "Transposase gene"
+          "The terminal inverted repeats",
+          "The target-site duplications",
+          "The transposase coding sequence"
         ],
         "correct": 1,
         "explanation": "The target interval is copied; the terminal recognition regions are element-derived."
@@ -1348,9 +1348,9 @@
       "exercise": {
         "question": "RNA-OUT pairing is functional in bacterial IS10. What is the supported qualitative direction?",
         "options": [
-          "Guaranteed insertion",
-          "Reduced transposase production",
-          "All plant TEs silenced"
+          "Higher insertion rates across bacteria",
+          "Reduced production of transposase protein",
+          "Methylation-based silencing of plant TEs"
         ],
         "correct": 1,
         "explanation": "Antisense pairing inhibits translation in this documented system."
@@ -1519,9 +1519,9 @@
       "exercise": {
         "question": "Tn5 enters a plasmid, then the plasmid is conjugated into another cell. Which step is HGT?",
         "options": [
-          "Both are the same process",
-          "Plasmid transfer between cells",
-          "Tn5 movement inside the donor alone"
+          "Both steps, since both move the same DNA",
+          "Transfer of the plasmid into another cell",
+          "Tn5 movement within the donor cell alone"
         ],
         "correct": 1,
         "explanation": "Molecular relocation and cellular dissemination are separate events."
@@ -1531,7 +1531,7 @@
         "options": [
           "TnsE as an interchangeable substitute",
           "TnsD/TniQ-family factor with TnsC and TnsAB",
-          "Integron integrase"
+          "Integron integrase with attI and attC sites"
         ],
         "correct": 1,
         "explanation": "TnsD directs attTn7 targeting; TnsE selects replication-associated contexts."
@@ -1539,9 +1539,9 @@
       "check2": {
         "question": "An integron carrying a resistance cassette is on a plasmid. What follows?",
         "options": [
-          "It is itself a conjugative transposon",
-          "Capture is integrase-mediated; transfer and phenotype require separate evidence",
-          "Every cell must become resistant"
+          "The integron is a conjugative transposon, so it moves between cells on its own",
+          "Integrase mediates capture; transfer and phenotype need separate evidence",
+          "Every cell that receives the plasmid must become resistant to the drug"
         ],
         "correct": 1,
         "explanation": "Cassette recombination, transposition, plasmid transfer and phenotypic selection are distinct."
@@ -1605,9 +1605,9 @@
       "exercise": {
         "question": "A lysate has been cleared of proteins and RNA. Which step recovers the DNA from this aqueous solution?",
         "options": [
-          "Adding more detergent",
-          "Alcohol precipitation in the presence of salt",
-          "Adding RNase A"
+          "Adding more detergent to lyse cells",
+          "Alcohol precipitation with salt present",
+          "Adding RNase A to digest the RNA"
         ],
         "correct": 1,
         "explanation": "Salt cations neutralize the phosphate backbone and alcohol lowers DNA solubility, so DNA comes out of solution and can be pelleted."
@@ -1615,9 +1615,9 @@
       "check": {
         "question": "What does EDTA contribute to a lysis buffer?",
         "options": [
-          "It digests proteins",
+          "It digests the proteins that surround the DNA",
           "It chelates Mg²⁺ so DNases are inhibited",
-          "It dissolves lipid membranes"
+          "It dissolves the lipid membranes"
         ],
         "correct": 1,
         "explanation": "DNases need divalent cations such as Mg²⁺. Binding them up protects the DNA; the detergent, not EDTA, opens membranes."
@@ -1625,9 +1625,9 @@
       "check2": {
         "question": "Why is RNase A added when extracting genomic DNA?",
         "options": [
-          "RNA would also precipitate and contaminate the DNA",
-          "RNase A breaks open the nucleus",
-          "RNase A removes salt"
+          "RNA would co-precipitate and contaminate the DNA",
+          "RNase A breaks open the nucleus to free DNA",
+          "RNase A removes leftover salt from the pellet"
         ],
         "correct": 0,
         "explanation": "Alcohol precipitation does not tell DNA from RNA, so RNA co-purifies unless it is degraded."
@@ -1691,9 +1691,9 @@
       "exercise": {
         "question": "You must precipitate DNA from 700 µL in a 1.5 mL tube. Which alcohol addition fits?",
         "options": [
-          "2.5 volumes of ethanol",
-          "0.7 volume of isopropanol",
-          "Either: the volume added makes no difference"
+          "2.5 volumes of ethanol (1,750 µL)",
+          "0.7 volume of isopropanol (490 µL)",
+          "Either, the volume makes no difference"
         ],
         "correct": 1,
         "explanation": "0.7 × 700 µL ≈ 490 µL, about 1.2 mL in total. 2.5 × 700 µL = 1750 µL would overflow the tube on its own."
@@ -1701,9 +1701,9 @@
       "check": {
         "question": "Why is isopropanol precipitation usually done at room temperature?",
         "options": [
-          "DNA is unstable in the cold",
+          "DNA is unstable and breaks down quickly in the cold",
           "Cold isopropanol increases salt co-precipitation",
-          "Isopropanol freezes on ice"
+          "Isopropanol freezes solid at ice temperature"
         ],
         "correct": 1,
         "explanation": "Salts are less soluble in isopropanol, especially when it is cold, so they can pellet with the DNA."
@@ -1711,9 +1711,9 @@
       "check2": {
         "question": "What role does the sodium acetate play?",
         "options": [
-          "Its Na⁺ ions neutralize the DNA phosphate backbone",
-          "It digests contaminating proteins",
-          "It redissolves the pellet"
+          "Its Na⁺ ions neutralize the DNA backbone charge",
+          "It digests contaminating proteins in the lysate",
+          "It dissolves the pellet after centrifugation"
         ],
         "correct": 0,
         "explanation": "Neutralizing the negative charge lets DNA molecules aggregate once alcohol lowers the dielectric constant."
@@ -1787,9 +1787,9 @@
       "exercise": {
         "question": "Why wash the pellet with 70% rather than 100% ethanol?",
         "options": [
-          "DNA dissolves in 100% ethanol",
-          "The water fraction dissolves salt while DNA stays insoluble",
-          "70% ethanol leaves no residue at all"
+          "DNA dissolves in 100% ethanol but not in 70%",
+          "Its water fraction dissolves salt, not the DNA",
+          "70% ethanol evaporates without any residue"
         ],
         "correct": 1,
         "explanation": "The wash needs enough water to dissolve salt, but enough ethanol to keep DNA out of solution."
@@ -1798,8 +1798,8 @@
         "question": "A sample floats out of the well when loaded on an agarose gel. What is the most likely cause?",
         "options": [
           "Residual ethanol from incomplete drying",
-          "Too much RNase A",
-          "The DNA is too pure"
+          "Excess RNase A left over in the DNA sample",
+          "Very high DNA purity in the sample"
         ],
         "correct": 0,
         "explanation": "Ethanol is less dense than the loading mixture, so leftover ethanol lifts the sample out of the well."
@@ -1807,9 +1807,9 @@
       "check2": {
         "question": "Which reading most suggests the prep carried over something that absorbs near 230 nm?",
         "options": [
-          "A260/A280 of about 1.8",
+          "A260/A280 of about 1.8 to 2.0",
           "A260/A230 well below 1.8",
-          "A260/A230 of about 2.1"
+          "A260/A230 of about 2.0 to 2.2"
         ],
         "correct": 1,
         "explanation": "Guanidine salts from column kits, EDTA, phenol and carbohydrates absorb near 230 nm and lower A260/A230. The NaCl or sodium acetate left by a poor wash often leaves the ratio looking normal, so a good reading does not prove the salt is gone. A ratio flags a problem; it does not identify the contaminant."
@@ -1864,8 +1864,8 @@
         "question": "Your DNA reads A260 = 0.75 (10 mm path). What is its concentration?",
         "options": [
           "37.5 ng/µL",
-          "15 ng/µL",
-          "75 ng/µL"
+          "15.0 ng/µL",
+          "75.0 ng/µL"
         ],
         "correct": 0,
         "explanation": "For double-stranded DNA an A260 of 1.0 is about 50 ng/µL, so 0.75 × 50 = 37.5 ng/µL."
@@ -1873,9 +1873,9 @@
       "check": {
         "question": "A sample’s A260/A280 is 1.60. What is the most likely explanation?",
         "options": [
-          "RNA contamination",
-          "Protein contamination",
-          "Pure DNA"
+          "RNA carried over from the prep",
+          "Protein carried over from the prep",
+          "Pure DNA with nothing carried over"
         ],
         "correct": 1,
         "explanation": "Protein absorbs near 280 nm and pulls the ratio below about 1.8. The ratio flags a problem; it does not prove what the contaminant is."
@@ -1884,8 +1884,8 @@
         "question": "RNase A was skipped and A260/A280 reads 2.05. What else is wrong with this reading?",
         "options": [
           "The A260 concentration overestimates the DNA",
-          "The DNA is degraded",
-          "The ratio proves the sample is pure"
+          "The DNA has been degraded into fragments",
+          "The ratio of 2.05 proves the sample is pure"
         ],
         "correct": 0,
         "explanation": "RNA also absorbs at 260 nm, so it inflates the concentration calculated from A260."
@@ -1947,9 +1947,9 @@
       "exercise": {
         "question": "Starting from about 1,100 template copies, roughly how many copies do 10 ideal cycles give?",
         "options": [
-          "About 11,000",
+          "About 11 thousand",
           "About 1.1 million",
-          "About 110,000"
+          "About 110 thousand"
         ],
         "correct": 1,
         "explanation": "2¹⁰ = 1,024, and 1,100 × 1,024 ≈ 1.1 million."
@@ -1957,9 +1957,9 @@
       "check": {
         "question": "Why does the target roughly double every cycle?",
         "options": [
-          "Each strand of every duplex is a template for a new strand",
-          "The polymerase copies each strand twice",
-          "Primers copy themselves"
+          "Each strand of every duplex templates a new strand",
+          "The polymerase copies each strand twice per cycle",
+          "Primers replicate themselves, doubling the product"
         ],
         "correct": 0,
         "explanation": "After denaturation both strands are templates, and each new strand carries the other primer’s site."
@@ -1967,9 +1967,9 @@
       "check2": {
         "question": "You anneal far above the primers’ melting temperature. Predict the result.",
         "options": [
-          "Little or no product",
-          "Extra non-specific bands",
-          "A longer product"
+          "Little or no product at all",
+          "Extra non-specific products",
+          "A longer product than expected"
         ],
         "correct": 0,
         "explanation": "Above their Tm the primers do not stay bound long enough to be extended."
@@ -2034,7 +2034,7 @@
         "options": [
           "Toward the positive electrode (anode)",
           "Toward the negative electrode (cathode)",
-          "They stay in the well"
+          "They do not move through the gel"
         ],
         "correct": 0,
         "explanation": "The phosphate backbone is negatively charged, so DNA moves toward the anode."
@@ -2042,9 +2042,9 @@
       "check2": {
         "question": "Why plot the ladder as log(size) against distance?",
         "options": [
-          "Distance falls roughly linearly with log(size) over the gel’s range",
-          "Distance is proportional to size",
-          "Small fragments move more slowly"
+          "Distance falls roughly linearly with log(size)",
+          "Distance is directly proportional to fragment size",
+          "Small fragments move more slowly than large ones"
         ],
         "correct": 0,
         "explanation": "Distance travelled falls roughly linearly as log(size) rises, so a log scale turns the ladder into a straight line to read from."
@@ -2108,9 +2108,9 @@
       "check": {
         "question": "A linear DNA has two sites for an enzyme. How many fragments does a complete digest give?",
         "options": [
-          "Three",
-          "Two",
-          "Four"
+          "3 fragments",
+          "2 fragments",
+          "4 fragments"
         ],
         "correct": 0,
         "explanation": "n cuts in a linear molecule give n + 1 pieces. A circle with two sites would give two."
@@ -2131,9 +2131,9 @@
     {
       "question": "Ds moves when Ac protein is supplied. What is Ds?",
       "options": [
-        "Autonomous now",
+        "Autonomous, because it is moving right now",
         "Non-autonomous, complemented in trans",
-        "An RNA element"
+        "A Class I element, moved through RNA"
       ],
       "correct": 1,
       "explanation": "Supplying protein changes mobility conditions, not the genetic capacity encoded by Ds.",
@@ -2146,9 +2146,9 @@
     {
       "question": "Remove Ac and every other compatible transposase source. Predict Ds mobility.",
       "options": [
-        "Ds self-mobilizes",
-        "Ac-dependent movement is unsupported",
-        "Ds becomes Class I"
+        "Ds self-mobilizes using its own transposase gene",
+        "Ds movement is unsupported without Ac protein",
+        "Ds switches to RNA-based Class I movement"
       ],
       "correct": 1,
       "explanation": "The selected Ds cannot encode functional transposase.",
@@ -2162,9 +2162,9 @@
     {
       "question": "Which regions move as part of this element?",
       "options": [
-        "Host TSDs",
+        "Host TSDs plus the terminal ends",
         "Terminal ends and internal genes",
-        "All nearby host DNA"
+        "All host DNA near the insertion site"
       ],
       "correct": 1,
       "explanation": "TIRs lie inside element boundaries; TSDs lie outside.",
@@ -2178,7 +2178,7 @@
     {
       "question": "Two flanking direct host repeats demonstrate what?",
       "options": [
-        "Two element copies",
+        "Two copies of the element",
         "Target-site duplication"
       ],
       "correct": 1,
@@ -2193,9 +2193,9 @@
     {
       "question": "An element uses RNA followed by reverse transcription. Classify it.",
       "options": [
-        "Class II because its product is DNA",
-        "Class I",
-        "Cannot classify"
+        "Class II, since the final product is a DNA copy",
+        "Class I, since it uses an RNA intermediate",
+        "Neither class, since it uses RNA and DNA"
       ],
       "correct": 1,
       "explanation": "The intermediate and reverse-transcription step identify Class I.",
@@ -2210,9 +2210,9 @@
     {
       "question": "One circle contains both backbones and two direct Tn3 copies. What occurred?",
       "options": [
-        "Resolution removed a copy",
+        "Resolution removing one Tn3 copy",
         "Replicative cointegrate formation",
-        "Conservative Tn5 excision"
+        "Conservative Tn5-style excision"
       ],
       "correct": 1,
       "explanation": "The selected replicative transition joins backbones and increases copy number.",
@@ -2228,9 +2228,9 @@
     {
       "question": "After conservative Tn5 transposition, how many element copies remain overall?",
       "options": [
-        "One — the element moves from donor to target.",
-        "Two — a new copy is made while the donor copy remains.",
-        "Zero — the element is consumed."
+        "One: the element moves from donor to target",
+        "Two: a new copy forms while the donor keeps one",
+        "Zero: the element is consumed by the reaction"
       ],
       "correct": 0,
       "explanation": "Conservative movement relocates the original element. The two new flanking repeats are host-derived TSDs; they are not additional element copies.",
@@ -2244,9 +2244,9 @@
     {
       "question": "What distinguishes the completed Tn3 cointegrate from the initial replicons?",
       "options": [
-        "Two separate circles with one copy overall.",
-        "One circle containing both backbones and two directly oriented Tn3 copies.",
-        "One circle with one Tn3 and no donor backbone."
+        "Two separate circles that still hold just one Tn3 copy overall",
+        "One circle with both backbones and two direct Tn3 copies",
+        "One circle holding one Tn3 and no donor backbone"
       ],
       "correct": 1,
       "explanation": "Replicative transposition adds a second Tn3 copy and joins donor and target into one circular cointegrate.",
@@ -2260,9 +2260,9 @@
     {
       "question": "What should TnpR-mediated resolution do to the two Tn3 copies?",
       "options": [
-        "Remove one copy to restore a total of one.",
-        "Cut out both elements.",
-        "Separate the replicon structures while preserving two copies overall."
+        "Remove one Tn3 copy, restoring a total of one copy overall",
+        "Cut both elements out of the cointegrate entirely",
+        "Separate the replicons, keeping two copies overall"
       ],
       "correct": 2,
       "explanation": "Recombination at the internal res sites partitions the cointegrate into two replicon products. Each retains one recombinant Tn3. Physical decatenation is not modeled.",
@@ -2276,9 +2276,9 @@
     {
       "question": "Which region directly supplies movement machinery?",
       "options": [
-        "Transposition-related gene",
-        "Resistance cargo",
-        "Host TSD"
+        "The transposition-related gene",
+        "The antibiotic resistance cargo",
+        "The flanking host-derived TSD"
       ],
       "correct": 0,
       "explanation": "Resistance cargo has a different function from transposition genes.",
@@ -2293,8 +2293,8 @@
       "question": "Both Tn9 IS1 arrows point the same way. What follows?",
       "options": [
         "Direct IS modules, not host TSDs",
-        "They are short TIR motifs",
-        "Tn9 must use the Tn5 pathway"
+        "Short TIR motifs, not IS modules",
+        "Tn9 must move by the Tn5 pathway"
       ],
       "correct": 0,
       "explanation": "Whole IS modules flank cargo. Their orientation does not establish a transposition mechanism.",
@@ -2309,9 +2309,9 @@
     {
       "question": "Which event produces the modeled duplication?",
       "options": [
-        "Generic insertion",
-        "Unequal crossover between misaligned sisters",
-        "Intramolecular inversion"
+        "Conservative insertion at a new target site",
+        "Unequal crossover of misaligned sisters",
+        "Inversion between inverted repeats"
       ],
       "correct": 1,
       "explanation": "Duplication requires the explicitly selected recombination substrates.",
@@ -2325,7 +2325,7 @@
     {
       "question": "Does inversion require a new transposition event here?",
       "options": [
-        "Yes",
+        "Yes, a new transposition inverts the segment",
         "No, pre-existing homologous repeats recombine"
       ],
       "correct": 1,
@@ -2340,9 +2340,9 @@
     {
       "question": "An insertion lies in a regulatory region, but the assay and promoter functions are unknown. Predict phenotype.",
       "options": [
-        "Always loss of function",
-        "Undetermined",
-        "Always neutral"
+        "A loss-of-function phenotype",
+        "Undetermined from this context",
+        "A neutral, unchanged phenotype"
       ],
       "correct": 1,
       "explanation": "Position alone is insufficient.",
@@ -2371,7 +2371,7 @@
     {
       "question": "A TE disrupts gene A but an independent promoter drives B. Must B transcription decrease?",
       "options": [
-        "Yes",
+        "Yes, disrupting A lowers B transcription",
         "Undetermined from A disruption alone"
       ],
       "correct": 1,
@@ -2386,7 +2386,7 @@
     {
       "question": "What is needed to infer strong downstream transcriptional polarity here?",
       "options": [
-        "Any insertion",
+        "Any insertion upstream of the downstream gene",
         "Effective termination and no bypass promoter"
       ],
       "correct": 1,
@@ -2401,9 +2401,9 @@
     {
       "question": "Which features are host-derived?",
       "options": [
-        "TIRs",
-        "TSDs",
-        "Transposase gene"
+        "The terminal inverted repeats",
+        "The target-site duplications",
+        "The transposase coding sequence"
       ],
       "correct": 1,
       "explanation": "The target interval is copied; the terminal recognition regions are element-derived.",
@@ -2450,9 +2450,9 @@
     {
       "question": "RNA-OUT pairing is functional in bacterial IS10. What is the supported qualitative direction?",
       "options": [
-        "Guaranteed insertion",
-        "Reduced transposase production",
-        "All plant TEs silenced"
+        "Higher insertion rates across bacteria",
+        "Reduced production of transposase protein",
+        "Methylation-based silencing of plant TEs"
       ],
       "correct": 1,
       "explanation": "Antisense pairing inhibits translation in this documented system.",
@@ -2485,9 +2485,9 @@
     {
       "question": "Tn5 enters a plasmid, then the plasmid is conjugated into another cell. Which step is HGT?",
       "options": [
-        "Both are the same process",
-        "Plasmid transfer between cells",
-        "Tn5 movement inside the donor alone"
+        "Both steps, since both move the same DNA",
+        "Transfer of the plasmid into another cell",
+        "Tn5 movement within the donor cell alone"
       ],
       "correct": 1,
       "explanation": "Molecular relocation and cellular dissemination are separate events.",
@@ -2506,9 +2506,9 @@
     {
       "question": "An integron carrying a resistance cassette is on a plasmid. What follows?",
       "options": [
-        "It is itself a conjugative transposon",
-        "Capture is integrase-mediated; transfer and phenotype require separate evidence",
-        "Every cell must become resistant"
+        "The integron is a conjugative transposon, so it moves between cells on its own",
+        "Integrase mediates capture; transfer and phenotype need separate evidence",
+        "Every cell that receives the plasmid must become resistant to the drug"
       ],
       "correct": 1,
       "explanation": "Cassette recombination, transposition, plasmid transfer and phenotypic selection are distinct.",
@@ -2529,7 +2529,7 @@
       "options": [
         "TnsE as an interchangeable substitute",
         "TnsD/TniQ-family factor with TnsC and TnsAB",
-        "Integron integrase"
+        "Integron integrase with attI and attC sites"
       ],
       "correct": 1,
       "explanation": "TnsD directs attTn7 targeting; TnsE selects replication-associated contexts.",
@@ -2547,5 +2547,5 @@
     }
   ],
   "engine_sha256": "4020c786c78ac56e3a9fc7933c57710df241d94505945f7038a7fef9afcac2a5",
-  "sha256": "144ce44e6337ba04be550cbb560fd1355beb74b29d7747f053b080cb41569476"
+  "sha256": "de163b6571d744205fc138d2b6fb05a4ead13ba99f2e8c22849ede472d62715b"
 }

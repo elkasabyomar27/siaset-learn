@@ -1,6 +1,6 @@
 import {lessonById} from '../features/transposable-elements/curriculum/lessons.js';
 import {isCorrect} from '../features/transposable-elements/lessonProgress.js';
-import {clozeItems, orderItem} from './practice.js';
+import {clozeItems, orderItem, seededShuffle} from './practice.js';
 
 // Steps are derived from the existing lesson object. Nothing is authored here, so the phone player
 // can never drift from the lessons that the progress contract is pinned to.
@@ -8,8 +8,21 @@ import {clozeItems, orderItem} from './practice.js';
 /** Lessons whose desktop explorer records a view only after a correct prediction (they carry check2). */
 export const isExplorerLesson = lesson => !!lesson?.check2;
 
-/** One chip per distinct outcome, in first-seen order: the same options the desktop explorer offers. */
-export const outcomeChoices = lesson => [...new Set(lesson.variants.map(variant => variant.outcome))];
+/**
+ * One chip per distinct outcome, in a lesson-seeded order. First-seen order would walk the chips in step
+ * order (view 1's answer first, view 2's second), so the position of the right chip would give the answer away.
+ * The order is fixed for the lesson and avoids having many views whose answer sits at their own position.
+ */
+export function outcomeChoices(lesson) {
+  const outcomes = [...new Set(lesson.variants.map(variant => variant.outcome))];
+  if (outcomes.length < 3) return outcomes;
+  const aligned = chips => lesson.variants.filter((variant, index) => chips.indexOf(variant.outcome) === index).length;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const chips = seededShuffle(outcomes, `${lesson.id}:outcomes:${attempt}`);
+    if (aligned(chips) <= 1) return chips;
+  }
+  return [...outcomes].reverse();
+}
 
 /** The only read-only step of a lesson. Every other step asks the learner to do something. */
 export const READ_ONLY_TYPES = ['intro', 'goal'];

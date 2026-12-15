@@ -181,10 +181,10 @@ function Player({topic}) {
       const options = outcomeChoices(lesson), correctIndex = options.indexOf(variant.outcome);
       body = <AnswerStep key={step.id} dock={dock} chip={chip} title={variant.label} options={options} correctIndex={correctIndex}
         diagram={<BlockMap title={variant.label} blocks={variant.blocks}/>}
-        lead={<p className="pn-body"><b>Defined context:</b> {variant.explanation}</p>}
+        lead={<p className="pn-body"><b>Predict the outcome for this set-up.</b> <span className="pn-count">View {step.position} of {step.of}</span></p>}
         savedCorrect={savedView}
         submit={choice => { const ok = options[choice] === variant.outcome; if (ok) progressRepository.recordLesson(lesson.id, 'inspect', step.index); return {ok, xp: 0}; }}
-        right={`Supported by this context. Expected: ${variant.outcome}.`} wrong="Look at the diagram and the defined context again, then try another outcome."
+        right={`Supported by this context. Expected: ${variant.outcome}. ${variant.explanation}`} wrong="Look at the diagram again, then try another outcome."
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
     }

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {lessons, lessonById} from '../../features/transposable-elements/curriculum/lessons.js';
 import {modules, allTopics} from '../../features/transposable-elements/curriculum/modules.js';
 import {topicHref} from '../../features/transposable-elements/curriculum/lessons.js';
@@ -158,4 +159,21 @@ test('module summaries and the default module', () => {
   assert.equal(defaultModuleId({}, {}, 'unknown'), 'transposable-elements');
   assert.equal(moduleIdFromPath('/learn/dna-extraction/'), 'dna-extraction');
   assert.equal(moduleIdFromPath('/learn/dna-extraction/x'), null);
+});
+
+test('a prediction step does not give its answer away by chip position or by showing the explanation first', () => {
+  const gel = lessons.find(l => l.id === 'gel-electrophoresis');
+  const chips = outcomeChoices(gel), firstSeen = [...new Set(gel.variants.map(v => v.outcome))];
+  assert.notDeepEqual(chips, firstSeen, 'chips are not in step order');
+  assert.deepEqual([...chips].sort(), [...firstSeen].sort());
+  for (const lesson of lessons.filter(isExplorerLesson)) {
+    const options = outcomeChoices(lesson);
+    if (options.length < 3) continue;
+    const aligned = lesson.variants.filter((v, i) => options.indexOf(v.outcome) === i).length;
+    assert.ok(aligned <= 1, `${lesson.id}: the right chip sits at the step's own position in ${aligned} steps`);
+  }
+  // The explanation states the outcome, so it may only appear in the verdict (right copy), never as the lead before the answer.
+  const player = readFileSync(new URL('../LessonPlayer.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(player, /Defined context:<\/b> \{variant\.explanation\}/);
+  assert.match(player, /right=\{`Supported by this context\. Expected: \$\{variant\.outcome\}\. \$\{variant\.explanation\}`\}/);
 });
