@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {hapticCorrect, hapticWrong} from './haptics.js';
 import FeedbackSheet from './FeedbackSheet.jsx';
 import {seededShuffle} from './practice.js';
+import {playSound} from './sound.js';
 
 export function StepShell({chip, tone = 'teal', title, children}) {
   const heading = useRef(null);
@@ -42,7 +43,7 @@ export function AnswerStep({dock, chip, tone, title, lead, diagram, options, cor
       {lead}
       {diagram}
       <div role="group" aria-label="Answers" className="pn-answers">
-        {order.map(i => { const option = options[i]; return <button key={option} type="button" aria-pressed={selected === i} disabled={locked} className={`pn-answer ${verdict(i)}`} onClick={() => setSelected(i)}>
+        {order.map(i => { const option = options[i]; return <button key={option} type="button" aria-pressed={selected === i} disabled={locked} className={`pn-answer ${verdict(i)}`} onClick={() => { playSound('tap'); setSelected(i); }}>
           <span>{option}</span>
           {phase !== 'choose' && (i === selected || (reveal && i === correctIndex)) && <Mark right={phase === 'right' || i === correctIndex}/>}
         </button>; })}

@@ -9,6 +9,7 @@ import {crossedGoal} from './goalMath.js';
 import {badgeState, goalState, useLocalState} from './localState.js';
 import {localDay} from './xpMath.js';
 import {Book, Check, Flask, Helix, Spark} from './icons.jsx';
+import {playSound} from './sound.js';
 import SourcesSheet from './SourcesSheet.jsx';
 
 const BURST = [
@@ -30,6 +31,14 @@ export default function StationComplete({topic, module, session, lesson, fresh =
   const heading = useRef(null);
   // A perfect station (finished this visit, nothing missed) is remembered with its date for the Perfect station badge.
   useEffect(() => { if (perfect) badgeState.set(state => state.perfect[topic.id] ? state : {...state, perfect: {...state.perfect, [topic.id]: localDay()}}); }, [perfect, topic.id]);
+  // Plays once when the screen opens after finishing a station this visit (the learner just tapped Continue), not when revisiting a finished one.
+  const chimed = useRef(false);
+  useEffect(() => {
+    if (!fresh || chimed.current) return;
+    chimed.current = true;
+    playSound('complete');
+    if (goalReached) playSound('goal', 0.5);
+  }, [fresh, goalReached]);
   useEffect(() => { heading.current?.focus({preventScroll: true}); window.scrollTo({top: 0, behavior: 'instant'}); }, []);
 
   const check = lab ? ['Lab', 'Saved'] : session.answered === 0 ? ['Check', 'Reviewed'] : session.wrong === 0 ? ['Check', 'First try'] : ['Check', session.wrong === 1 ? '1 retry' : `${session.wrong} retries`];
