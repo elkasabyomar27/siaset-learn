@@ -11,6 +11,8 @@ const CHUNK = 50; // rows per upload request
 const PAGE = 1000; // rows per pull request
 const MAX_PAGES = 30;
 const QUOTA_CODE = '54000'; // the server's daily/total quota; the award is fine and syncs on a later day
+const SIGN_OUT_MS = 8000; // overall limit for the flush before signing out
+const nextUtcMidnight = date => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1); // the server counts its quota per UTC day
 const PERMANENT_CODE = '23514'; // the server will never take this award
 const strings = list => (Array.isArray(list) ? list.filter(k => typeof k === 'string') : []);
 const validRemote = row => row && XP_KINDS[row.kind] && typeof row.ref === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(row.day ?? '').slice(0, 10));
@@ -27,7 +29,7 @@ export function createXpStore({
   events = globalThis.window,
 } = {}) {
   let state = load();
-  let owner = null, client = null, retryAt = 0, pulled = false, pulling = false, flushing = false, inflight = null, snapshot = null, signature = '';
+  let owner = null, client = null, retryAt = 0, pulled = false, pullingFor = null, pullGen = 0, flushing = false, inflight = null, snapshot = null, signature = '';
   const listeners = new Set();
 
   function load() {
@@ -38,7 +40,7 @@ export function createXpStore({
       const clean = list => (Array.isArray(list) ? list : []).filter(a => a && XP_KINDS[a.kind] && typeof a.ref === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.day ?? '')).map(a => ({kind: a.kind, ref: a.ref, xp: xpFor(a.kind), day: a.day, at: a.at}));
       fresh.guest = clean(parsed.guest);
       for (const [id, bucket] of Object.entries(parsed.users ?? {})) {
-        fresh.users[id] = {awards: clean(bucket?.awards), pending: strings(bucket?.pending), unsynced: strings(bucket?.unsynced), quotaDay: typeof bucket?.quotaDay === 'string' ? bucket.quotaDay : ''};
+        fresh.users[id] = {awards: clean(bucket?.awards), pending: strings(bucket?.pending), unsynced: strings(bucket?.unsynced), quotaRetryAt: Number.isFinite(bucket?.quotaRetryAt) ? bucket.quotaRetryAt : 0};
       }
     } catch { /* unreadable storage: start empty */ }
     return fresh;
@@ -48,7 +50,7 @@ export function createXpStore({
     try { storage().setItem(XP_STORAGE_KEY, JSON.stringify({version: 1, ...state})); } catch { /* private mode: keep in memory */ }
   }
 
-  const bucket = id => (state.users[id] ??= {awards: [], pending: [], unsynced: [], quotaDay: ''});
+  const bucket = id => (state.users[id] ??= {awards: [], pending: [], unsynced: [], quotaRetryAt: 0});
   const mine = () => (owner ? bucket(owner).awards : state.guest);
 
   /** Runs one request with a hard time limit: abort the call, and stop waiting even if it ignores the abort. */
@@ -96,9 +98,10 @@ export function createXpStore({
 
   /** Reads this learner's awards, a page at a time. Returns true once they are merged in. */
   async function pull() {
-    const id = owner, c = client;
-    if (!c || !id || pulling) return false;
-    pulling = true;
+    const id = owner, c = client, gen = pullGen;
+    if (!c || !id || pullingFor === gen) return false;
+    pullingFor = gen;
+    const stale = () => owner !== id || pullGen !== gen;
     try {
       const rows = [];
       for (let page = 0; page < MAX_PAGES; page++) {
@@ -107,7 +110,7 @@ export function createXpStore({
         rows.push(...data);
         if (data.length < PAGE) break;
       }
-      if (owner !== id) return false;
+      if (stale()) return false;
       const remote = rows.filter(validRemote).map(r => ({kind: r.kind, ref: r.ref, xp: xpFor(r.kind), day: String(r.day).slice(0, 10)}));
       const b = bucket(id), known = new Set(remote.map(r => awardKey(r.kind, r.ref)));
       b.awards = mergeAwards(remote, b.awards);
@@ -118,7 +121,7 @@ export function createXpStore({
       emit();
       return true;
     } catch { return false; /* offline or table missing: local awards still work; retried on online / focus */ }
-    finally { pulling = false; }
+    finally { if (pullingFor === gen) pullingFor = null; }
   }
 
   function flush() {
@@ -130,7 +133,7 @@ export function createXpStore({
     const id = owner, c = client;
     if (!c || !id || flushing || now().getTime() < retryAt) return;
     const b = bucket(id);
-    if (b.quotaDay === localDay(now()) || !b.pending.length) return;
+    if (now().getTime() < b.quotaRetryAt || !b.pending.length) return;
     // Awards the server will never take (too old) stay on this phone: kept as unsynced, never sent.
     const oldest = localDay(new Date(now().getTime() - MAX_AGE_DAYS * 86400000));
     const keep = key => { b.pending = b.pending.filter(k => k !== key); if (!b.unsynced.includes(key)) b.unsynced.push(key); };
@@ -142,7 +145,7 @@ export function createXpStore({
     const done = sent => { b.pending = b.pending.filter(key => !sent.includes(key)); };
     const upsert = batch => bounded(() => c.from('xp_awards').upsert(batch, {onConflict: 'user_id,kind,ref', ignoreDuplicates: true}));
     const later = () => { retryAt = now().getTime() + RETRY_MS; };
-    const capped = () => { b.quotaDay = localDay(now()); };
+    const capped = () => { b.quotaRetryAt = nextUtcMidnight(now()); };
     /** Sends one chunk. Returns true when uploading should stop for now. */
     async function sendChunk(chunk) {
       const {error} = await upsert(chunk.map(rowFor));
@@ -168,7 +171,7 @@ export function createXpStore({
       persist();
       emit();
       // Awards made while this write was in flight are sent straight after it.
-      if (owner === id && b.pending.some(key => !keys.includes(key)) && now().getTime() >= retryAt && b.quotaDay !== localDay(now())) Promise.resolve().then(() => { flush(); });
+      if (owner === id && b.pending.some(key => !keys.includes(key)) && now().getTime() >= retryAt && now().getTime() >= b.quotaRetryAt) Promise.resolve().then(() => { flush(); });
     }
   }
 
@@ -178,6 +181,7 @@ export function createXpStore({
     owner = id;
     client = nextClient ?? null;
     pulled = false;
+    pullGen++;
     if (id) { mergeGuest(id); persist(); }
     emit(true);
     if (id) { await pull(); await flush(); }
@@ -190,17 +194,22 @@ export function createXpStore({
   async function prepareSignOut() {
     const id = owner;
     if (!id) return {unsent: 0, discarded: 0};
-    try { await retry(); } catch { /* offline or refused: pending is counted below */ }
+    let timer;
+    const deadline = new Promise(resolve => { timer = setTimeout(resolve, SIGN_OUT_MS); });
+    try { await Promise.race([retry(), deadline]); } catch { /* offline or refused: pending is counted below */ } finally { clearTimeout(timer); }
     const b = bucket(id);
     return {unsent: b.pending.length, discarded: b.unsynced.length};
   }
 
-  /** Step two, only after auth sign-out succeeded: forget this learner's local copy and detach. */
+  /** Step two, only after auth sign-out succeeded: forget this learner's local copy and detach. Returns how many awards that were not on the server were removed. */
   function clearUser(id = owner) {
+    const b = id ? state.users[id] : null;
+    const removed = b ? new Set([...b.pending, ...b.unsynced]).size : 0;
     if (id) delete state.users[id];
-    if (!id || id === owner) { owner = null; client = null; pulled = false; }
+    if (!id || id === owner) { owner = null; client = null; pulled = false; pullGen++; }
     persist();
     emit(true);
+    return removed;
   }
 
   const refresh = () => emit(true);

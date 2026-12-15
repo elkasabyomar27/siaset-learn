@@ -219,28 +219,67 @@ test('a refused row inside a chunk is isolated; the other rows in the chunk and 
   assert.ok(client.calls.some(c => c.rows.length === 20), 'the next chunk still went as a chunk');
 });
 
-test('a 54000 response pauses uploads until the next local day and survives a reload', async () => {
+test('a 54000 response pauses uploads until the next UTC midnight (for a UTC+10 clock) and survives a reload', async () => {
   const {xp, store, c} = make();
+  c.set('2026-12-14T20:00:00+10:00'); // 10:00 UTC on the 14th; next UTC midnight is 10:00 on the 15th in UTC+10
   const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
   await xp.attach(client, {id: 'user-1'});
   xp.award('lesson_complete', 'a');
   await xp.flush();
   assert.equal(xp.getSnapshot().pending, 1);
   assert.equal(xp.getSnapshot().unsynced, 0);
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt, Date.UTC(2026, 11, 15));
   const calls = client.calls.length;
-  await xp.flush();
-  c.set('2026-12-14T23:50:00');
+  c.set('2026-12-15T09:59:00+10:00'); // a new local day, but still the same UTC day
   await xp.flush();
   assert.equal(client.calls.length, calls);
-  // A reload on the same day does not hammer the server either.
+  // A reload does not hammer the server either.
   const again = createXpStore({storage: () => store, now: c.now, events: null});
   await again.attach(client, {id: 'user-1'});
   await again.flush();
   assert.equal(client.calls.length, calls);
-  c.set('2026-12-15T08:00:00');
+  c.set('2026-12-15T10:00:00+10:00'); // UTC midnight
   await again.flush();
   assert.equal(client.calls.length, calls + 1);
   assert.equal(again.getSnapshot().pending, 1);
+});
+
+test('clearUser returns the awards it removed that were not on the server, including ones added after prepareSignOut', async () => {
+  const {xp} = make();
+  await xp.attach(fakeClient(), {id: 'user-1'});
+  assert.deepEqual(await xp.prepareSignOut(), {unsent: 0, discarded: 0});
+  xp.award('lesson_complete', 'late'); // earned during the sign-out flow
+  assert.equal(xp.clearUser('user-1'), 1);
+  assert.equal(xp.clearUser('user-1'), 0);
+});
+
+test('prepareSignOut gives up after 8 seconds and counts what is still pending', async () => {
+  const {xp} = make();
+  const client = fakeClient({respond: () => new Promise(() => {})});
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'slow');
+  const realSetTimeout = globalThis.setTimeout, delays = [];
+  globalThis.setTimeout = (fn, ms, ...rest) => { delays.push(ms); return realSetTimeout(fn, ms >= 8000 ? 30 : ms, ...rest); };
+  try {
+    assert.deepEqual(await xp.prepareSignOut(), {unsent: 1, discarded: 0});
+    assert.ok(delays.includes(8000));
+  } finally { globalThis.setTimeout = realSetTimeout; }
+});
+
+test('switching owner during a slow pull starts a fresh pull for the new owner and drops the stale result', async () => {
+  const {xp} = make();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const client = fakeClient({pull: async () => { await gate; return {data: [{kind: 'lesson_complete', ref: 'remote', xp: 20, day: '2026-12-13'}], error: null}; }});
+  const first = xp.attach(client, {id: 'user-a'});
+  const second = xp.attach(client, {id: 'user-b'});
+  release();
+  await Promise.all([first, second]);
+  assert.equal(client.pulls.length, 2);
+  const s = xp.getSnapshot();
+  assert.equal(s.signedIn, true);
+  assert.equal(s.total, 20); // user-b's pull merged
+  assert.equal(xp.clearUser('user-a'), 0);
 });
 
 test('a failed pull is retried on the next focus, and not again once it worked', async () => {

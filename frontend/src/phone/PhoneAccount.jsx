@@ -114,13 +114,13 @@ export default function PhoneAccount({variant = 'account'}) {
   async function run(action) { if (inFlight.current) return; inFlight.current = true; setBusy(true); setMessage(''); try { await action(); } catch (error) { setMessage(error.message || 'Account request failed. Please try again.'); } finally { inFlight.current = false; setBusy(false); } }
   async function signOut() {
     const xpUser = user?.id;
-    const {unsent, discarded} = await xpStore.prepareSignOut();
+    const {unsent} = await xpStore.prepareSignOut();
     if (unsent > 0 && !await confirm({title: 'Sign out anyway?', text: `${unsent} XP ${unsent === 1 ? 'award hasn’t' : 'awards haven’t'} reached your account yet. Sign out anyway and remove ${unsent === 1 ? 'it' : 'them'} from this phone?`, action: 'Sign out anyway', cancel: 'Stay signed in'})) return;
     await progressSync.signOut();
     const result = await client.auth.signOut({scope: 'local'});
     if (result.error) throw Error('Sign-out could not be confirmed. Please try again.');
-    xpStore.clearUser(xpUser); setRecoveryOwner(null);
-    setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.' + (unsent + discarded > 0 ? ' XP that had not reached your account was removed from this phone.' : ''));
+    const removed = xpStore.clearUser(xpUser); setRecoveryOwner(null);
+    setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.' + (removed > 0 ? ` ${removed} XP ${removed === 1 ? 'award' : 'awards'} that had not reached your account ${removed === 1 ? 'was' : 'were'} removed from this phone.` : ''));
   }
   async function submit(event) {
     event.preventDefault(); const form = event.currentTarget, values = new FormData(form), intent = event.nativeEvent.submitter?.value || mode;
