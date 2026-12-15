@@ -45,18 +45,18 @@
 .pn-feat .pn-seg { margin: 0; }
 
 /* ---------- badges ---------- */
-.pn-badges { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.pn-badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 16px; background: var(--page); border: 2px solid var(--subtle); text-align: center; }
-.pn-badge b { font: 700 14px/1.2 var(--body); color: var(--muted-strong); overflow-wrap: anywhere; }
-.pn-badge small { font: 600 12.5px/1.3 var(--body); color: var(--muted-strong); overflow-wrap: anywhere; }
-.pn-badge.is-earned { background: var(--selected); border-color: var(--teal); }
-.pn-badge.is-earned b { color: var(--navy); }
-.pn-badge.is-earned small { color: var(--teal-shade); }
-.pn-badge-new { margin: 0 0 16px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.pn-badge-new li { display: flex; align-items: center; gap: 14px; }
-.pn-badge-new b { display: block; font: 800 18px/1.2 var(--display); }
-.pn-badge-new small { display: block; margin-top: 2px; font: 600 14px/1.35 var(--body); color: var(--muted-strong); }
-.pn-badge-new svg { flex: none; }
+.pn-medals { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pn-medal { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 16px; background: var(--page); border: 2px solid var(--subtle); text-align: center; }
+.pn-medal b { font: 700 14px/1.2 var(--body); color: var(--muted-strong); overflow-wrap: anywhere; }
+.pn-medal small { font: 600 12.5px/1.3 var(--body); color: var(--muted-strong); overflow-wrap: anywhere; }
+.pn-medal.is-earned { background: var(--selected); border-color: var(--teal); }
+.pn-medal.is-earned b { color: var(--navy); }
+.pn-medal.is-earned small { color: var(--teal-shade); }
+.pn-medal-new { margin: 0 0 16px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.pn-medal-new li { display: flex; align-items: center; gap: 14px; }
+.pn-medal-new b { display: block; font: 800 18px/1.2 var(--display); }
+.pn-medal-new small { display: block; margin-top: 2px; font: 600 14px/1.35 var(--body); color: var(--muted-strong); }
+.pn-medal-new svg { flex: none; }
 
 /* ---------- class leaderboard ---------- */
 .pn-leaderboard { display: flex; flex-direction: column; }
