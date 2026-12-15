@@ -54,7 +54,7 @@ function PracticeFlow({practice, choose}) {
         <span className="pn-step-count">{index + 1}/{bank.length}</span>
       </header>
       <main className="pn-lesson-main" id="main-content" tabIndex={-1} key={q.id}>
-        <AnswerStep dock={dock} chip={`Question ${index + 1} · ${topicTitle(practice, q.topicId)}`} tone={index % 2 ? 'amber' : 'teal'} title={q.question} options={q.options} correctIndex={q.correct}
+        <AnswerStep dock={dock} chip={`Question ${index + 1} · ${topicTitle(practice, q.topicId)}`} tone={index % 2 ? 'amber' : 'teal'} title={q.question} options={q.options} correctIndex={q.correct} shuffleSeed={q.id}
           savedCorrect={false} lockWrong
           submit={choice => { record(q.id, choice); return {ok: choice === q.correct, xp: 0}; }}
           right={q.explanation} wrong={`Correct answer: ${q.options[q.correct]}. ${q.explanation}`}

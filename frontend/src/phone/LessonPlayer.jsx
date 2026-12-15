@@ -202,7 +202,7 @@ function Player({topic}) {
     case 'activity': body = <ActivityStep topic={topic} lesson={lesson} done={complete}/>; break;
     case 'question': {
       const question = lesson[step.kind];
-      body = <AnswerStep key={step.id} dock={dock} chip={chip} tone={step.kind === 'exercise' ? 'teal' : 'amber'} title={question.question} options={question.options} correctIndex={question.correct}
+      body = <AnswerStep key={step.id} dock={dock} chip={chip} tone={step.kind === 'exercise' ? 'teal' : 'amber'} title={question.question} options={question.options} correctIndex={question.correct} shuffleSeed={`${lesson.id}:${step.kind}`}
         savedCorrect={isCorrect(question, record?.[step.kind])}
         submit={choice => recordAnswer(step.kind, choice)}
         right={question.explanation} wrong={`Hint: ${question.explanation}`}

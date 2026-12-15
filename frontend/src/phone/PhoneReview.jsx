@@ -59,7 +59,7 @@ export default function PhoneReview() {
         <span className="pn-step-count">{index + 1}/{questions.length}</span>
       </header>
       <main className="pn-lesson-main" id="main-content" tabIndex={-1} key={item.id}>
-        <AnswerStep dock={dock} chip={`Daily review · ${item.chip}`} tone={item.n % 2 ? 'teal' : 'amber'} title={item.title} options={item.options} correctIndex={item.correct}
+        <AnswerStep dock={dock} chip={`Daily review · ${item.chip}`} tone={item.n % 2 ? 'teal' : 'amber'} title={item.title} options={item.options} correctIndex={item.correct} shuffleSeed={`review:${item.n}:${item.title}`}
           lead={item.lead ? <p className="pn-cloze">{item.lead}</p> : null}
           savedCorrect={false} lockWrong
           submit={choice => answer(item, choice)}
