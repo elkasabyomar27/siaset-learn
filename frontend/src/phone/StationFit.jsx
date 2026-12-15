@@ -44,7 +44,7 @@ export default function StationFit({activity, chip}) {
     mutations.observe(el, {childList: true, subtree: true});
     run.current();
     return () => { mutations.disconnect(); for (const node of marked) clearTags(node); };
-  }, [plan]);
+  }, [plan, activity]);
 
   const choose = useCallback(label => { wanted.current = label; run.current(); }, []);
   const open = () => setInfo(infoHtml(marker.current?.parentElement?.querySelector(ROOT), plan));
