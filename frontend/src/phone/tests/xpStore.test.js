@@ -228,7 +228,7 @@ test('a 54000 response pauses uploads until the next UTC midnight (for a UTC+10 
   await xp.flush();
   assert.equal(xp.getSnapshot().pending, 1);
   assert.equal(xp.getSnapshot().unsynced, 0);
-  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt, Date.UTC(2026, 11, 15));
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt, Date.UTC(2026, 11, 15) + 5 * 60000); // UTC midnight plus a few minutes of grace
   const calls = client.calls.length;
   c.set('2026-12-15T09:59:00+10:00'); // a new local day, but still the same UTC day
   await xp.flush();
@@ -238,7 +238,10 @@ test('a 54000 response pauses uploads until the next UTC midnight (for a UTC+10 
   await again.attach(client, {id: 'user-1'});
   await again.flush();
   assert.equal(client.calls.length, calls);
-  c.set('2026-12-15T10:00:00+10:00'); // UTC midnight
+  c.set('2026-12-15T10:00:00+10:00'); // UTC midnight: still inside the grace
+  await again.flush();
+  assert.equal(client.calls.length, calls);
+  c.set('2026-12-15T10:05:00+10:00'); // just past the grace
   await again.flush();
   assert.equal(client.calls.length, calls + 1);
   assert.equal(again.getSnapshot().pending, 1);
@@ -309,4 +312,38 @@ test('pull reads 1000 rows at a time until a short page', async () => {
   await xp.attach(client, {id: 'user-1'});
   assert.deepEqual(client.pulls, [[0, 999], [1000, 1999]]);
   assert.equal(xp.getSnapshot().total, 1005 * 2);
+});
+
+test('a quota pause set by a far-ahead phone clock is dropped once the clock is corrected', async () => {
+  const {xp, store, c} = make();
+  c.set('2026-12-21T12:00:00Z'); // the clock was a week ahead when the server answered 54000
+  const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'a');
+  await xp.flush();
+  const calls = client.calls.length;
+  c.set('2026-12-14T12:00:00Z'); // corrected
+  await xp.flush();
+  assert.equal(client.calls.length, calls + 1);
+  assert.ok(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt < Date.UTC(2026, 11, 16));
+});
+
+test('clearUser stops the signed-out learner\'s upload still in flight and the next learner starts fresh', async () => {
+  const {xp} = make();
+  const rows = [];
+  let hang = true;
+  const client = fakeClient({respond: batch => { rows.push(...batch.map(r => r.user_id)); return hang ? new Promise(() => {}) : {error: null}; }});
+  await xp.attach(client, {id: 'user-a'});
+  for (let i = 0; i < 120; i++) xp.award('practice_correct', 'q' + i);
+  const stuck = xp.flush(); // first chunk hangs
+  await new Promise(r => setTimeout(r, 5));
+  xp.clearUser('user-a');
+  await stuck.catch(() => {});
+  const aRows = rows.filter(id => id === 'user-a').length;
+  hang = false;
+  await xp.attach(client, {id: 'user-b'});
+  xp.award('lesson_complete', 'b1');
+  await xp.flush();
+  assert.equal(rows.filter(id => id === 'user-a').length, aRows); // no more of A's chunks after clearUser
+  assert.equal(xp.getSnapshot().pending, 0); // B's award went up on a fresh request
 });

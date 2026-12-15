@@ -12,7 +12,8 @@ const PAGE = 1000; // rows per pull request
 const MAX_PAGES = 30;
 const QUOTA_CODE = '54000'; // the server's daily/total quota; the award is fine and syncs on a later day
 const SIGN_OUT_MS = 8000; // overall limit for the flush before signing out
-const nextUtcMidnight = date => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1); // the server counts its quota per UTC day
+const QUOTA_GRACE_MS = 5 * 60000; // a few minutes past the server's midnight, for a phone clock running slightly ahead
+const nextUtcMidnight = date => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1) + QUOTA_GRACE_MS; // the server counts its quota per UTC day
 const PERMANENT_CODE = '23514'; // the server will never take this award
 const strings = list => (Array.isArray(list) ? list.filter(k => typeof k === 'string') : []);
 const validRemote = row => row && XP_KINDS[row.kind] && typeof row.ref === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(row.day ?? '').slice(0, 10));
@@ -29,7 +30,7 @@ export function createXpStore({
   events = globalThis.window,
 } = {}) {
   let state = load();
-  let owner = null, client = null, retryAt = 0, pulled = false, pullingFor = null, pullGen = 0, flushing = false, inflight = null, snapshot = null, signature = '';
+  let owner = null, client = null, retryAt = 0, pulled = false, pullingFor = null, pullGen = 0, flushing = false, inflight = null, writeAbort = null, snapshot = null, signature = '';
   const listeners = new Set();
 
   function load() {
@@ -54,10 +55,13 @@ export function createXpStore({
   const mine = () => (owner ? bucket(owner).awards : state.guest);
 
   /** Runs one request with a hard time limit: abort the call, and stop waiting even if it ignores the abort. */
-  function bounded(build, ms = UPLOAD_MS) {
+  function bounded(build, ms = UPLOAD_MS, outer = null) {
     const control = new AbortController();
     let timer;
-    const timeout = new Promise((_, reject) => { timer = setTimeout(() => { control.abort(); reject(Error('xp request timed out')); }, ms); });
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => { control.abort(); reject(Error('xp request timed out')); }, ms);
+      outer?.addEventListener('abort', () => { control.abort(); reject(Error('xp request cancelled')); }, {once: true});
+    });
     const query = build();
     const request = Promise.resolve(typeof query?.abortSignal === 'function' ? query.abortSignal(control.signal) : query);
     return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
@@ -125,7 +129,7 @@ export function createXpStore({
   }
 
   function flush() {
-    if (!inflight) inflight = write().finally(() => { inflight = null; });
+    if (!inflight) { const run = write().finally(() => { if (inflight === run) inflight = null; }); inflight = run; }
     return inflight;
   }
 
@@ -133,7 +137,12 @@ export function createXpStore({
     const id = owner, c = client;
     if (!c || !id || flushing || now().getTime() < retryAt) return;
     const b = bucket(id);
+    // A pause set from a wrong (far-ahead) phone clock must not outlive one server day.
+    if (b.quotaRetryAt > now().getTime() + 86400000 + QUOTA_GRACE_MS) b.quotaRetryAt = 0;
     if (now().getTime() < b.quotaRetryAt || !b.pending.length) return;
+    // This write belongs to one learner: once they sign out (or another learner attaches) it stops and changes nothing shared.
+    const gen = pullGen, abort = new AbortController();
+    const stale = () => owner !== id || pullGen !== gen;
     // Awards the server will never take (too old) stay on this phone: kept as unsynced, never sent.
     const oldest = localDay(new Date(now().getTime() - MAX_AGE_DAYS * 86400000));
     const keep = key => { b.pending = b.pending.filter(k => k !== key); if (!b.unsynced.includes(key)) b.unsynced.push(key); };
@@ -143,8 +152,8 @@ export function createXpStore({
     if (!keys.length) { persist(); emit(); return; }
     const rowFor = key => { const a = b.awards.find(x => awardKey(x.kind, x.ref) === key); return {user_id: id, kind: a.kind, ref: a.ref, xp: a.xp, day: a.day}; };
     const done = sent => { b.pending = b.pending.filter(key => !sent.includes(key)); };
-    const upsert = batch => bounded(() => c.from('xp_awards').upsert(batch, {onConflict: 'user_id,kind,ref', ignoreDuplicates: true}));
-    const later = () => { retryAt = now().getTime() + RETRY_MS; };
+    const upsert = batch => bounded(() => c.from('xp_awards').upsert(batch, {onConflict: 'user_id,kind,ref', ignoreDuplicates: true}), UPLOAD_MS, abort.signal);
+    const later = () => { if (!stale()) retryAt = now().getTime() + RETRY_MS; };
     const capped = () => { b.quotaRetryAt = nextUtcMidnight(now()); };
     /** Sends one chunk. Returns true when uploading should stop for now. */
     async function sendChunk(chunk) {
@@ -162,16 +171,21 @@ export function createXpStore({
       return false;
     }
     flushing = true;
+    writeAbort = abort;
     try {
       // Network, abort, timeout, 5xx, 401 / PGRST301, 42501 and a missing table all land in "later": the award stays pending.
-      for (let i = 0; i < keys.length; i += CHUNK) if (await sendChunk(keys.slice(i, i + CHUNK))) break;
+      for (let i = 0; i < keys.length && !stale(); i += CHUNK) if (await sendChunk(keys.slice(i, i + CHUNK))) break;
     } catch { later(); }
     finally {
-      flushing = false;
-      persist();
-      emit();
-      // Awards made while this write was in flight are sent straight after it.
-      if (owner === id && b.pending.some(key => !keys.includes(key)) && now().getTime() >= retryAt && now().getTime() >= b.quotaRetryAt) Promise.resolve().then(() => { flush(); });
+      // When stale, clearUser or attach already reset the shared state for the next learner: leave it alone.
+      if (!stale()) {
+        flushing = false;
+        writeAbort = null;
+        persist();
+        emit();
+        // Awards made while this write was in flight are sent straight after it.
+        if (b.pending.some(key => !keys.includes(key)) && now().getTime() >= retryAt && now().getTime() >= b.quotaRetryAt) Promise.resolve().then(() => { flush(); });
+      }
     }
   }
 
@@ -182,6 +196,7 @@ export function createXpStore({
     client = nextClient ?? null;
     pulled = false;
     pullGen++;
+    writeAbort?.abort(); writeAbort = null; inflight = null; flushing = false; // a write for the previous learner stops here
     if (id) { mergeGuest(id); persist(); }
     emit(true);
     if (id) { await pull(); await flush(); }
@@ -206,7 +221,11 @@ export function createXpStore({
     const b = id ? state.users[id] : null;
     const removed = b ? new Set([...b.pending, ...b.unsynced]).size : 0;
     if (id) delete state.users[id];
-    if (!id || id === owner) { owner = null; client = null; pulled = false; pullGen++; }
+    if (!id || id === owner) {
+      owner = null; client = null; pulled = false; pullGen++;
+      // Stop this learner's upload still in flight (for example after the sign-out deadline) so it never runs into the next learner.
+      writeAbort?.abort(); writeAbort = null; inflight = null; flushing = false; retryAt = 0;
+    }
     persist();
     emit(true);
     return removed;
