@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {useNavigate} from 'react-router';
 import {Sheet} from './ui.jsx';
 import {planFor} from './stationPlans.js';
+import {playSound} from './sound.js';
 import {EmptyState, GoalRing, Overlay} from './fitWidgets.jsx';
 
 const ROOT = '.lesson-body > section, .lab-page > main.story-lab';
@@ -87,6 +88,7 @@ export default function StationFit({activity, chip}) {
     lastGoals.current = goals.n;
     if (before === null || goals.n <= before) return undefined;
     setAnnounce(`Goal met. ${goals.n} of ${goals.total}.`);
+    playSound('goal');
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     setPop(true);
     const timer = setTimeout(() => setPop(false), 2200);
