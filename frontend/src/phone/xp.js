@@ -138,7 +138,8 @@ export function createXpStore({
     if (!c || !id || flushing || now().getTime() < retryAt) return;
     const b = bucket(id);
     // A pause set from a wrong (far-ahead) phone clock must not outlive one server day.
-    if (b.quotaRetryAt > now().getTime() + 86400000 + QUOTA_GRACE_MS) b.quotaRetryAt = 0;
+    const capAt = nextUtcMidnight(now());
+    if (b.quotaRetryAt > capAt) { b.quotaRetryAt = capAt; persist(); }
     if (now().getTime() < b.quotaRetryAt || !b.pending.length) return;
     // This write belongs to one learner: once they sign out (or another learner attaches) it stops and changes nothing shared.
     const gen = pullGen, abort = new AbortController();

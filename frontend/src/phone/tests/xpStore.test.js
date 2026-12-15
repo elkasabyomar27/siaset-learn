@@ -314,7 +314,7 @@ test('pull reads 1000 rows at a time until a short page', async () => {
   assert.equal(xp.getSnapshot().total, 1005 * 2);
 });
 
-test('a quota pause set by a far-ahead phone clock is dropped once the clock is corrected', async () => {
+test('a quota pause set by a far-ahead phone clock is capped at the real next UTC midnight once the clock is corrected', async () => {
   const {xp, store, c} = make();
   c.set('2026-12-21T12:00:00Z'); // the clock was a week ahead when the server answered 54000
   const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
@@ -324,8 +324,11 @@ test('a quota pause set by a far-ahead phone clock is dropped once the clock is 
   const calls = client.calls.length;
   c.set('2026-12-14T12:00:00Z'); // corrected
   await xp.flush();
+  assert.equal(client.calls.length, calls); // still today's server day: wait
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt, Date.UTC(2026, 11, 15) + 5 * 60000);
+  c.set('2026-12-15T00:06:00Z');
+  await xp.flush();
   assert.equal(client.calls.length, calls + 1);
-  assert.ok(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt < Date.UTC(2026, 11, 16));
 });
 
 test('clearUser stops the signed-out learner\'s upload still in flight and the next learner starts fresh', async () => {
@@ -346,4 +349,16 @@ test('clearUser stops the signed-out learner\'s upload still in flight and the n
   await xp.flush();
   assert.equal(rows.filter(id => id === 'user-a').length, aRows); // no more of A's chunks after clearUser
   assert.equal(xp.getSnapshot().pending, 0); // B's award went up on a fresh request
+});
+
+test('a quota pause set by a clock a few hours ahead is capped at the real next UTC midnight', async () => {
+  const {xp, store, c} = make();
+  c.set('2026-12-15T02:00:00Z'); // 20 hours ahead of the real time
+  const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'a');
+  await xp.flush();
+  c.set('2026-12-14T06:00:00Z'); // corrected
+  await xp.flush();
+  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'].quotaRetryAt, Date.UTC(2026, 11, 15) + 5 * 60000);
 });
