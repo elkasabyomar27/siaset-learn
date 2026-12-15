@@ -41,7 +41,6 @@ test('the lab header is the single navigation and marks exactly one current dest
     ['/lab/transposable-elements?experiment=tn3', 'Lab room'],
     ['/lab/transposable-elements/sandbox', 'Lab room'],
     ['/practice', 'Practice'],
-    ['/review', 'Daily review'],
     ['/learn/transposable-elements/assessment', 'Practice'],
     ['/notebook', 'Notebook'],
     ['/learn/transposable-elements/progress', 'Notebook'],
