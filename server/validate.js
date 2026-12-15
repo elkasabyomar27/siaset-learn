@@ -4,11 +4,12 @@ import {updateProgress} from '../frontend/src/features/transposable-elements/les
 import {validLabEvidence} from '../frontend/src/features/transposable-elements/learnerRecords.js';
 import {questions, scoreAssessment, BANK_VERSION} from '../frontend/src/features/transposable-elements/assessment.js';
 
+// v5: answer options of 46 of the 56 multiple-choice questions were rewritten to be parallel (same options count, order and correct index; same 20 lessons, 88 views).
 // v4: station 18's A260/A230 question and explanation were reworded (same 20 lessons, 88 views).
 // v3: the lesson list grew to include the Bench Workflow module (20 lessons, 88 views).
 // v2 (16 lessons, 71 views) added the DNA Extraction module.
-// v1, v2 and v3 stay registered in existing databases for the operations already recorded under them.
-export const CONTRACT_VERSION = 'siaset-v4';
+// v1 to v4 stay registered in existing databases for the operations already recorded under them.
+export const CONTRACT_VERSION = 'siaset-v5';
 export const MAX_BYTES = 65536;
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const decimal = value => typeof value === 'string' && /^(0|[1-9][0-9]{0,17})$/.test(value);

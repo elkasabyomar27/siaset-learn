@@ -1,7 +1,8 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, useMemo} from 'react';
 import {createPortal} from 'react-dom';
 import {hapticCorrect, hapticWrong} from './haptics.js';
 import FeedbackSheet from './FeedbackSheet.jsx';
+import {seededShuffle} from './practice.js';
 
 export function StepShell({chip, tone = 'teal', title, children}) {
   const heading = useRef(null);
@@ -17,7 +18,9 @@ export function StepShell({chip, tone = 'teal', title, children}) {
  * Pick, press Check, read the verdict. Used for the lesson questions and for the explorer
  * lessons' predictions. `submit(choice)` records through the existing progress calls and answers {ok, xp}.
  */
-export function AnswerStep({dock, chip, tone, title, lead, diagram, options, correctIndex, savedCorrect, submit, right: rightCopy, wrong: wrongCopy, onContinue, continueLabel, lockWrong = false, wrongTitle = 'Not quite'}) {
+export function AnswerStep({dock, chip, tone, title, lead, diagram, options, correctIndex, savedCorrect, submit, right: rightCopy, wrong: wrongCopy, onContinue, continueLabel, lockWrong = false, wrongTitle = 'Not quite', shuffleSeed = null}) {
+  // Shown order only: every index below is still the option's original index, so saved answers are unchanged.
+  const order = useMemo(() => (shuffleSeed == null ? options.map((_, i) => i) : seededShuffle(options.map((_, i) => i), String(shuffleSeed))), [options, shuffleSeed]);
   const [selected, setSelected] = useState(savedCorrect ? correctIndex : null);
   const [phase, setPhase] = useState(savedCorrect ? 'right' : 'choose');
   const [tries, setTries] = useState(0);
@@ -39,10 +42,10 @@ export function AnswerStep({dock, chip, tone, title, lead, diagram, options, cor
       {lead}
       {diagram}
       <div role="group" aria-label="Answers" className="pn-answers">
-        {options.map((option, i) => <button key={option} type="button" aria-pressed={selected === i} disabled={locked} className={`pn-answer ${verdict(i)}`} onClick={() => setSelected(i)}>
+        {order.map(i => { const option = options[i]; return <button key={option} type="button" aria-pressed={selected === i} disabled={locked} className={`pn-answer ${verdict(i)}`} onClick={() => setSelected(i)}>
           <span>{option}</span>
           {phase !== 'choose' && (i === selected || (reveal && i === correctIndex)) && <Mark right={phase === 'right' || i === correctIndex}/>}
-        </button>)}
+        </button>; })}
       </div>
     </StepShell>
     {dock && createPortal(phase === 'choose'

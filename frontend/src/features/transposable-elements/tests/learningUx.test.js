@@ -58,3 +58,13 @@ test('the lab header is the single navigation and marks exactly one current dest
   assert.equal((landing.match(/aria-current="page"/g) || []).length, 0);
   assert.match(landing, /href="#fields"/);
 });
+
+test('every phone and desktop route that is not a lesson has a real title, not the not-found fallback', async () => {
+  const {modules} = await server.ssrLoadModule('/src/features/transposable-elements/curriculum/modules.js');
+  for (const path of ['/', '/learn', '/stations', '/lab', '/practice', '/review', '/notebook', '/account', '/teach', '/classes', '/play', ...modules.map(m => m.basePath), '/learn/transposable-elements/assessment', '/learn/transposable-elements/progress', '/lab/transposable-elements/sandbox', '/teach/live/x', '/play/x']) {
+    assert.notEqual(routePresentation(path).title, 'Page not found', path);
+  }
+  assert.equal(routePresentation('/learn').title, 'Learn');
+  assert.equal(routePresentation('/learn/dna-extraction').title, 'DNA Extraction & Purification');
+  assert.equal(routePresentation('/learn/bench-workflow').section, 'curriculum');
+});

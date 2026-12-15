@@ -2,9 +2,9 @@
   {
     "question": "Ds moves when Ac protein is supplied. What is Ds?",
     "options": [
-      "Autonomous now",
+      "Autonomous, because it is moving right now",
       "Non-autonomous, complemented in trans",
-      "An RNA element"
+      "A Class I element, moved through RNA"
     ],
     "correct": 1,
     "explanation": "Supplying protein changes mobility conditions, not the genetic capacity encoded by Ds.",
@@ -17,9 +17,9 @@
   {
     "question": "Remove Ac and every other compatible transposase source. Predict Ds mobility.",
     "options": [
-      "Ds self-mobilizes",
-      "Ac-dependent movement is unsupported",
-      "Ds becomes Class I"
+      "Ds self-mobilizes using its own transposase gene",
+      "Ds movement is unsupported without Ac protein",
+      "Ds switches to RNA-based Class I movement"
     ],
     "correct": 1,
     "explanation": "The selected Ds cannot encode functional transposase.",
@@ -33,9 +33,9 @@
   {
     "question": "Which regions move as part of this element?",
     "options": [
-      "Host TSDs",
+      "Host TSDs plus the terminal ends",
       "Terminal ends and internal genes",
-      "All nearby host DNA"
+      "All host DNA near the insertion site"
     ],
     "correct": 1,
     "explanation": "TIRs lie inside element boundaries; TSDs lie outside.",
@@ -49,7 +49,7 @@
   {
     "question": "Two flanking direct host repeats demonstrate what?",
     "options": [
-      "Two element copies",
+      "Two copies of the element",
       "Target-site duplication"
     ],
     "correct": 1,
@@ -64,9 +64,9 @@
   {
     "question": "An element uses RNA followed by reverse transcription. Classify it.",
     "options": [
-      "Class II because its product is DNA",
-      "Class I",
-      "Cannot classify"
+      "Class II, since the final product is a DNA copy",
+      "Class I, since it uses an RNA intermediate",
+      "Neither class, since it uses RNA and DNA"
     ],
     "correct": 1,
     "explanation": "The intermediate and reverse-transcription step identify Class I.",
@@ -81,9 +81,9 @@
   {
     "question": "One circle contains both backbones and two direct Tn3 copies. What occurred?",
     "options": [
-      "Resolution removed a copy",
+      "Resolution removing one Tn3 copy",
       "Replicative cointegrate formation",
-      "Conservative Tn5 excision"
+      "Conservative Tn5-style excision"
     ],
     "correct": 1,
     "explanation": "The selected replicative transition joins backbones and increases copy number.",
@@ -99,9 +99,9 @@
   {
     "question": "After conservative Tn5 transposition, how many element copies remain overall?",
     "options": [
-      "One — the element moves from donor to target.",
-      "Two — a new copy is made while the donor copy remains.",
-      "Zero — the element is consumed."
+      "One: the element moves from donor to target",
+      "Two: a new copy forms while the donor keeps one",
+      "Zero: the element is consumed by the reaction"
     ],
     "correct": 0,
     "explanation": "Conservative movement relocates the original element. The two new flanking repeats are host-derived TSDs; they are not additional element copies.",
@@ -115,9 +115,9 @@
   {
     "question": "What distinguishes the completed Tn3 cointegrate from the initial replicons?",
     "options": [
-      "Two separate circles with one copy overall.",
-      "One circle containing both backbones and two directly oriented Tn3 copies.",
-      "One circle with one Tn3 and no donor backbone."
+      "Two separate circles that still hold just one Tn3 copy overall",
+      "One circle with both backbones and two direct Tn3 copies",
+      "One circle holding one Tn3 and no donor backbone"
     ],
     "correct": 1,
     "explanation": "Replicative transposition adds a second Tn3 copy and joins donor and target into one circular cointegrate.",
@@ -131,9 +131,9 @@
   {
     "question": "What should TnpR-mediated resolution do to the two Tn3 copies?",
     "options": [
-      "Remove one copy to restore a total of one.",
-      "Cut out both elements.",
-      "Separate the replicon structures while preserving two copies overall."
+      "Remove one Tn3 copy, restoring a total of one copy overall",
+      "Cut both elements out of the cointegrate entirely",
+      "Separate the replicons, keeping two copies overall"
     ],
     "correct": 2,
     "explanation": "Recombination at the internal res sites partitions the cointegrate into two replicon products. Each retains one recombinant Tn3. Physical decatenation is not modeled.",
@@ -147,9 +147,9 @@
   {
     "question": "Which region directly supplies movement machinery?",
     "options": [
-      "Transposition-related gene",
-      "Resistance cargo",
-      "Host TSD"
+      "The transposition-related gene",
+      "The antibiotic resistance cargo",
+      "The flanking host-derived TSD"
     ],
     "correct": 0,
     "explanation": "Resistance cargo has a different function from transposition genes.",
@@ -164,8 +164,8 @@
     "question": "Both Tn9 IS1 arrows point the same way. What follows?",
     "options": [
       "Direct IS modules, not host TSDs",
-      "They are short TIR motifs",
-      "Tn9 must use the Tn5 pathway"
+      "Short TIR motifs, not IS modules",
+      "Tn9 must move by the Tn5 pathway"
     ],
     "correct": 0,
     "explanation": "Whole IS modules flank cargo. Their orientation does not establish a transposition mechanism.",
@@ -180,9 +180,9 @@
   {
     "question": "Which event produces the modeled duplication?",
     "options": [
-      "Generic insertion",
-      "Unequal crossover between misaligned sisters",
-      "Intramolecular inversion"
+      "Conservative insertion at a new target site",
+      "Unequal crossover of misaligned sisters",
+      "Inversion between inverted repeats"
     ],
     "correct": 1,
     "explanation": "Duplication requires the explicitly selected recombination substrates.",
@@ -196,7 +196,7 @@
   {
     "question": "Does inversion require a new transposition event here?",
     "options": [
-      "Yes",
+      "Yes, a new transposition inverts the segment",
       "No, pre-existing homologous repeats recombine"
     ],
     "correct": 1,
@@ -211,9 +211,9 @@
   {
     "question": "An insertion lies in a regulatory region, but the assay and promoter functions are unknown. Predict phenotype.",
     "options": [
-      "Always loss of function",
-      "Undetermined",
-      "Always neutral"
+      "A loss-of-function phenotype",
+      "Undetermined from this context",
+      "A neutral, unchanged phenotype"
     ],
     "correct": 1,
     "explanation": "Position alone is insufficient.",
@@ -242,7 +242,7 @@
   {
     "question": "A TE disrupts gene A but an independent promoter drives B. Must B transcription decrease?",
     "options": [
-      "Yes",
+      "Yes, disrupting A lowers B transcription",
       "Undetermined from A disruption alone"
     ],
     "correct": 1,
@@ -257,7 +257,7 @@
   {
     "question": "What is needed to infer strong downstream transcriptional polarity here?",
     "options": [
-      "Any insertion",
+      "Any insertion upstream of the downstream gene",
       "Effective termination and no bypass promoter"
     ],
     "correct": 1,
@@ -272,9 +272,9 @@
   {
     "question": "Which features are host-derived?",
     "options": [
-      "TIRs",
-      "TSDs",
-      "Transposase gene"
+      "The terminal inverted repeats",
+      "The target-site duplications",
+      "The transposase coding sequence"
     ],
     "correct": 1,
     "explanation": "The target interval is copied; the terminal recognition regions are element-derived.",
@@ -321,9 +321,9 @@
   {
     "question": "RNA-OUT pairing is functional in bacterial IS10. What is the supported qualitative direction?",
     "options": [
-      "Guaranteed insertion",
-      "Reduced transposase production",
-      "All plant TEs silenced"
+      "Higher insertion rates across bacteria",
+      "Reduced production of transposase protein",
+      "Methylation-based silencing of plant TEs"
     ],
     "correct": 1,
     "explanation": "Antisense pairing inhibits translation in this documented system.",
@@ -356,9 +356,9 @@
   {
     "question": "Tn5 enters a plasmid, then the plasmid is conjugated into another cell. Which step is HGT?",
     "options": [
-      "Both are the same process",
-      "Plasmid transfer between cells",
-      "Tn5 movement inside the donor alone"
+      "Both steps, since both move the same DNA",
+      "Transfer of the plasmid into another cell",
+      "Tn5 movement within the donor cell alone"
     ],
     "correct": 1,
     "explanation": "Molecular relocation and cellular dissemination are separate events.",
@@ -377,9 +377,9 @@
   {
     "question": "An integron carrying a resistance cassette is on a plasmid. What follows?",
     "options": [
-      "It is itself a conjugative transposon",
-      "Capture is integrase-mediated; transfer and phenotype require separate evidence",
-      "Every cell must become resistant"
+      "The integron is a conjugative transposon, so it moves between cells on its own",
+      "Integrase mediates capture; transfer and phenotype need separate evidence",
+      "Every cell that receives the plasmid must become resistant to the drug"
     ],
     "correct": 1,
     "explanation": "Cassette recombination, transposition, plasmid transfer and phenotypic selection are distinct.",
@@ -400,7 +400,7 @@
     "options": [
       "TnsE as an interchangeable substitute",
       "TnsD/TniQ-family factor with TnsC and TnsAB",
-      "Integron integrase"
+      "Integron integrase with attI and attC sites"
     ],
     "correct": 1,
     "explanation": "TnsD directs attTn7 targeting; TnsE selects replication-associated contexts.",

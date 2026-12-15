@@ -21,7 +21,7 @@ test('pinned full assessment bank, 15 topics, and every lesson view across modul
   assert.equal(pinned.version, CONTRACT_VERSION);
   const row = `'${CONTRACT_VERSION}', '${await digest(contractManifest)}', '${pinned.engine_sha256}'`;
   assert.ok((await readFile('supabase/seed.sql', 'utf8')).includes(row), 'seed registers the current contract');
-  assert.ok((await readFile('supabase/migrations/20261124200000_contract_v4.sql', 'utf8')).includes(row), 'migration registers the current contract');
+  assert.ok((await readFile('supabase/migrations/20261215084301_contract_v5.sql', 'utf8')).includes(row), 'migration registers the current contract');
 });
 
 test('trusted validation rejects ownership, completion, score, partial submission, wrong stage and tampered events', async () => {
@@ -49,7 +49,8 @@ test('real PostgreSQL grants/RLS deny anonymous, cross-owner access, direct writ
     // Classroom tables have their own teacher/student rules (classroom.test.mjs); every table is still closed to anon.
     const classroom = ['teacher_requests', 'classes', 'class_members', 'assignments', 'submissions', 'quizzes', 'quiz_sessions', 'quiz_players', 'quiz_answers'];
     for (const table of allTables) await assert.rejects(asRole(db, 'anon', null, `select * from public.${table}`), /permission denied/);
-    const tables = allTables.filter(table => !classroom.includes(table));
+    // push_subscriptions is owner-managed (select, add, edit, remove their own rows; pushSubscriptions.test.mjs). Anon is still refused above.
+    const tables = allTables.filter(table => !classroom.includes(table) && table !== 'push_subscriptions');
     for (const table of tables) {
       await assert.rejects(asRole(db, 'anon', null, `select * from public.${table}`), /permission denied/);
       assert.equal((await asRole(db, 'authenticated', ownerB, `select * from public.${table}`)).rows.length, 0);
@@ -182,6 +183,6 @@ test('RLS helper functions live in the unexposed private schema, and the public 
   }
   const {rows: definers} = await db.query(`select p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute') order by 1`);
-  assert.deepEqual(definers.map(r => r.name), ['assignment_station_progress', 'grade_submission', 'join_class', 'join_quiz',
+  assert.deepEqual(definers.map(r => r.name), ['assignment_station_progress', 'class_weekly_xp', 'grade_submission', 'join_class', 'join_quiz',
     'new_join_code', 'quiz_advance', 'quiz_answer', 'quiz_end', 'start_quiz_session']);
 });

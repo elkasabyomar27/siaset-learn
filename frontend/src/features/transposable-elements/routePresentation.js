@@ -1,4 +1,4 @@
-import {allTopics as topics, moduleForTopic} from './curriculum/modules.js';
+import {allTopics as topics, moduleForTopic, modules} from './curriculum/modules.js';
 import {experimentFromParams} from './experimentRouting.js';
 
 export function routePresentation(pathname, search = '') {
@@ -12,8 +12,10 @@ export function routePresentation(pathname, search = '') {
   }
   const pages = {
     '/lab': ['Lab room', null],
+    '/learn': ['Learn', 'curriculum'],
     '/stations': ['Station finder', 'curriculum'],
     '/practice': ['Practice', 'assessment'],
+    '/review': ['Daily review', 'assessment'],
     '/notebook': ['Your notebook', 'progress'],
     '/account': ['Your account', null],
     '/auth/callback': ['Verify sign-in', null],
@@ -29,7 +31,9 @@ export function routePresentation(pathname, search = '') {
   };
   if (pathname.startsWith('/teach/live/')) return {title: 'Live quiz host', section: null, identity: pathname};
   if (pathname.startsWith('/play/')) return {title: 'Live quiz', section: null, identity: pathname};
-  const page = pages[pathname];
+  // Every module's own path page (e.g. /learn/dna-extraction) is titled with its module.
+  const module = modules.find(m => m.basePath === pathname);
+  const page = pages[pathname] || (module && [module.title, 'curriculum']);
   if (page) return {title: page[0], section: page[1], identity: pathname};
   const topic = topics.find(t => t.lessonId && pathname === `${moduleForTopic(t.id).basePath}/${t.id}`);
   return {title: topic ? `${topic.title} — Lesson ${topic.order}` : 'Page not found', section: topic ? 'curriculum' : null, identity: pathname};

@@ -10,6 +10,7 @@ import PersistenceStatus from '../features/transposable-elements/PersistenceStat
 import {AnswerStep} from './AnswerStep.jsx';
 import {Framed, StatsStrip} from './chrome.jsx';
 import {Close} from './icons.jsx';
+import {ReviewCard} from './DailyUi.jsx';
 import {practiceModule, scorePractice, topicOf, topicTitle, verdictFor} from './practiceModel.js';
 
 /**
@@ -53,7 +54,7 @@ function PracticeFlow({practice, choose}) {
         <span className="pn-step-count">{index + 1}/{bank.length}</span>
       </header>
       <main className="pn-lesson-main" id="main-content" tabIndex={-1} key={q.id}>
-        <AnswerStep dock={dock} chip={`Question ${index + 1} · ${topicTitle(practice, q.topicId)}`} tone={index % 2 ? 'amber' : 'teal'} title={q.question} options={q.options} correctIndex={q.correct}
+        <AnswerStep dock={dock} chip={`Question ${index + 1} · ${topicTitle(practice, q.topicId)}`} tone={index % 2 ? 'amber' : 'teal'} title={q.question} options={q.options} correctIndex={q.correct} shuffleSeed={q.id}
           savedCorrect={false} lockWrong
           submit={choice => { record(q.id, choice); return {ok: choice === q.correct, xp: 0}; }}
           right={q.explanation} wrong={`Correct answer: ${q.options[q.correct]}. ${q.explanation}`}
@@ -71,6 +72,7 @@ function PracticeFlow({practice, choose}) {
       <div><p className="pn-eyebrow">Practice</p><h1 className="pn-title">{title}</h1></div>
       <StatsStrip compact/>
     </header>
+    <ReviewCard/>
     <nav aria-label="Choose a module" className="pn-choices">
       {modules.map((m, i) => <button key={m.id} type="button" className="pn-choice" aria-pressed={m.id === module.id} onClick={() => choose(m.id, i)}><span>Module {i + 1}</span><b>{m.title}</b></button>)}
     </nav>
