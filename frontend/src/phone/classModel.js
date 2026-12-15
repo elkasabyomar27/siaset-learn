@@ -19,3 +19,10 @@ export const isLate = (submittedAt, dueAt) => !!dueAt && new Date(submittedAt) >
 
 /** A short label for an answer's position, used with a shape so colour is never the only cue. */
 export const ANSWER_LETTERS = ['A', 'B', 'C', 'D'];
+
+/** The leaderboard rows to show: the top ten, plus the learner's own row (with its rank) when it falls outside them. */
+export function leaderboardRows(rows, top = 10) {
+  const ranked = (rows ?? []).map((row, i) => ({...row, rank: i + 1}));
+  const shown = ranked.slice(0, top), me = ranked.find(row => row.is_me && row.rank > top) ?? null;
+  return {shown, me, gap: !!me && me.rank > top + 1};
+}

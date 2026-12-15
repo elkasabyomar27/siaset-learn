@@ -51,7 +51,8 @@ export const createRemindersState = options => createLocalState(REMINDERS_KEY, r
 
 export const createReviewState = options => createLocalState(REVIEW_KEY, raw => {
   const v = object(raw);
-  return {doneDay: day(v.doneDay), correct: Number.isInteger(v.correct) ? v.correct : 0, total: Number.isInteger(v.total) ? v.total : 0};
+  // creditDay/credited: review answers that already gave a heart back, so leaving and restarting cannot farm hearts.
+  return {doneDay: day(v.doneDay), correct: Number.isInteger(v.correct) ? v.correct : 0, total: Number.isInteger(v.total) ? v.total : 0, creditDay: day(v.creditDay), credited: (Array.isArray(v.credited) ? v.credited : []).filter(ref => typeof ref === 'string').slice(0, 20)};
 }, options);
 
 export const createInstallState = options => createLocalState(INSTALL_KEY, raw => ({dismissed: object(raw).dismissed === true}), options);
@@ -88,7 +89,7 @@ export function createHeartsState({now = () => Date.now(), ...options} = {}) {
 // The app's own instances.
 export const goalState = createGoalState();
 export const remindersState = createRemindersState();
-export const reviewState = createReviewState();
+export const reviewLog = createReviewState();
 export const installState = createInstallState();
 export const badgeState = createBadgeState();
 export const heartsState = createHeartsState();

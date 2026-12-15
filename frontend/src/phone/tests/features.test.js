@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DAILY_GOALS, DEFAULT_GOAL, crossedGoal, goalProgress, normalizeGoal, shouldNotify, streakBannerText, streakWarningDue, withReachedDay} from '../goalMath.js';
 import {MAX_HEARTS, REFILL_MS, fullHearts, gainHeart, loseHeart, nextRefillAt, refill} from '../heartsMath.js';
-import {REVIEW_SIZE, pickReview, reviewDoneRef, reviewPool, reviewState} from '../reviewModel.js';
+import {REVIEW_SIZE, pickReview, reviewDoneRef, reviewPool, reviewStatus} from '../reviewModel.js';
 import {badgeCatalog, earnedBadgeIds, isPerfectSession, newBadges} from '../badgeRules.js';
 import {createBadgeState, createGoalState, createHeartsState, createRemindersState} from '../localState.js';
 import {summarize} from '../xpMath.js';
@@ -169,10 +169,10 @@ test('review with few or no lessons uses what exists', () => {
   const small = reviewPool([{id: 'tiny', terms: [], concept: 'x', exercise: {question: 'q', options: ['a', 'b'], correct: 0, explanation: ''}}]);
   assert.equal(pickReview(small, '2026-12-14').length, 1);
   assert.equal(pickReview([], '2026-12-14').length, 0);
-  assert.equal(reviewState({available: 0, doneDay: null, today: '2026-12-14'}), 'locked');
-  assert.equal(reviewState({available: 3, doneDay: null, today: '2026-12-14'}), 'ready');
-  assert.equal(reviewState({available: 3, doneDay: '2026-12-14', today: '2026-12-14'}), 'done');
-  assert.equal(reviewState({available: 3, doneDay: '2026-12-13', today: '2026-12-14'}), 'ready');
+  assert.equal(reviewStatus({available: 0, doneDay: null, today: '2026-12-14'}), 'locked');
+  assert.equal(reviewStatus({available: 3, doneDay: null, today: '2026-12-14'}), 'ready');
+  assert.equal(reviewStatus({available: 3, doneDay: '2026-12-14', today: '2026-12-14'}), 'done');
+  assert.equal(reviewStatus({available: 3, doneDay: '2026-12-13', today: '2026-12-14'}), 'ready');
 });
 
 const catalog = badgeCatalog([{id: 'm1', title: 'One'}, {id: 'm2', title: 'Two'}]);
@@ -223,4 +223,17 @@ test('goal, badge and reminder state survive a reload and repair bad data', () =
   storage.setItem('siaset-reminders-v1', 'not json');
   assert.deepEqual(createRemindersState({storage: () => storage}).get(), {on: false, lastDay: null});
   assert.doesNotThrow(() => createGoalState({storage: () => { throw new Error('blocked'); }}).set({goal: 60}));
+});
+
+import {leaderboardRows} from '../classModel.js';
+test('leaderboard shows the top ten plus the learner\'s own row when they are further down', () => {
+  const rows = Array.from({length: 14}, (_, i) => ({display_name: `P${i + 1}`, xp: 100 - i, is_me: i === 11}));
+  const {shown, me, gap} = leaderboardRows(rows);
+  assert.equal(shown.length, 10);
+  assert.deepEqual([me.rank, me.display_name, gap], [12, 'P12', true]);
+  const near = leaderboardRows(rows.map((r, i) => ({...r, is_me: i === 10})));
+  assert.deepEqual([near.me.rank, near.gap], [11, false]);
+  const inside = leaderboardRows(rows.map((r, i) => ({...r, is_me: i === 2})));
+  assert.equal(inside.me, null);
+  assert.deepEqual(leaderboardRows(null), {shown: [], me: null, gap: false});
 });

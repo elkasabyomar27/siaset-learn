@@ -3,6 +3,8 @@ import {Link, useLocation} from 'react-router';
 import {useProgress} from '../features/transposable-elements/useProgress.js';
 import {buildModulePath, defaultModuleId, moduleIdFromPath, moduleSummaries} from './pathModel.js';
 import {StatsStrip} from './chrome.jsx';
+import {DailyStrip, ReviewCard, StreakBanner} from './DailyUi.jsx';
+import {InstallPrompt} from './InstallUi.jsx';
 import {Check, Chevron, Book, Flask, Star} from './icons.jsx';
 
 const MODULE_KEY = 'siaset-phone-module-v1';
@@ -143,7 +145,8 @@ export default function LearnPath() {
         <span className="pn-dot" aria-hidden="true"/><span className="pn-pill-text">{path.module.title}</span><Chevron size={14} stroke="#10283F"/>
       </button>
     </header>
-    <div className="pn-path-stats"><StatsStrip/></div>
+    <div className="pn-path-stats"><StatsStrip/><DailyStrip/></div>
+    <div className="pn-path-cards"><StreakBanner/><ReviewCard/><InstallPrompt stationsDone={summaries.reduce((sum, item) => sum + item.done, 0)}/></div>
     <h1 className="pn-sr">{path.module.title}: your path, {path.done} of {path.total} stations done</h1>
     {path.units.map(unit => <Unit key={unit.id} unit={unit} current={path.current}/>)}
     <div className="pn-row pn-row--end" style={{'--x': '50%', height: ROW}}>

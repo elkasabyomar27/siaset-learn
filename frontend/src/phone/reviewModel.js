@@ -30,7 +30,7 @@ export function pickReview(pool, day, size = REVIEW_SIZE) {
 /** The XP ref for finishing the day's review. A finished review counts as activity for the streak even if every answer missed. */
 export const reviewDoneRef = day => `review:${day}:done`;
 
-export function reviewState({available, doneDay, today}) {
+export function reviewStatus({available, doneDay, today}) {
   if (doneDay === today) return 'done';
   return available > 0 ? 'ready' : 'locked';
 }

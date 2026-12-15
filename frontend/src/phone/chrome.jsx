@@ -62,7 +62,7 @@ const TABS = [
 export function activeTab(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path === '/' || path === '/learn' || path === '/stations' || /^\/learn\/[^/]+$/.test(path) && !path.endsWith('/assessment') && !path.endsWith('/progress')) return 'learn';
-  if (path === '/practice' || path.endsWith('/assessment')) return 'practice';
+  if (path === '/practice' || path === '/review' || path.endsWith('/assessment')) return 'practice';
   if (path.startsWith('/classes') || path.startsWith('/teach') || path.startsWith('/play')) return 'classes';
   if (path === '/notebook' || path.endsWith('/progress') || path.startsWith('/account') || path.startsWith('/auth/')) return 'me';
   if (path.startsWith('/lab')) return 'lab';
