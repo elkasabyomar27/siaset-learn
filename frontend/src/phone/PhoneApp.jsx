@@ -4,6 +4,7 @@ import {useAuth} from '../auth/AuthProvider.jsx';
 import {useProgress} from '../features/transposable-elements/useProgress.js';
 import './phone.css';
 import './station.css';
+import './fit.css';
 import './screens.css';
 import './classes.css';
 import './features.css';
@@ -47,7 +48,7 @@ function Home() {
 function SandboxScreen() {
   return <div className="pn-station-page">
     <StationBar closeTo="/lab" label="Free bench · never records progress"/>
-    <PhoneStation title="Your DNA playground" chip="Hands-on: Sandbox">
+    <PhoneStation title="Your DNA playground" chip="Hands-on: Sandbox" activity="sandbox">
       <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><LabFrame><Sandbox/></LabFrame></Suspense>
     </PhoneStation>
   </div>;

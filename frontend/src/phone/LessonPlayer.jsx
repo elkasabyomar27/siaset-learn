@@ -80,7 +80,7 @@ function GoalStep({topic, chip}) {
 function ActivityStep({topic, lesson, done}) {
   const lab = topic.learning?.kind === 'laboratory';
   const activity = activityFor(topic.id);
-  return <PhoneStation title={lab ? topic.title : (challengeFor(topic.id) ?? topic.title)} chip={lab || !activity ? 'Hands-on lab' : `Hands-on: ${activity}`}>
+  return <PhoneStation title={lab ? topic.title : (challengeFor(topic.id) ?? topic.title)} chip={lab || !activity ? 'Hands-on lab' : `Hands-on: ${activity}`} activity={lab ? 'lab' : lesson?.id}>
     {lab && !done && <p className="pn-station-note">Finish the lab and press Save to unlock the next step.</p>}
     <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><ActivityHost lessonId={lesson?.id} laboratory={lab}/></Suspense>
   </PhoneStation>;
