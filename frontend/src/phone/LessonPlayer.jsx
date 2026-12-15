@@ -11,6 +11,8 @@ import {useProgress} from '../features/transposable-elements/useProgress.js';
 import {furthestStep, gatePassed, isExplorerLesson, outcomeChoices, stepFromHash, stepHash, stepsForTopic} from './steps.js';
 import {clozeItems, matchOptions, orderItem} from './practice.js';
 import {xpStore} from './xp.js';
+import {heartsState, useHearts} from './localState.js';
+import {HeartPill, OutOfHearts} from './HeartsUi.jsx';
 import {AnswerStep, StepShell} from './AnswerStep.jsx';
 import OrderStep from './OrderStep.jsx';
 import StationComplete from './StationComplete.jsx';
@@ -18,6 +20,10 @@ import PhoneStation from './PhoneStation.jsx';
 import {Close} from './icons.jsx';
 
 const ActivityHost = lazy(() => import('./ActivityHost.jsx'));
+
+/** One visit to a station. `misses` counts every wrong answer (check, match, predict, practice); `todayAtOpen` is the day's XP before it started. */
+const newSession = () => ({xp: 0, wrong: 0, misses: 0, answered: 0, questions: {}, practice: {}, todayAtOpen: xpStore.getSnapshot().today});
+const HEART_STEPS = ['question', 'variant', 'terms', 'order'];
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -91,9 +97,13 @@ function Player({topic}) {
   const context = {lesson, record, labs, topic};
   const complete = topicCompleted(topic, progress, labs);
   const completeAtOpen = useRef(complete);
-  const session = useRef({xp: 0, wrong: 0, answered: 0, questions: {}, practice: {}});
+  const session = useRef(null);
+  session.current ??= newSession();
+  const hearts = useHearts();
   const [, bump] = useState(0);
   const [dock, setDock] = useState(null);
+  // A wrong answer in a lesson costs a heart, except when reviewing a station that was already finished (or with hearts off).
+  const miss = () => { session.current.misses += 1; if (!completeAtOpen.current) heartsState.lose(); };
 
   // XP for finishing the station, once, and only when it happened during this visit.
   useEffect(() => {
@@ -119,7 +129,7 @@ function Player({topic}) {
     const ok = isCorrect(lesson[kind], choice), s = session.current;
     const tracker = (s.questions[kind] ??= {tries: 0, right: false});
     tracker.tries += 1;
-    if (!ok) { s.wrong += 1; return {ok, xp: 0}; }
+    if (!ok) { s.wrong += 1; miss(); return {ok, xp: 0}; }
     if (tracker.right) return {ok, xp: 0};
     tracker.right = true;
     s.answered += 1;
@@ -132,7 +142,7 @@ function Player({topic}) {
   const recordPractice = (ref, ok) => {
     const tracker = (session.current.practice[ref] ??= {tries: 0, right: false, first: false});
     tracker.tries += 1;
-    if (!ok) return {ok, xp: 0};
+    if (!ok) { miss(); return {ok, xp: 0}; }
     if (tracker.right) return {ok, xp: 0};
     tracker.right = true;
     tracker.first = tracker.tries === 1;
@@ -141,7 +151,7 @@ function Player({topic}) {
     return {ok, xp: gained};
   };
 
-  if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lesson={lesson} onReset={lesson ? () => { progressRepository.resetLesson(lesson.id); session.current = {xp: 0, wrong: 0, answered: 0, questions: {}, practice: {}}; navigate({pathname, search, hash: ''}, {replace: true}); } : undefined}/>;
+  if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lesson={lesson} fresh={!completeAtOpen.current} onReset={lesson ? () => { progressRepository.resetLesson(lesson.id); session.current = newSession(); navigate({pathname, search, hash: ''}, {replace: true}); } : undefined}/>;
 
   const chip = step.chip;
   const continueLabel = last ? 'Finish' : 'Continue';
@@ -171,6 +181,7 @@ function Player({topic}) {
           savedCorrect={savedView}
           submit={choice => {
             const ok = choice === correctIndex;
+            if (!ok) miss();
             if (ok && !progressRepository.getSnapshot().progress[lesson.id]?.inspected?.includes(step.index)) progressRepository.recordLesson(lesson.id, 'inspect', step.index);
             return {ok, xp: 0};
           }}
@@ -183,7 +194,7 @@ function Player({topic}) {
         diagram={<BlockMap title={variant.label} blocks={variant.blocks}/>}
         lead={<p className="pn-body"><b>Predict the outcome for this set-up.</b> <span className="pn-count">View {step.position} of {step.of}</span></p>}
         savedCorrect={savedView}
-        submit={choice => { const ok = options[choice] === variant.outcome; if (ok) progressRepository.recordLesson(lesson.id, 'inspect', step.index); return {ok, xp: 0}; }}
+        submit={choice => { const ok = options[choice] === variant.outcome; if (!ok) miss(); if (ok) progressRepository.recordLesson(lesson.id, 'inspect', step.index); return {ok, xp: 0}; }}
         right={`Supported by this context. Expected: ${variant.outcome}. ${variant.explanation}`} wrong="Look at the diagram again, then try another outcome."
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
@@ -209,13 +220,18 @@ function Player({topic}) {
   const ownsFooter = ['question', 'variant', 'terms', 'order'].includes(step.type);
   const canContinue = gatePassed(step, context);
   const station = step.type === 'activity';
+  // Out of hearts: the steps that ask for an answer wait, unless that answer is already saved. Reading and finished stations stay open.
+  const answered = step.type === 'terms' || step.type === 'order' ? !!session.current.practice[step.ref]?.right : canContinue;
+  const blocked = hearts.blocked && !completeAtOpen.current && HEART_STEPS.includes(step.type) && !answered;
   return <div className={`pn-lesson${station ? ' pn-lesson--station' : ''}`}>
     <header className="pn-lesson-top">
       <Link to={module.basePath} className="pn-close" aria-label="Close lesson"><Close size={22} stroke="#526B7C"/></Link>
       <div className="pn-bar pn-bar--lesson" role="progressbar" aria-label="Lesson progress" aria-valuenow={at} aria-valuemin={0} aria-valuemax={steps.length}><span style={{width: `${at / steps.length * 100}%`}}/></div>
+      <HeartPill/>
       <span className="pn-step-count">{at}/{steps.length}</span>
     </header>
     <main className="pn-lesson-main" id="main-content" tabIndex={-1} key={step.id}>{body}</main>
+    {blocked && <OutOfHearts backTo={module.basePath}/>}
     <div className="pn-dock" ref={setDock}>{!ownsFooter && <footer className="pn-footer"><button type="button" className="pn-btn pn-btn--teal" disabled={!canContinue} onClick={advance}>{continueLabel}</button></footer>}</div>
   </div>;
 }

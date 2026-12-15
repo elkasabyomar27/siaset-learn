@@ -51,3 +51,28 @@ All ten public tables enable RLS. Authenticated owners receive SELECT only; anon
 Before provisioning or changing a hosted project obtain explicit approval for the organization, project name, region/data residency, plan and spending limit. Confirm isolation from production and synthetic-only data. Then obtain separate approved Google Cloud project/client ownership, consent/test users, exact app callback origins, provider callback URL, and email/SMTP delivery details. Enter secrets only in provider/runtime settings, never in chat, source, Vite variables or report files.
 
 On the approved target: inspect existing schema first, review/apply migration and registry seed through an authorized path, deploy the disabled function, configure only approved exact redirects, run advisors, then perform real role/PostgREST negative tests and actual synthetic Auth tests. Test signup confirmation, login, recovery, cancellation, expired/reused/wrong-browser links, session refresh/sign-out, same-email provider linking outcomes, and real concurrent connections before accepting DB-2. Also test keyboard/mobile auth UI in the configured environment. No production release or student import follows automatically.
+
+## Streak reminders (push) and class leaderboard
+
+Nothing in this section is applied or deployed. The phone app works without it: reminders are local notifications shown when the app is opened or resumed after 6pm (opt-in on the Me tab), and the class leaderboard shows nothing until its function exists.
+
+**Class leaderboard.** `20261216090000_class_weekly_xp.sql` adds `public.class_weekly_xp(p_class uuid)`: this ISO week's XP (Monday 00:00 UTC onward, from `xp_awards.day`) for a class, callable only by a member or the teacher. Students see their own name and "Classmate N" for the others (classmates cannot read each other's roster rows); the teacher sees real names. Apply the migration and the phone app starts showing "This week" on class cards.
+
+**True background reminders.** To switch on Web Push you need:
+
+1. Apply `20261216090100_push_subscriptions.sql` (table with RLS, own rows only; `last_sent_day` is written only by the function).
+2. Generate VAPID keys once: `npx web-push generate-vapid-keys`. Put the public key in the site build as `VITE_VAPID_PUBLIC_KEY`; set the rest as function secrets: `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:… STREAK_REMINDER_SECRET=<long random> SIASET_APP_ORIGIN=https://…`.
+3. Deploy `supabase functions deploy streak-reminder --no-verify-jwt` (the function checks the shared secret itself).
+4. Schedule it hourly with pg_cron and pg_net (Database > Extensions), storing the secret in Vault rather than in the SQL text:
+
+   ```sql
+   select cron.schedule('streak-reminder', '5 * * * *', $$
+     select net.http_post(
+       url := 'https://<project-ref>.supabase.co/functions/v1/streak-reminder',
+       headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'streak_reminder_secret')),
+       body := '{}'::jsonb);
+   $$);
+   ```
+5. In the client, turn on the flag `SERVER_PUSH` in `frontend/src/phone/pushFlag.js` and add the subscribe step (`registration.pushManager.subscribe` with the VAPID public key, then insert into `push_subscriptions` with the browser's time zone). The service worker also needs a `push` handler that calls `showNotification`. Neither exists yet; the flag is off.
+
+The function sends at most one push per learner per local day, only between 6pm and 10pm in the learner's own time zone, only when yesterday was active and today is empty, and deletes subscriptions the push service reports as gone (404/410).

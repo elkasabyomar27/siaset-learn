@@ -6,7 +6,9 @@ import './phone.css';
 import './station.css';
 import './screens.css';
 import './classes.css';
+import './features.css';
 import {FontLoader, Framed, Loading, XpSync} from './chrome.jsx';
+import FeatureSync from './FeatureSync.jsx';
 import LearnPath, {hasOpenedPath} from './LearnPath.jsx';
 import PhoneLesson from './LessonPlayer.jsx';
 import PhoneAccount from './PhoneAccount.jsx';
@@ -17,6 +19,7 @@ import PhoneLab from './PhoneLab.jsx';
 import PhoneNotebook from './PhoneNotebook.jsx';
 import PhonePlay from './PhonePlay.jsx';
 import PhonePractice from './PhonePractice.jsx';
+import PhoneReview from './PhoneReview.jsx';
 import PhoneStation, {StationBar} from './PhoneStation.jsx';
 import PhoneTeach from './PhoneTeach.jsx';
 import PhoneWelcome from './PhoneWelcome.jsx';
@@ -63,6 +66,7 @@ export default function PhoneApp() {
   return <div className="pn-root">
     <FontLoader/>
     <XpSync/>
+    <FeatureSync/>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Routes>
       <Route path="/" element={<Home/>}/>
@@ -80,6 +84,7 @@ export default function PhoneApp() {
       <Route path="/lab/transposable-elements/sandbox" element={<SandboxScreen/>}/>
       <Route path="/lab" element={<PhoneLab/>}/>
       <Route path="/practice" element={<PhonePractice/>}/>
+      <Route path="/review" element={<PhoneReview/>}/>
       <Route path="/notebook" element={<PhoneNotebook/>}/>
       <Route path="/account" element={<Framed><PhoneAccount key="account"/></Framed>}/>
       <Route path="/auth/callback" element={<PhoneAccount key="callback" variant="callback"/>}/>

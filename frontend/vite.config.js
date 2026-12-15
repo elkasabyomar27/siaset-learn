@@ -16,9 +16,11 @@ export default defineConfig({
         name: 'SiaSet Learn',
         short_name: 'SiaSet',
         description: 'The SiaSet virtual lab: hands-on stations across scientific fields, from genetics to molecular biology. Predict, test and track your progress.',
+        id: '/',
         start_url: '/',
         scope: '/',
         display: 'standalone',
+        categories: ['education'],
         background_color: '#10283F',
         theme_color: '#10283F',
         icons: [
@@ -29,6 +31,8 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
+        // Opening or focusing the app when a reminder notification is tapped.
+        importScripts: ['/sw-notify.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // /auth/callback and /auth/recovery are client routes; the browser keeps the real URL (query and hash),

@@ -10,6 +10,7 @@ import {stationStatus, STATUS_LABEL} from '../ui/labData.js';
 import {Clip, People, Play} from './icons.jsx';
 import {assignmentPill, percent} from './classModel.js';
 import {Field, Gate, Notice, Sheet, useConfirm} from './ui.jsx';
+import ClassLeaderboard from './ClassLeaderboard.jsx';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.doc,.docx,.ppt,.pptx,.xlsx,.odt';
@@ -104,6 +105,7 @@ function ClassView({client, user, cls, onLeft}) {
     }
   }
   return <section className="pn-classview" aria-label={cls.name}>
+    <ClassLeaderboard client={client} classId={cls.id}/>
     <h2 className="pn-section-title">Assignments<small>{cls.name}</small></h2>
     {!data ? <p className="pn-note" role="status">Loading…</p> : data.assignments.length === 0 ? <p className="pn-card pn-card--plain pn-note">No assignments yet.</p>
       : data.assignments.map(a => <AssignmentCard key={a.id} client={client} user={user} cls={cls} assignment={a} submission={data.submissions.find(s => s.assignment_id === a.id)} onChanged={load}/>)}

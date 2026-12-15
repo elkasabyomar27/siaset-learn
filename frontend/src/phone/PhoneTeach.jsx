@@ -1,3 +1,4 @@
+import ClassLeaderboard from './ClassLeaderboard.jsx';
 import {useState} from 'react';
 import {Link} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
@@ -106,6 +107,7 @@ function ClassDetail({client, cls, onBack, onChanged, onDeleted}) {
       <ul className="pn-rows pn-gap">{assignments?.map(a => <li key={a.id}><button type="button" className="pn-row-card pn-row-btn" onClick={() => setOpenId(a.id)}>
         <div><b>{a.title}</b><small>{a.due_at ? `Due ${formatDate(a.due_at)}` : 'No due date'}{a.stations?.length ? ` · ${a.stations.length} station${a.stations.length === 1 ? '' : 's'}` : ''}</small></div><span className="pn-go" aria-hidden="true">›</span></button></li>)}</ul>
     </section> : <section aria-label="Students">
+      <ClassLeaderboard client={client} classId={cls.id} teacher/>
       {members?.length === 0 && <p className="pn-card pn-card--plain pn-note">No one has joined yet. Share the join code {cls.join_code}.</p>}
       <ul className="pn-rows">{members?.map(m => <li key={m.user_id} className="pn-card pn-student"><div><b>{m.display_name}</b><small>joined {new Date(m.joined_at).toLocaleDateString()}</small></div>
         <button type="button" className="pn-btn pn-btn--ghost pn-btn--small pn-danger" onClick={async () => { if (await confirm({title: `Remove ${m.display_name}?`, text: `They leave ${cls.name}. Their handed-in work stays with you.`, action: 'Remove student'}) && await act(client.from('class_members').delete().eq('class_id', cls.id).eq('user_id', m.user_id), `${m.display_name} removed.`)) reloadMembers(); }}>Remove</button></li>)}</ul>

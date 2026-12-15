@@ -12,6 +12,10 @@ verify_jwt = false
 [functions.teacher-request]
 verify_jwt = false
 
+# Called by pg_cron with a shared secret (STREAK_REMINDER_SECRET), not by browsers. Not deployed yet.
+[functions.streak-reminder]
+verify_jwt = false
+
 [api]
 enabled = true
 # Port to use for the API URL.
