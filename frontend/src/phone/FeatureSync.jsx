@@ -1,10 +1,10 @@
-import {useEffect, useRef} from 'react';
+import {useEffect} from 'react';
 import {useProgress} from '../features/transposable-elements/useProgress.js';
 import {newBadges} from './badgeRules.js';
 import {catalog, badgeFacts} from './featureFacts.js';
 import {shouldNotify, withReachedDay} from './goalMath.js';
 import {badgeState, goalState, remindersState, useLocalState} from './localState.js';
-import {useXp} from './xp.js';
+import {useXp, xpStore} from './xp.js';
 import {localDay} from './xpMath.js';
 
 /** Shows the streak reminder through the service worker when there is one (so it works from an installed app), else directly. */
@@ -45,11 +45,11 @@ export default function FeatureSync() {
   }, [progress, labs, xp.longest, badges.perfect, badges.earned, goal.reached]);
 
   // Reminder: when the app opens, and when it comes back to the foreground.
-  const latest = useRef({});
-  useEffect(() => { latest.current = {xp, reminders}; });
   useEffect(() => {
     const check = () => {
-      const {xp: summary, reminders: settings} = latest.current;
+      // Read the stores directly: after a day in the background the rendered summary is stale.
+      xpStore.refresh();
+      const summary = xpStore.getSnapshot(), settings = remindersState.get();
       if (!summary || typeof Notification === 'undefined') return;
       const now = new Date();
       if (!shouldNotify({enabled: settings.on, permission: Notification.permission, summary, now, lastDay: settings.lastDay})) return;

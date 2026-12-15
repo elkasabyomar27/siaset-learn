@@ -29,7 +29,8 @@ begin
     where m.class_id = p_class
     group by m.user_id, m.display_name
   ), ranked as (
-    select t.*, row_number() over (order by t.total desc, t.real_name, t.user_id) as rank
+    -- Ties by id, never by name: the order must not hint at names hidden from students.
+    select t.*, row_number() over (order by t.total desc, t.user_id) as rank
     from totals t
   )
   select case when as_teacher or r.user_id = uid then r.real_name else 'Classmate ' || r.rank end,

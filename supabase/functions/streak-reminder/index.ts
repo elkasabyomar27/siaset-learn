@@ -19,6 +19,8 @@ const env = (name: string) => Deno.env.get(name) || '';
 const REMIND_FROM = 18, REMIND_BEFORE = 22; // the learner's local hours
 const LOOKBACK_DAYS = 60;                   // enough to count a long streak
 const PAGE = 500;
+const USER_CHUNK = 50; // keeps the in() filter short
+const AWARD_PAGE = 1000; // matches max_rows in supabase/config.toml
 
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}});
 
@@ -55,6 +57,8 @@ async function handle(request: Request) {
   const now = new Date();
   const origin = env('SIASET_APP_ORIGIN').replace(/\/$/, '');
   const result = {checked: 0, sent: 0, removed: 0, failed: 0};
+  // Dead endpoints are deleted after the loop, so deleting never shifts the pages being read.
+  const dead: Sub[] = [];
   for (let from = 0; ; from += PAGE) {
     const {data, error} = await admin.from('push_subscriptions').select('user_id, endpoint, p256dh, auth, time_zone, last_sent_day').order('user_id').order('endpoint').range(from, from + PAGE - 1);
     if (error) return new Response(error.message, {status: 500});
@@ -66,9 +70,16 @@ async function handle(request: Request) {
     const awards = new Map<string, Set<number>>();
     if (users.length) {
       const since = new Date(now.getTime() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-      const {data: rows, error: awardError} = await admin.from('xp_awards').select('user_id, day').in('user_id', users).gte('day', since);
-      if (awardError) return new Response(awardError.message, {status: 500});
-      for (const row of rows ?? []) { if (!awards.has(row.user_id)) awards.set(row.user_id, new Set()); awards.get(row.user_id)!.add(dayNumber(row.day)); }
+      // Small user chunks, each paged in a fixed order until a short page, so the server's row cap never drops days.
+      for (let u = 0; u < users.length; u += USER_CHUNK) {
+        const chunk = users.slice(u, u + USER_CHUNK);
+        for (let at = 0; ; at += AWARD_PAGE) {
+          const {data: rows, error: awardError} = await admin.from('xp_awards').select('user_id, day').in('user_id', chunk).gte('day', since).order('user_id').order('day').order('kind').order('ref').range(at, at + AWARD_PAGE - 1);
+          if (awardError) return new Response(awardError.message, {status: 500});
+          for (const row of rows ?? []) { if (!awards.has(row.user_id)) awards.set(row.user_id, new Set()); awards.get(row.user_id)!.add(dayNumber(row.day)); }
+          if ((rows ?? []).length < AWARD_PAGE) break;
+        }
+      }
     }
     for (const sub of due) {
       const today = localClock(now, sub.time_zone).day;
@@ -81,12 +92,13 @@ async function handle(request: Request) {
         result.sent += 1;
       } catch (error) {
         const status = (error as {statusCode?: number}).statusCode;
-        if (status === 404 || status === 410) { await admin.from('push_subscriptions').delete().eq('user_id', sub.user_id).eq('endpoint', sub.endpoint); result.removed += 1; }
+        if (status === 404 || status === 410) dead.push(sub);
         else result.failed += 1; // a temporary failure is retried by the next hourly run
       }
     }
     if (subs.length < PAGE) break;
   }
+  for (const sub of dead) { await admin.from('push_subscriptions').delete().eq('user_id', sub.user_id).eq('endpoint', sub.endpoint); result.removed += 1; }
   return Response.json(result);
 }
 
