@@ -34,6 +34,7 @@ export default function StationFit({activity, chip}) {
       const found = el.querySelector(ROOT);
       setRoot(previous => previous === found ? previous : found);
       if (!found) return;
+      found.setAttribute('data-pn-activity', activity);
       const next = tagParts(found, plan, wanted.current, marked);
       setTabs(previous => sameList(previous, next.tabs) ? previous : next.tabs);
       setActive(previous => previous === next.active ? previous : next.active);
