@@ -41,6 +41,7 @@ export default function StationFit({activity, chip}) {
   const [pop, setPop] = useState(false);
   const [announce, setAnnounce] = useState('');
   const lastGoals = useRef(null);
+  const touched = useRef(false); // a goal counts as met only after the learner has done something here
   const wanted = useRef(null);
   const run = useRef(() => {});
 
@@ -63,7 +64,7 @@ export default function StationFit({activity, chip}) {
     };
     let alive = true;
     // a prediction that is reset changes a property, not the DOM: re-read after any click or change inside the experiment
-    const later = () => setTimeout(() => { if (alive) run.current(); }, 0);
+    const later = () => { touched.current = true; setTimeout(() => { if (alive) run.current(); }, 0); };
     const mutations = new MutationObserver(() => run.current());
     mutations.observe(el, {childList: true, subtree: true});
     el.addEventListener('click', later, true);
@@ -83,10 +84,10 @@ export default function StationFit({activity, chip}) {
 
   // a goal reached: tell screen readers always, and pop a short confirmation when motion is allowed
   useEffect(() => {
-    if (!goals) return undefined;
+    if (!goals) { lastGoals.current = null; setPop(false); return undefined; }
     const before = lastGoals.current;
     lastGoals.current = goals.n;
-    if (before === null || goals.n <= before) return undefined;
+    if (before === null || goals.n <= before || !touched.current) { setPop(false); return undefined; }
     setAnnounce(`Goal met. ${goals.n} of ${goals.total}.`);
     playSound('goal');
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -94,6 +95,9 @@ export default function StationFit({activity, chip}) {
     const timer = setTimeout(() => setPop(false), 2200);
     return () => clearTimeout(timer);
   }, [goals]);
+
+  // another experiment in the same wrapper starts from scratch
+  useEffect(() => { lastGoals.current = null; touched.current = false; setPop(false); }, [activity]);
 
   const choose = useCallback(label => { wanted.current = label; run.current(); }, []);
   const pick = useCallback((select, value) => {
@@ -282,7 +286,8 @@ function overlayOf(kind, root) {
 
 /** The full outcome text for the "Why?" sheet: a copy with ids removed, so the live experiment is never touched. */
 function whyHtml(root) {
-  const box = [...(root?.querySelectorAll('[data-pn-say]') ?? [])].find(node => node.textContent.trim() && node.getClientRects().length);
+  const shown = [...(root?.querySelectorAll('[data-pn-say]') ?? [])].filter(node => node.textContent.trim() && node.getClientRects().length);
+  const box = shown.find(node => node.scrollHeight > node.clientHeight + 1) ?? shown[0]; // the outcome that is cut off
   if (!box) return {html: '', tone: ''};
   const copy = box.cloneNode(true);
   for (const item of [copy, ...copy.querySelectorAll('*')]) {

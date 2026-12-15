@@ -25,8 +25,13 @@ export function createSound({storage = () => globalThis.localStorage, AudioConte
   const soundOn = () => { if (on === null) on = read(); return on; };
   const setSoundOn = value => { on = !!value; try { storage()?.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch { /* private mode: the choice lasts for this visit */ } };
 
+  // iOS starts a context 'suspended' outside a tap and moves it to 'interrupted' after a call or app switch: resume both
+  const wake = audio => { if (audio.state !== 'running') audio.resume?.()?.catch?.(() => {}); };
+  /** Called from a tap: create (if sounds are on) and resume the context, so later sounds from effects can play. */
+  function unlock() { try { if (!soundOn()) return; const audio = context(); if (audio) wake(audio); } catch { /* no audio */ } }
+
   function context() {
-    if (ctx) return ctx;
+    if (ctx && ctx.state !== 'closed') return ctx;
     try {
       const Ctor = AudioContextClass();
       if (typeof Ctor !== 'function') return null;
@@ -42,7 +47,7 @@ export function createSound({storage = () => globalThis.localStorage, AudioConte
       if (!notes || !soundOn()) return false;
       const audio = context();
       if (!audio) return false;
-      if (audio.state === 'suspended') audio.resume?.()?.catch?.(() => {});
+      wake(audio);
       const start = audio.currentTime + 0.01 + Math.max(0, delay);
       for (const n of notes) {
         const osc = audio.createOscillator();
@@ -63,10 +68,11 @@ export function createSound({storage = () => globalThis.localStorage, AudioConte
     } catch { return false; }
   }
 
-  return {playSound, soundOn, setSoundOn};
+  return {playSound, soundOn, setSoundOn, unlock};
 }
 
 const shared = createSound();
 export const playSound = shared.playSound;
 export const soundOn = shared.soundOn;
 export const setSoundOn = shared.setSoundOn;
+export const unlockSound = shared.unlock;
