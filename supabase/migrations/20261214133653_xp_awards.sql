@@ -3,8 +3,8 @@
 -- One row per (user, kind, ref): the client upserts with ignore-duplicates, so re-doing a
 -- lesson can never farm XP. The server decides how much a kind is worth (the client's xp is
 -- overwritten by a BEFORE INSERT trigger), rejects unknown kinds and days outside
--- [today - 30, today + 1], caps how many rows one user can add (300 per day, 20000 in total),
--- and stamps created_at itself. Signed-in, non-anonymous users only; no update or delete.
+-- [today - 30, today + 1], caps how many rows one user can add (300 inserted per day, 20000 in
+-- total), treats a resend of an existing award as a no-op, and stamps created_at itself. Signed-in, non-anonymous users only; no update or delete.
 
 create table public.xp_awards (
   user_id    uuid not null references auth.users on delete cascade,
@@ -17,6 +17,7 @@ create table public.xp_awards (
 );
 
 create index xp_awards_user_day_idx on public.xp_awards (user_id, day);
+create index xp_awards_user_created_idx on public.xp_awards (user_id, created_at);
 
 alter table public.xp_awards enable row level security;
 
@@ -47,6 +48,10 @@ begin
   if new.user_id is distinct from (select auth.uid()) then
     raise exception 'xp_awards: not allowed' using errcode = '42501';
   end if;
+  -- A resend of an award that already exists: let ON CONFLICT DO NOTHING drop it, with no quota or day checks.
+  if exists (select 1 from public.xp_awards where user_id = new.user_id and kind = new.kind and ref = new.ref) then
+    return new;
+  end if;
   new.xp := case new.kind
     when 'lesson_complete'  then 20
     when 'check_first_try'  then 10
@@ -65,8 +70,9 @@ begin
   if new.day < current_date - 30 or new.day > current_date + 1 then
     raise exception 'xp_awards: day out of range' using errcode = '23514';
   end if;
-  -- Quotas, so one account cannot fill the table. The day count uses the (user_id, day) index.
-  if (select count(*) from public.xp_awards where user_id = new.user_id and day = new.day) >= 300
+  -- Quotas, so one account cannot fill the table. The daily count is rows inserted today, whatever
+  -- day they are dated, and uses the (user_id, created_at) index.
+  if (select count(*) from public.xp_awards where user_id = new.user_id and created_at >= date_trunc('day', now())) >= 300
      or (select count(*) from public.xp_awards where user_id = new.user_id) >= 20000 then
     raise exception 'xp_awards: quota' using errcode = '54000';
   end if;

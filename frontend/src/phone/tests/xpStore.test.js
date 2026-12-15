@@ -4,10 +4,10 @@ import {createXpStore, XP_STORAGE_KEY} from '../xp.js';
 
 const clock = (iso = '2026-12-14T12:00:00') => { let t = new Date(iso); return {now: () => new Date(t), set: v => { t = new Date(v); }}; };
 function memory() { const map = new Map(); return {getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), map}; }
-function fakeClient({failWith = null, rejectKinds = [], respond = null} = {}) {
-  const calls = [];
+function fakeClient({failWith = null, rejectKinds = [], respond = null, pull = null} = {}) {
+  const calls = [], pulls = [];
   const builder = (run, signal = {}) => ({abortSignal: value => builder(run, {value}), then: (ok, bad) => run(signal.value).then(ok, bad)});
-  return {calls, from: table => ({
+  return {calls, pulls, from: table => ({
     upsert: (rows, options) => builder(async signal => {
       calls.push({table, rows, options, signal});
       if (respond) return respond(rows, calls.length);
@@ -15,7 +15,11 @@ function fakeClient({failWith = null, rejectKinds = [], respond = null} = {}) {
       if (rows.some(r => rejectKinds.includes(r.ref))) return {error: {code: '23514', message: 'xp_awards: day out of range'}};
       return {error: null};
     }),
-    select: () => ({order: () => ({limit: () => builder(async () => ({data: failWith ? null : [{kind: 'lesson_complete', ref: 'remote', xp: 20, day: '2026-12-13'}], error: failWith}))})}),
+    select: () => { const chain = {order: () => chain, range: (from, to) => builder(async () => {
+      pulls.push([from, to]);
+      if (pull) return pull(from, to, pulls.length);
+      return {data: failWith ? null : [{kind: 'lesson_complete', ref: 'remote', xp: 20, day: '2026-12-13'}], error: failWith};
+    })}; return chain; },
   })};
 }
 const make = (extra = {}) => { const store = memory(), c = clock(); return {store, c, xp: createXpStore({storage: () => store, now: c.now, events: null, ...extra})}; };
@@ -113,7 +117,7 @@ test('awards older than 30 days are never sent and are kept as unsynced', async 
   assert.equal(s.unsynced, 1);
 });
 
-test('signing out uploads what is waiting, then clears that learner from this browser', async () => {
+test('signing out uploads what is waiting, then clearUser clears that learner from this browser', async () => {
   const {xp, store} = make(), client = fakeClient();
   await xp.attach(client, {id: 'user-1'});
   client.calls.length = 0;
@@ -132,7 +136,7 @@ test('a hung upload is aborted, and a later flush sends a fresh request', async 
   let hang = true;
   const client = fakeClient({respond: () => (hang ? new Promise(() => {}) : {error: null})});
   const realSetTimeout = globalThis.setTimeout;
-  globalThis.setTimeout = (fn, ms, ...rest) => realSetTimeout(fn, ms >= 4000 ? 30 : ms, ...rest); // shrink the 4s cap for the test
+  globalThis.setTimeout = (fn, ms, ...rest) => realSetTimeout(fn, ms >= 10000 ? 30 : ms, ...rest); // shrink the 10s/20s caps for the test
   try {
     await xp.attach(client, {id: 'user-1'});
     xp.award('lesson_complete', 'stuck');
@@ -174,53 +178,6 @@ test('permanently refused awards do not count as unsent and are reported as disc
   assert.deepEqual(await xp.prepareSignOut(), {unsent: 0, discarded: 1});
 });
 
-test('a quota error keeps the award pending, skips retries the same day and retries the next', async () => {
-  const {xp, c} = make();
-  const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
-  await xp.attach(client, {id: 'user-1'});
-  xp.award('lesson_complete', 'a');
-  await xp.flush();
-  const s = xp.getSnapshot();
-  assert.equal(s.pending, 1);
-  assert.equal(s.unsynced, 0);
-  const calls = client.calls.length;
-  await xp.flush();
-  c.set('2026-12-14T23:50:00');
-  await xp.flush();
-  assert.equal(client.calls.length, calls);
-  c.set('2026-12-15T08:00:00');
-  await xp.flush();
-  assert.equal(client.calls.length, calls + 1);
-  assert.equal(xp.getSnapshot().pending, 1);
-});
-
-test('awards after prepareSignOut do not land in the learner bucket, and cancelSignOut restores', async () => {
-  const {xp, store} = make();
-  await xp.attach(fakeClient(), {id: 'user-1'});
-  await xp.prepareSignOut();
-  xp.award('lesson_complete', 'during');
-  let saved = JSON.parse(store.map.get(XP_STORAGE_KEY));
-  assert.equal(saved.users['user-1'].awards.some(a => a.ref === 'during'), false);
-  assert.equal(saved.guest.length, 1);
-  xp.cancelSignOut();
-  saved = JSON.parse(store.map.get(XP_STORAGE_KEY));
-  assert.equal(saved.users['user-1'].awards.some(a => a.ref === 'during'), true);
-  assert.equal(saved.guest.length, 0);
-  xp.award('lesson_complete', 'after');
-  saved = JSON.parse(store.map.get(XP_STORAGE_KEY));
-  assert.equal(saved.users['user-1'].awards.some(a => a.ref === 'after'), true);
-});
-
-test('awards made while signing out survive clearUser as guest awards', async () => {
-  const {xp, store} = make();
-  await xp.attach(fakeClient(), {id: 'user-1'});
-  await xp.prepareSignOut();
-  xp.award('lesson_complete', 'during');
-  xp.clearUser('user-1');
-  assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).guest.length, 1);
-  assert.equal(xp.getSnapshot().total, 20);
-});
-
 test('clearUser removes the bucket and detaches', async () => {
   const {xp, store} = make();
   await xp.attach(fakeClient(), {id: 'user-1'});
@@ -229,4 +186,88 @@ test('clearUser removes the bucket and detaches', async () => {
   xp.clearUser('user-1');
   assert.equal(JSON.parse(store.map.get(XP_STORAGE_KEY)).users['user-1'], undefined);
   assert.equal(xp.getSnapshot().signedIn, false);
+});
+
+test('prepareSignOut never throws, even when the request itself throws', async () => {
+  const {xp} = make();
+  await xp.attach(fakeClient({respond: () => { throw Error('boom'); }}), {id: 'user-1'});
+  xp.award('lesson_complete', 'a');
+  assert.deepEqual(await xp.prepareSignOut(), {unsent: 1, discarded: 0});
+});
+
+test('pending awards upload in chunks of 50 rows', async () => {
+  const {xp} = make(), client = fakeClient();
+  for (let i = 0; i < 120; i++) xp.award('practice_correct', `q${i}`);
+  await xp.attach(client, {id: 'user-1'});
+  await xp.flush();
+  const sizes = client.calls.map(c => c.rows.length);
+  assert.deepEqual(sizes, [50, 50, 20]);
+  assert.equal(sizes.reduce((a, b) => a + b, 0), 120);
+  assert.equal(xp.getSnapshot().pending, 0);
+});
+
+test('a refused row inside a chunk is isolated; the other rows in the chunk and later chunks still go', async () => {
+  const {xp} = make(), client = fakeClient({rejectKinds: ['q7']});
+  for (let i = 0; i < 70; i++) xp.award('practice_correct', `q${i}`); // earned signed-out, so all pending at sign-in
+  await xp.attach(client, {id: 'user-1'});
+  await xp.flush();
+  const s = xp.getSnapshot();
+  assert.equal(s.pending, 0);
+  assert.equal(s.unsynced, 1);
+  const accepted = new Set(client.calls.filter(c => c.rows.length === 1 && c.rows[0].ref !== 'q7').map(c => c.rows[0].ref));
+  assert.ok(accepted.has('q0') && accepted.has('q49'), 'rows of the failed chunk were retried singly');
+  assert.ok(client.calls.some(c => c.rows.length === 20), 'the next chunk still went as a chunk');
+});
+
+test('a 54000 response pauses uploads until the next local day and survives a reload', async () => {
+  const {xp, store, c} = make();
+  const client = fakeClient({respond: () => ({error: {code: '54000', message: 'xp_awards: quota'}})});
+  await xp.attach(client, {id: 'user-1'});
+  xp.award('lesson_complete', 'a');
+  await xp.flush();
+  assert.equal(xp.getSnapshot().pending, 1);
+  assert.equal(xp.getSnapshot().unsynced, 0);
+  const calls = client.calls.length;
+  await xp.flush();
+  c.set('2026-12-14T23:50:00');
+  await xp.flush();
+  assert.equal(client.calls.length, calls);
+  // A reload on the same day does not hammer the server either.
+  const again = createXpStore({storage: () => store, now: c.now, events: null});
+  await again.attach(client, {id: 'user-1'});
+  await again.flush();
+  assert.equal(client.calls.length, calls);
+  c.set('2026-12-15T08:00:00');
+  await again.flush();
+  assert.equal(client.calls.length, calls + 1);
+  assert.equal(again.getSnapshot().pending, 1);
+});
+
+test('a failed pull is retried on the next focus, and not again once it worked', async () => {
+  const listeners = {};
+  const events = {addEventListener: (n, fn) => { listeners[n] = fn; }, removeEventListener() {}};
+  const {xp} = make({events});
+  const unsubscribe = xp.subscribe(() => {});
+  let fail = true;
+  const client = fakeClient({pull: () => (fail ? {data: null, error: {code: '', message: 'offline'}} : {data: [{kind: 'lesson_complete', ref: 'remote', xp: 20, day: '2026-12-13'}], error: null})});
+  await xp.attach(client, {id: 'user-1'});
+  assert.equal(xp.getSnapshot().total, 0);
+  fail = false;
+  listeners.focus();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(xp.getSnapshot().total, 20);
+  const pulls = client.pulls.length;
+  listeners.focus(); listeners.online();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(client.pulls.length, pulls);
+  unsubscribe();
+});
+
+test('pull reads 1000 rows at a time until a short page', async () => {
+  const {xp} = make();
+  const page = n => Array.from({length: n}, (_, i) => ({kind: 'practice_correct', ref: `r${i}`, xp: 2, day: '2026-12-13'}));
+  const client = fakeClient({pull: from => ({data: from === 0 ? page(1000) : page(5).map(r => ({...r, ref: `x${r.ref}`})), error: null})});
+  await xp.attach(client, {id: 'user-1'});
+  assert.deepEqual(client.pulls, [[0, 999], [1000, 1999]]);
+  assert.equal(xp.getSnapshot().total, 1005 * 2);
 });

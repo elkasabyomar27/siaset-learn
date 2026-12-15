@@ -86,9 +86,33 @@ test('one user is capped at 300 awards a day', async () => {
   await as(db, 'authenticated', ownerA, `insert into public.xp_awards (user_id, kind, ref, xp, day)
     select $1, 'practice_correct', 'q' || n, 2, $2::date from generate_series(1, 300) n`, [ownerA, day]);
   await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'q301', 2, day]), error => error.code === '54000' && /xp_awards: quota/.test(error.message));
-  // Another day and another user are unaffected.
-  await as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'other-day', 2, await dayOffset(db, -1)]);
+  // The quota counts rows inserted today, whatever day the award is dated; another user is unaffected.
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'other-day', 2, await dayOffset(db, -1)]), error => error.code === '54000');
   await as(db, 'authenticated', ownerB, insert, [ownerB, 'practice_correct', 'q301', 2, day]);
+});
+
+test('the daily quota counts rows inserted today, not the award day, and old inserts do not count', async () => {
+  const db = await database();
+  const old = await dayOffset(db, -10);
+  // 300 awards dated 10 days ago but inserted today fill today's quota.
+  await as(db, 'authenticated', ownerA, `insert into public.xp_awards (user_id, kind, ref, xp, day)
+    select $1, 'practice_correct', 'q' || n, 2, $2::date from generate_series(1, 300) n`, [ownerA, old]);
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'new', 2, await dayOffset(db, 0)]), error => error.code === '54000');
+  // Rows inserted yesterday do not count towards today.
+  await db.query("update public.xp_awards set created_at = now() - interval '2 days' where user_id = $1", [ownerA]);
+  await as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'new', 2, await dayOffset(db, 0)]);
+});
+
+test('resending an existing award after the quota is reached is a no-op, not an error', async () => {
+  const db = await database();
+  const day = (await db.query(`select ${today} as d`)).rows[0].d;
+  await as(db, 'authenticated', ownerA, `insert into public.xp_awards (user_id, kind, ref, xp, day)
+    select $1, 'practice_correct', 'q' || n, 2, $2::date from generate_series(1, 300) n`, [ownerA, day]);
+  const resend = `${insert} on conflict do nothing returning ref`;
+  assert.equal((await as(db, 'authenticated', ownerA, resend, [ownerA, 'practice_correct', 'q5', 2, day])).rows.length, 0);
+  // Even with a day the server would otherwise refuse.
+  assert.equal((await as(db, 'authenticated', ownerA, resend, [ownerA, 'practice_correct', 'q6', 2, await dayOffset(db, -90)])).rows.length, 0);
+  await assert.rejects(as(db, 'authenticated', ownerA, insert, [ownerA, 'practice_correct', 'q301', 2, day]), error => error.code === '54000');
 });
 
 test('one user is capped at 20000 awards in total', async () => {

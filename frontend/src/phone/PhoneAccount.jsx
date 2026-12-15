@@ -115,12 +115,10 @@ export default function PhoneAccount({variant = 'account'}) {
   async function signOut() {
     const xpUser = user?.id;
     const {unsent, discarded} = await xpStore.prepareSignOut();
-    try {
-      if (unsent > 0 && !await confirm({title: 'Sign out anyway?', text: `${unsent} XP ${unsent === 1 ? 'award hasn’t' : 'awards haven’t'} reached your account yet. Sign out anyway and remove ${unsent === 1 ? 'it' : 'them'} from this phone?`, action: 'Sign out anyway', cancel: 'Stay signed in'})) { xpStore.cancelSignOut(); return; }
-      await progressSync.signOut();
-      const result = await client.auth.signOut({scope: 'local'});
-      if (result.error) throw Error('Sign-out could not be confirmed. Please try again.');
-    } catch (error) { xpStore.cancelSignOut(); throw error; }
+    if (unsent > 0 && !await confirm({title: 'Sign out anyway?', text: `${unsent} XP ${unsent === 1 ? 'award hasn’t' : 'awards haven’t'} reached your account yet. Sign out anyway and remove ${unsent === 1 ? 'it' : 'them'} from this phone?`, action: 'Sign out anyway', cancel: 'Stay signed in'})) return;
+    await progressSync.signOut();
+    const result = await client.auth.signOut({scope: 'local'});
+    if (result.error) throw Error('Sign-out could not be confirmed. Please try again.');
     xpStore.clearUser(xpUser); setRecoveryOwner(null);
     setMessage('Signed out. Your progress is saved to your account and was cleared from this browser.' + (unsent + discarded > 0 ? ' XP that had not reached your account was removed from this phone.' : ''));
   }
