@@ -19,7 +19,13 @@ const GelTray = () => <svg className="pn-fit-prev" viewBox="0 0 240 170" aria-hi
   {LADDER.map(y => <rect key={y} x="40" y={40 + y} width="18" height="3.5" rx="1.5" fill="var(--orange)"/>)}
 </svg>;
 
-export const PREVIEWS = {strand: Strand, gel: GelTray};
+/** A kernel, not yet grown: a dashed outline with a few empty cells. */
+const Kernel = () => <svg className="pn-fit-prev" viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+  <ellipse cx="120" cy="75" rx="62" ry="68" fill="var(--subtle)" stroke="var(--teal)" strokeWidth="4" strokeDasharray="9 7"/>
+  {[[100, 50], [138, 58], [112, 86], [146, 96], [96, 112]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="8" fill="none" stroke="var(--border)" strokeWidth="3" strokeDasharray="4 4"/>)}
+</svg>;
+
+export const PREVIEWS = {strand: Strand, gel: GelTray, kernel: Kernel};
 
 /** What the start screen shows before the experiment has anything to draw: a faint generic picture and the challenge. */
 export function EmptyState({root, preview, challenge, hint}) {
@@ -38,4 +44,43 @@ export function GoalRing({n, total}) {
     <circle cx="11" cy="11" r={r} fill="none" stroke="var(--navy-tint)" strokeWidth="3.5"/>
     <circle cx="11" cy="11" r={r} fill="none" stroke="var(--cyan)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - (total ? n / total : 0))} transform="rotate(-90 11 11)"/>
   </svg>;
+}
+
+const TONE = {permitted: 'good', interrupted: 'bad', reduced: 'warn', unchanged: '', undetermined: ''};
+
+/** Phone-only pictures drawn from what the experiment already shows (see overlayOf in StationFit.jsx). All are aria-hidden: the
+ *  experiment's own text stays in the DOM for screen readers. */
+export function Overlay({root, spec, challenge}) {
+  const [kind, ...rest] = spec.split(':');
+  if (kind === 'slots') {
+    const [n, total] = rest.map(Number);
+    return createPortal(<div className="pn-fit-slots" data-pn="overlay" data-pn-kind="slots" aria-hidden="true">
+      {Array.from({length: total}, (_, i) => <span key={i} className={`pn-fit-slot${i < n ? ' is-filled' : i === n ? ' is-next' : ''}`}>{i < n ? '✓' : i === n ? <>+<small>Add a part</small></> : '+'}</span>)}
+    </div>, root);
+  }
+  if (kind === 'meter') {
+    const rows = [['A260', rest[0]], ['A280', rest[1]], ['A230', rest[2]]];
+    return createPortal(<div className="pn-fit-meter" data-pn="overlay" data-pn-kind="meter" aria-hidden="true">
+      <svg className="pn-fit-cuv" viewBox="0 0 44 96" focusable="false">
+        <clipPath id="pn-fit-cuv-clip"><path d="M9 6h26v62q0 16-13 20q-13-4-13-20Z"/></clipPath>
+        <rect x="9" y="38" width="26" height="60" fill="var(--cyan)" opacity=".55" clipPath="url(#pn-fit-cuv-clip)"/>
+        <path d="M9 6h26v62q0 16-13 20q-13-4-13-20Z" fill="none" stroke="var(--navy)" strokeWidth="3"/>
+        <line x1="6" x2="38" y1="6" y2="6" stroke="var(--navy)" strokeWidth="3" strokeLinecap="round"/>
+      </svg>
+      <div className="pn-fit-meter-rows">
+        {rows.map(([k, v]) => <div key={k} className="pn-fit-meter-row"><span>{k}</span><span className="pn-fit-meter-bar"><i style={{width: `${Math.min(100, Number(v) / 1.2 * 100)}%`}}/></span><b>{v}</b></div>)}
+        <small>Absorbance, 0 to 1.2</small>
+      </div>
+      {challenge && <p className="pn-fit-challenge">{challenge}</p>}
+    </div>, root);
+  }
+  if (kind === 'genes') {
+    return createPortal(<div className="pn-fit-genes" data-pn="overlay" data-pn-kind="genes" aria-hidden="true">
+      {rest.join(':').split(';').map(item => {
+        const [gene, icon, status, tone] = item.split('|');
+        return <span key={gene} className="pn-fit-gene" data-tone={TONE[tone] ?? ''}><b>{gene}</b><span>{icon} {status}</span></span>;
+      })}
+    </div>, root);
+  }
+  return null;
 }

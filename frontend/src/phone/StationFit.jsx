@@ -3,14 +3,15 @@ import {createPortal} from 'react-dom';
 import {useNavigate} from 'react-router';
 import {Sheet} from './ui.jsx';
 import {planFor} from './stationPlans.js';
-import {EmptyState, GoalRing} from './fitWidgets.jsx';
+import {EmptyState, GoalRing, Overlay} from './fitWidgets.jsx';
 
 const ROOT = '.lesson-body > section, .lab-page > main.story-lab';
 const SCROLLERS = '.cb-canvas, .kg-canvas, .tsd-canvas, .al-strip, .pb-rail, .rl-stage, .gel-figure';
 const GOALS = '.pb-goals .eyebrow, .investigations-head b';
 const SAY_SKIP = '.op-results, .what-changed, figcaption, .hg-step-label';
-const TAGS = ['data-pn', 'data-pn-off', 'data-pn-pan', 'data-pn-solo', 'data-pn-title', 'data-pn-say', 'data-pn-tone'];
-const NO_VIEW = {ordered: false, empty: false, hint: '', challenge: '', preview: ''};
+const COVER = {slots: '.pb-empty', meter: '.bw-readings', genes: '.op-result > b'};
+const TAGS = ['data-pn-cover', 'data-pn', 'data-pn-off', 'data-pn-pan', 'data-pn-solo', 'data-pn-title', 'data-pn-say', 'data-pn-tone'];
+const NO_VIEW = {ordered: false, empty: false, hint: '', challenge: '', preview: '', overlay: ''};
 const NO_AFTER = {predicted: '', clamped: false};
 
 /**
@@ -125,11 +126,12 @@ export default function StationFit({activity, chip}) {
       </button>)}
     </div>, root)}
     {root && view.empty && <EmptyState root={root} preview={view.preview} challenge={view.challenge} hint={view.hint}/>}
-    {choices.map((c, i) => createPortal(<div className="pn-fit-choices" role="group" aria-label={c.label || 'Choose an answer'}>
+    {root && view.overlay && <Overlay root={root} spec={view.overlay} challenge={view.challenge}/>}
+    {choices.map((c, i) => createPortal(<div className={`pn-fit-choices${c.options.some(([, text]) => text.split(/\s+/).some(word => word.length > 10)) ? ' pn-fit-choices--wide' : ''}`} role="group" aria-label={c.label || 'Choose an answer'}>
       {c.options.map(([value, text]) => <button type="button" className="pn-fit-choice" key={value} aria-pressed={c.value === value} onClick={() => pick(c.select, value)}>{text}</button>)}
     </div>, c.host, `choice${i}`))}
-    {root && (after.predicted || after.clamped) && createPortal(<div className="pn-fit-after" data-pn="after">
-      {after.predicted && <p className="pn-fit-predicted">You predicted: <b>{after.predicted}</b></p>}
+    {root && (after.predicted || after.clamped) && createPortal(<div className={`pn-fit-after${after.clamped ? ' pn-fit-after--inline' : ''}`} data-pn="after">
+      {after.predicted && !after.clamped && <p className="pn-fit-predicted">You predicted: <b>{after.predicted}</b></p>}
       {after.clamped && <button type="button" className="pn-fit-why" onClick={openWhy}>Why?</button>}
     </div>, root)}
     {info !== null && <Sheet title="About this station" onClose={() => setInfo(null)} tall>
@@ -177,14 +179,15 @@ function tagParts(root, plan, wanted, marked) {
   root.setAttribute('data-pn-root', '');
   root.toggleAttribute('data-pn-tabs', tabs.length > 1);
   const shown = (p, role) => p.role === role && p.els.length > 0 && !(p.tab !== undefined && active !== null && ![].concat(p.tab).includes(active));
-  root.toggleAttribute('data-pn-empty', !built.parts.some(p => shown(p, 'result')));
+  const empty = built.isEmpty ? built.isEmpty(root) : !built.parts.some(p => shown(p, 'result'));
+  root.toggleAttribute('data-pn-empty', empty);
   root.setAttribute('data-pn-hint', built.hint?.(active) ?? '');
   const shownControls = built.parts.filter(p => shown(p, 'ctl')).flatMap(p => p.els);
   for (const p of built.parts) {
     const own = p.tab === undefined ? null : [].concat(p.tab);
     for (const node of p.els) {
       node.setAttribute('data-pn', p.role);
-      if (own && active !== null && !own.includes(active)) node.setAttribute('data-pn-off', '');
+      if ((own && active !== null && !own.includes(active)) || (built.isEmpty && empty && p.role === 'result')) node.setAttribute('data-pn-off', '');
       marked.add(node);
     }
   }
@@ -230,14 +233,39 @@ function tagParts(root, plan, wanted, marked) {
   const related = (a, b) => a === undefined || b === undefined || [].concat(a).some(x => [].concat(b).includes(x));
   const answered = found.find(c => c.value && says.some(s => related(s.tab, c.tab)));
 
+  // a drawn overlay covers the experiment's own text for the same thing (the text stays in the DOM for screen readers)
+  const overlay = built.overlay ? overlayOf(built.overlay, root) : '';
+  if (overlay) for (const node of root.querySelectorAll(COVER[built.overlay])) { node.setAttribute('data-pn-cover', ''); marked.add(node); }
+
   const goalText = root.querySelector(GOALS)?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
   return {
     tabs, active,
     goals: goalText ? {n: Number(goalText[1]), total: Number(goalText[2])} : null,
-    view: {ordered: Boolean(built.ordered), empty: root.hasAttribute('data-pn-empty'), hint: built.hint?.(active) ?? '', challenge: (typeof built.challenge === 'function' ? built.challenge(active) : built.challenge) ?? '', preview: built.preview ?? ''},
+    view: {ordered: Boolean(built.ordered), empty: root.hasAttribute('data-pn-empty'), hint: built.hint?.(active) ?? '', challenge: (typeof built.challenge === 'function' ? built.challenge(active) : built.challenge) ?? '', preview: built.preview ?? '', overlay},
     choices: found.map(c => ({select: c.select, host: c.host, options: c.options, value: c.value, label: c.label})),
     after: {predicted: answered ? answered.options.find(([v]) => v === answered.value)?.[1] ?? '' : '', clamped},
   };
+}
+
+/** What a phone-only overlay draws, read from the experiment's own rendered text (never fed back). '' = nothing to draw, the text shows. */
+function overlayOf(kind, root) {
+  if (kind === 'slots') {
+    const total = root.querySelector('.pb-stage-head')?.textContent.match(/\/\s*(\d+)\s*parts/)?.[1] ?? '5';
+    return `slots:${root.querySelectorAll('.pb-tile').length}:${total}`;
+  }
+  if (kind === 'meter') {
+    const text = root.querySelector('.bw-readings:not([data-pn-off])')?.textContent.match(/A260\s*([\d.]+).*?A280\s*([\d.]+).*?A230\s*([\d.]+)/);
+    return text ? `meter:${text[1]}:${text[2]}:${text[3]}` : '';
+  }
+  if (kind === 'genes') {
+    const genes = [...root.querySelectorAll('.op-results .op-result')].map(card => {
+      const m = card.querySelector('b')?.textContent.trim().match(/^(\S+)\s+Gene\s+(\w+):\s*(.+)$/);
+      const tone = card.className.match(/op-result--(\w+)/)?.[1] ?? '';
+      return m ? `${m[2]}|${m[1]}|${m[3]}|${tone}` : '';
+    });
+    return genes.length && genes.every(Boolean) ? `genes:${genes.join(';')}` : '';
+  }
+  return '';
 }
 
 /** The full outcome text for the "Why?" sheet: a copy with ids removed, so the live experiment is never touched. */

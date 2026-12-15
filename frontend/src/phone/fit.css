@@ -494,10 +494,161 @@
   .pn-root .pn-station.pn-fit .pn-host [data-pn=ctl]:has(> select[data-pn-sel]) > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pn-root .pn-fit-tabs--steps button { min-height: 48px; }
 }
-@media (max-height: 700px) {
-  /* "Why?" sits inside the two-line outcome instead of taking a row of its own; the chip yields (the pressed answer shows the same) */
-  .pn-root .pn-station.pn-fit .pn-host [data-pn=after] { height: 0; margin-top: -6px; position: relative; overflow: visible; }
-  .pn-fit-predicted { display: none; }
-  .pn-root .pn-fit-why { position: absolute; right: 6px; bottom: 2px; margin: 0; }
-  .pn-root .pn-station.pn-fit .pn-host [data-pn-root]:has(.pn-fit-why) [data-pn-say][data-pn-say] { padding-right: 64px; }
-}
+@media (max-height: 700px) { .pn-fit-predicted { display: none; } }
+
+/* =====================================================================================================================
+   Phase 2: every experiment on the new card.
+   ===================================================================================================================== */
+
+/* ---- "Why?" sits inline at the right edge of the clamped outcome, on every size ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=after].pn-fit-after--inline { height: 0; margin-top: -6px; position: relative; overflow: visible; }
+.pn-root .pn-fit-after--inline .pn-fit-why { position: absolute; right: 6px; bottom: 2px; margin: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root]:has(.pn-fit-after--inline) [data-pn-say][data-pn-say] { padding-right: 68px; }
+/* outcome lines flow as one paragraph, so the clamp's ellipsis never lands against a full stop */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say] br { display: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-say] br + b { margin-left: .35em; }
+
+/* ---- a covered element stays for screen readers, out of sight (a phone overlay draws it instead) ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-cover][data-pn-cover] { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap; }
+
+/* ---- tab rows never scroll sideways: they wrap before they cut a label off ---- */
+.pn-root .pn-fit-tabs:not(.pn-fit-tabs--steps) { overflow: visible; flex-wrap: wrap; }
+.pn-root .pn-fit-tabs:not(.pn-fit-tabs--steps) button { flex: 1 1 auto; padding: 0 5px; }
+.pn-root .pn-fit-tabs--steps button { padding-left: 0; padding-right: 0; min-width: 0; }
+.pn-root .pn-fit-tabs--steps .pn-fit-stepl { font-size: 11.5px; letter-spacing: -.01em; }
+
+/* ---- v2: everything inside a result card reads on the light card; the dark stays behind the drawings ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.cb-canvas, .kg-canvas, .tsd-canvas, .al-strip, .pb-rail, .rl-stage, .molecule-grid, .hg-cj-svg, .sl-scene) { border-radius: 12px; background: #0E1419; color: #DFE8EC; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].molecule-grid { background: var(--page); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result]:is(.bw-readings, h3) { color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result][data-pn-title]:not(:has(.pb-stage-head))::before { grid-column: 1 / -1; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.pb-target, .rl-after-head, .sl-vitals) { color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] { background: var(--page); border-color: var(--subtle); color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=rhead] :is(b, .mg-gate b) { color: var(--navy); }
+
+/* ---- start screen previews ---- */
+.pn-fit-prev { stroke-linecap: round; }
+
+/* ---- element builder: five slots, so the target is visible from the start ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=slots] { order: 19; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.pn-fit-slot { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px dashed var(--border); border-radius: 12px; color: var(--muted-strong); font: 800 20px/1 var(--display); }
+.pn-fit-slot small { font: 700 10px/1.1 var(--body); text-align: center; }
+.pn-fit-slot.is-next { border-color: var(--teal); background: var(--selected); color: var(--teal-shade); }
+.pn-fit-slot.is-filled { border-style: solid; border-color: var(--teal-shade); background: var(--teal); color: #fff; }
+
+/* ---- spectrophotometer: a sample tube and a meter ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=meter] { order: 20; flex: 1 1 0; min-height: 72px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 8px 12px; border: 2px solid var(--subtle); border-radius: 16px; background: var(--page); }
+.pn-fit-meter::before { content: 'Your reading'; grid-column: 1 / -1; font: 800 16px/1.2 var(--display); color: var(--navy); }
+.pn-fit-cuv { height: clamp(56px, 16dvh, 118px); width: auto; align-self: center; }
+.pn-fit-meter-rows { display: grid; gap: 8px; min-width: 0; }
+.pn-fit-meter-row { display: grid; grid-template-columns: 44px 1fr 38px; align-items: center; gap: 8px; font: 700 13px/1 var(--body); color: var(--muted-strong); }
+.pn-fit-meter-row b { font: 800 16px/1 var(--display); color: var(--navy); text-align: right; }
+.pn-fit-meter-bar { height: 14px; border-radius: 999px; background: var(--navy-tint); overflow: hidden; }
+.pn-fit-meter-bar i { display: block; height: 100%; border-radius: 999px; background: var(--cyan); }
+.pn-fit-meter-rows small { font: 600 11px/1.2 var(--body); color: var(--muted); }
+.pn-fit-meter .pn-fit-challenge { grid-column: 1 / -1; font-size: 18px; text-align: center; }
+
+/* ---- operon explorer: A and B status badges over the outcome cards ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-root] > [data-pn=overlay][data-pn-kind=genes] { order: 29; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: -2px; }
+.pn-fit-gene { min-height: 34px; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--subtle); border: 2px solid var(--border); color: var(--navy); font: 700 12.5px/1.15 var(--body); }
+.pn-fit-gene > b { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; font: 800 13px/1 var(--display); }
+.pn-fit-gene > span { min-width: 0; }
+.pn-fit-gene[data-tone="good"] { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.pn-fit-gene[data-tone="bad"] { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+.pn-fit-gene[data-tone="warn"] { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-activity="expression"] [data-pn=verdict] .op-result { border-radius: 10px; }
+
+/* ---- dark behind the drawings that need it ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.ph-layout) { border-radius: 12px; background: #0E1419; color: #DFE8EC; padding: 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .ph-layout :is(b, p, span) { color: inherit; }
+
+/* ---- tsd step chips: the open step is named, the others are numbers; the row never scrolls ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .tsd-steps { flex-wrap: nowrap; overflow: hidden; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .tsd-steps li:not(.current) { flex: none; width: 30px; max-width: 30px; overflow: hidden; white-space: nowrap; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .tsd-steps li.current { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .tsd-steps li { color: var(--muted-strong); background: var(--subtle); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .tsd-steps li.current { color: var(--teal-shade); background: var(--selected); }
+
+/* ---- long answer words get wider buttons ---- */
+.pn-fit-choices--wide { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+
+/* ---- gates fill the panel ---- */
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-gate { flex: 1 1 0; max-height: 64px; min-height: 40px; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .mg-pipeline .mg-outcome { max-height: 72px; }
+
+/* ---- protocol bench: the tube is the picture, the requirements are ticks beside it ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pr-layout { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; align-items: stretch; padding: 0; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .pr-layout > svg { display: block; width: 100%; height: 100%; max-height: none; min-height: 0; padding: 6px 4px; border-radius: 12px; background: #0E1419; color: #DFE8EC; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate { grid-template-columns: 30px minmax(0, 1fr); min-height: 0; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate .mg-state { display: none; }
+.pn-root .pn-station.pn-fit.pn-fit .pn-host.pn-host [data-pn-root][data-pn-v2] [data-pn=result] .pr-layout .mg-pipeline .mg-gate b { font-size: 13.5px !important; line-height: 1.2; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result]:has(.pr-layout) .pb-stage-head { display: flex; }
+
+/* ---- sorting bench: two big class bins ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 0 6px; padding: 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid :is(.cs-corner, .cs-row-head) { display: none; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 44px; border-radius: 14px 14px 0 0; text-align: center; font-size: 0 !important; color: var(--navy); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head::before { font: 800 17px/1.1 var(--display); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head::after { font: 700 11.5px/1.2 var(--body); color: var(--muted-strong); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(2)::before { content: 'Class I'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(2)::after { content: 'RNA intermediate'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(3)::before { content: 'Class II'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(3)::after { content: 'DNA-based'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell { position: relative; margin: 0; border-radius: 0; border-top: 0; justify-content: center; padding: 22px 6px 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell::before { position: absolute; top: 4px; left: 8px; font: 700 11px/1 var(--body); color: var(--muted-strong); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row:first-of-type .cs-cell::before { content: 'Copies increase'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row:last-of-type .cs-cell::before { content: 'Copies stay the same'; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row:last-of-type .cs-cell { border-radius: 0 0 14px 14px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(2), .pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell:nth-of-type(1) { background: var(--selected); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-col-head:nth-of-type(3), .pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-row .cs-cell:nth-of-type(2) { background: var(--warn-bg); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-cell.is-target { border-color: var(--teal); }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].cs-grid .cs-placed { font-size: 13px; }
+
+/* ---- anatomy: bigger pieces along the strand, which wraps instead of swiping ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-strip { flex-wrap: wrap; overflow: visible; align-content: center; justify-content: center; gap: 14px 0; padding: 10px 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-gap { width: 22px; height: 76px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg { height: 64px; min-width: 40px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-host { width: 40px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tsd { width: 48px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-tir { width: 40px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-shape-gene { width: 72px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg-name { font-size: 12px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .al-seg-arrow { font-size: 18px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector p.quiet { display: block; margin: 0; font-size: 13px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=ctl].al-inspector .al-clue { padding: 8px 10px; border-radius: 12px; background: var(--page); border: 2px solid var(--subtle); }
+
+/* ---- element builder: the parts wrap into rows instead of swiping ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail { overflow: visible; min-height: 96px; align-content: center; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-rail ol { min-width: 0; flex-wrap: wrap; gap: 6px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile { flex: 1 1 30%; min-width: 88px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .pb-tile-tools button { min-width: 0; flex: 1; }
+
+/* ---- copy ledger: a big copy counter, the molecules across the card ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead]:is(header) { padding: 8px 12px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count { display: flex; align-items: center; gap: 4px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count i { width: 16px; height: 28px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=rhead] .cl-count em { margin-left: 6px; font: 800 26px/1 var(--display); font-style: normal; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].molecule-grid { grid-template-columns: 1fr 1fr; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].molecule-grid .molecule-card { width: auto; max-width: none; }
+
+/* ---- lab and sandbox: the scene scales to the card, the readouts wrap ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].sl-stage-wrap { overflow: clip; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .sl-vitals span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+
+
+/* ---- the dark stage fills the result card, the drawing is centred on it ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] :is(.cb-canvas, .kg-canvas, .tsd-canvas, .al-strip, .pb-rail, .rl-stage, .ph-layout) { flex: 1 1 0; min-height: 0; margin: 0; align-content: center; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas { display: flex; align-items: center; justify-content: center; padding: 8px; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .cb-canvas svg { height: auto; width: 100%; max-height: 100%; }
+
+/* ---- lab and sandbox scenes keep their aspect and the panel's width ---- */
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result].sl-stage-wrap { justify-content: center; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn=result] .sl-scene { flex: 0 1 auto; width: 100%; min-width: 0; max-width: 100%; height: auto; max-height: 100%; }
+
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].sl-stage-wrap { background: #0E1419; border-color: var(--navy-tint); color: #DFE8EC; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result].sl-stage-wrap::before { padding: 6px 12px 0; color: #DFE8EC !important; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .sl-vitals { color: #A8BAC3; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-v2] [data-pn=result] .sl-vitals b { color: #eef5f8; }
+/* the composite's drawing is cropped a little at its host ends, so the modules themselves are bigger */
+.pn-root .pn-station.pn-fit .pn-host [data-pn-activity="composite"] [data-pn=result] .cb-canvas { overflow: hidden; }
+.pn-root .pn-station.pn-fit .pn-host [data-pn-activity="composite"] [data-pn=result] .cb-canvas svg { transform: scale(1.16); }
