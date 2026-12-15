@@ -1,8 +1,5 @@
 import {Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {Link, Navigate, useLocation, useNavigate, useParams, useSearchParams} from 'react-router';
-import PersistenceStatus from '../features/transposable-elements/PersistenceStatus.jsx';
-import LessonReset from '../features/transposable-elements/components/LessonReset.jsx';
-import references from '../features/transposable-elements/profiles/references.json';
 import {allTopics, moduleForTopic, positionInModule} from '../features/transposable-elements/curriculum/modules.js';
 import {lessonById} from '../features/transposable-elements/curriculum/lessons.js';
 import {challengeFor, activityFor} from '../features/transposable-elements/curriculum/stations.js';
@@ -12,8 +9,10 @@ import {topicCompleted} from '../features/transposable-elements/learnerRecords.j
 import {progressRepository} from '../features/transposable-elements/progressRepository.js';
 import {useProgress} from '../features/transposable-elements/useProgress.js';
 import {furthestStep, gatePassed, isExplorerLesson, outcomeChoices, stepFromHash, stepHash, stepsForTopic} from './steps.js';
+import {clozeItems, matchOptions, orderItem} from './practice.js';
 import {xpStore} from './xp.js';
 import {AnswerStep, StepShell} from './AnswerStep.jsx';
+import OrderStep from './OrderStep.jsx';
 import StationComplete from './StationComplete.jsx';
 import PhoneStation from './PhoneStation.jsx';
 import {Close} from './icons.jsx';
@@ -31,47 +30,44 @@ function BlockMap({title, blocks}) {
   </figure>;
 }
 
-function GoalStep({topic, lesson, chip}) {
+/** The one read-only screen: the goal, what you will be able to do, and the key idea. A tapped term lights up where it appears in the passage. */
+function IntroStep({topic, lesson, chip}) {
+  const [term, setTerm] = useState(null);
   const challenge = challengeFor(topic.id), place = positionInModule(topic.id);
   const objectives = lesson?.objectives ?? topic.learningObjectives;
+  const text = lesson.concept;
+  const present = lesson.terms.map(item => text.toLowerCase().includes(item.toLowerCase()));
+  const pieces = term ? text.split(new RegExp(`(${escapeRegExp(term)})`, 'ig')) : [text];
   return <StepShell chip={chip} title={challenge ?? topic.title}>
     <p className="pn-lede">{place ? `Station ${place.index} of ${place.total} · ${place.module.title}` : topic.title}</p>
     <div className="pn-card">
       <p className="pn-card-title">You will be able to</p>
-      <ul className="pn-goals">{objectives.map(text => <li key={text}><span className="pn-goal-mark" aria-hidden="true"/>{text}</li>)}</ul>
+      <ul className="pn-goals">{objectives.map(item => <li key={item}><span className="pn-goal-mark" aria-hidden="true"/>{item}</li>)}</ul>
     </div>
-  </StepShell>;
-}
-
-/** A tapped term lights up where it appears in the passage. The lessons carry no separate definitions, so none are shown. */
-function IdeaStep({topic, lesson, chip}) {
-  const [term, setTerm] = useState(null);
-  const text = lesson.concept;
-  const present = lesson.terms.map(item => text.toLowerCase().includes(item.toLowerCase()));
-  const pieces = term ? text.split(new RegExp(`(${escapeRegExp(term)})`, 'ig')) : [text];
-  return <StepShell chip={chip} title={topic.title}>
-    <p className="pn-body">{pieces.map((piece, i) => term && piece.toLowerCase() === term.toLowerCase() ? <mark key={i}>{piece}</mark> : <Fragment key={i}>{piece}</Fragment>)}</p>
-    <div>
-      <p className="pn-label">{present.some(Boolean) ? 'Tap a term to find it in the text' : 'Terms in this station'}</p>
-      <div className="pn-terms">
-        {lesson.terms.map((item, i) => present[i]
-          ? <button key={item} type="button" className="pn-term" aria-pressed={term === item} onClick={() => setTerm(term === item ? null : item)}>{item}</button>
-          : <span key={item} className="pn-term pn-term--plain">{item}</span>)}
+    <div className="pn-keyidea">
+      <p className="pn-label">Key idea</p>
+      <p className="pn-body">{pieces.map((piece, i) => term && piece.toLowerCase() === term.toLowerCase() ? <mark key={i}>{piece}</mark> : <Fragment key={i}>{piece}</Fragment>)}</p>
+      <div>
+        <p className="pn-label">{present.some(Boolean) ? 'Tap a term to find it in the text' : 'Terms in this station'}</p>
+        <div className="pn-terms">
+          {lesson.terms.map((item, i) => present[i]
+            ? <button key={item} type="button" className="pn-term" aria-pressed={term === item} onClick={() => setTerm(term === item ? null : item)}>{item}</button>
+            : <span key={item} className="pn-term pn-term--plain">{item}</span>)}
+        </div>
       </div>
     </div>
   </StepShell>;
 }
 
-function InspectStep({lesson, step, chip, lessonId}) {
-  const variant = lesson.variants[step.index];
-  useEffect(() => {
-    // Looking at a view is what the desktop's view buttons record.
-    if (!progressRepository.getSnapshot().progress[lessonId]?.inspected?.includes(step.index)) progressRepository.recordLesson(lessonId, 'inspect', step.index);
-  }, [lessonId, step.index]);
-  return <StepShell chip={chip} title={variant.label}>
-    <BlockMap title={variant.label} blocks={variant.blocks}/>
-    <p className="pn-body">{variant.explanation}</p>
-    <p className="pn-count">View {step.position} of {step.of}</p>
+/** Lab stations keep the plain goal screen. */
+function GoalStep({topic, chip}) {
+  const challenge = challengeFor(topic.id), place = positionInModule(topic.id);
+  return <StepShell chip={chip} title={challenge ?? topic.title}>
+    <p className="pn-lede">{place ? `Station ${place.index} of ${place.total} · ${place.module.title}` : topic.title}</p>
+    <div className="pn-card">
+      <p className="pn-card-title">You will be able to</p>
+      <ul className="pn-goals">{topic.learningObjectives.map(text => <li key={text}><span className="pn-goal-mark" aria-hidden="true"/>{text}</li>)}</ul>
+    </div>
   </StepShell>;
 }
 
@@ -82,24 +78,6 @@ function ActivityStep({topic, lesson, done}) {
     {lab && !done && <p className="pn-station-note">Finish the lab and press Save to unlock the next step.</p>}
     <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><ActivityHost lessonId={lesson?.id} laboratory={lab}/></Suspense>
   </PhoneStation>;
-}
-
-function MoreStep({topic, lesson, chip, onReset}) {
-  const list = lesson.references.map(id => references.find(item => item.id === id)).filter(Boolean);
-  return <StepShell chip={chip} title="Limits and sources">
-    <p className="pn-body">{lesson.limitations}</p>
-    <div className="pn-card">
-      <p className="pn-card-title">Reading these models</p>
-      <ul className="pn-notes">
-        <li>Diagrams are ordered teaching annotations: layout and spacing are schematic, not sequence, scale or molecular motion.</li>
-        <li>Progress records your current answers. It is not an instructor-certified assessment.</li>
-      </ul>
-    </div>
-    {list.length > 0 && <div className="pn-refs">{list.map(item => <a key={item.id} href={item.url} target="_blank" rel="noreferrer">{item.citation}<small>{item.verification}</small></a>)}</div>}
-    {lesson.id === 'dna-diversity' && <div className="pn-links"><Link className="pn-btn pn-btn--ghost" to="/lab/transposable-elements?experiment=tn5">Launch Tn5</Link><Link className="pn-btn pn-btn--ghost" to="/lab/transposable-elements?experiment=tn3">Launch Tn3</Link></div>}
-    <div className="pn-persist"><PersistenceStatus/></div>
-    <LessonReset key={lesson.id} title={topic.title} onReset={onReset}/>
-  </StepShell>;
 }
 
 function Player({topic}) {
@@ -113,7 +91,7 @@ function Player({topic}) {
   const context = {lesson, record, labs, topic};
   const complete = topicCompleted(topic, progress, labs);
   const completeAtOpen = useRef(complete);
-  const session = useRef({xp: 0, wrong: 0, answered: 0, questions: {}});
+  const session = useRef({xp: 0, wrong: 0, answered: 0, questions: {}, practice: {}});
   const [, bump] = useState(0);
   const [dock, setDock] = useState(null);
 
@@ -150,22 +128,61 @@ function Player({topic}) {
     return {ok, xp: gained};
   };
 
-  if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lessonId={lesson?.id}/>;
+  // Practice leaves no progress record. XP goes only to a first-try answer, once per ref (the store ignores a repeat).
+  const recordPractice = (ref, ok) => {
+    const tracker = (session.current.practice[ref] ??= {tries: 0, right: false, first: false});
+    tracker.tries += 1;
+    if (!ok) return {ok, xp: 0};
+    if (tracker.right) return {ok, xp: 0};
+    tracker.right = true;
+    tracker.first = tracker.tries === 1;
+    const gained = tracker.first ? xpStore.award('practice_correct', ref) : 0;
+    session.current.xp += gained;
+    return {ok, xp: gained};
+  };
+
+  if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lesson={lesson} onReset={lesson ? () => { progressRepository.resetLesson(lesson.id); navigate({pathname, search, hash: ''}, {replace: true}); } : undefined}/>;
 
   const chip = step.chip;
   const continueLabel = last ? 'Finish' : 'Continue';
   let body;
   switch (step.type) {
-    case 'goal': body = <GoalStep topic={topic} lesson={lesson} chip={chip}/>; break;
-    case 'idea': body = <IdeaStep topic={topic} lesson={lesson} chip={chip}/>; break;
+    case 'intro': body = <IntroStep topic={topic} lesson={lesson} chip={chip}/>; break;
+    case 'goal': body = <GoalStep topic={topic} chip={chip}/>; break;
+    case 'terms': {
+      const item = clozeItems(lesson)[step.index];
+      body = <AnswerStep key={step.id} dock={dock} chip={chip} title="Which term fits the blank?" options={item.options} correctIndex={item.correctIndex}
+        lead={<p className="pn-cloze">{item.blanked}</p>}
+        savedCorrect={!!session.current.practice[step.ref]?.right}
+        submit={choice => recordPractice(step.ref, choice === item.correctIndex)}
+        right={`Full sentence: ${item.sentence}`} wrong="Not that term. Read the sentence again, then try another."
+        onContinue={advance} continueLabel={continueLabel}/>;
+      break;
+    }
     case 'variant': {
       const variant = lesson.variants[step.index];
-      if (!isExplorerLesson(lesson)) { body = <InspectStep key={step.id} lesson={lesson} step={step} chip={chip} lessonId={lesson.id}/>; break; }
+      const savedView = !!record?.inspected?.includes(step.index);
+      if (!isExplorerLesson(lesson)) {
+        // Match the view: the right explanation records the view the way the old Inspect step did.
+        const {options, correctIndex} = matchOptions(lesson, step.index);
+        body = <AnswerStep key={step.id} dock={dock} chip={chip} title={variant.label} options={options} correctIndex={correctIndex}
+          diagram={<BlockMap title={variant.label} blocks={variant.blocks}/>}
+          lead={<p className="pn-body"><b>Which explanation fits this view?</b> <span className="pn-count">View {step.position} of {step.of}</span></p>}
+          savedCorrect={savedView}
+          submit={choice => {
+            const ok = choice === correctIndex;
+            if (ok && !progressRepository.getSnapshot().progress[lesson.id]?.inspected?.includes(step.index)) progressRepository.recordLesson(lesson.id, 'inspect', step.index);
+            return {ok, xp: 0};
+          }}
+          right={`Yes, that explanation fits “${variant.label}”.`} wrong="That explanation belongs to a different view. Compare the diagram with each one, then try again."
+          onContinue={advance} continueLabel={continueLabel}/>;
+        break;
+      }
       const options = outcomeChoices(lesson), correctIndex = options.indexOf(variant.outcome);
       body = <AnswerStep key={step.id} dock={dock} chip={chip} title={variant.label} options={options} correctIndex={correctIndex}
         diagram={<BlockMap title={variant.label} blocks={variant.blocks}/>}
         lead={<p className="pn-body"><b>Defined context:</b> {variant.explanation}</p>}
-        savedCorrect={!!record?.inspected?.includes(step.index)}
+        savedCorrect={savedView}
         submit={choice => { const ok = options[choice] === variant.outcome; if (ok) progressRepository.recordLesson(lesson.id, 'inspect', step.index); return {ok, xp: 0}; }}
         right={`Supported by this context. Expected: ${variant.outcome}.`} wrong="Look at the diagram and the defined context again, then try another outcome."
         onContinue={advance} continueLabel={continueLabel}/>;
@@ -181,10 +198,15 @@ function Player({topic}) {
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
     }
-    case 'more': body = <MoreStep topic={topic} lesson={lesson} chip={chip} onReset={() => { progressRepository.resetLesson(lesson.id); navigate({pathname, search, hash: ''}, {replace: true}); }}/>; break;
+    case 'order': {
+      const item = orderItem(lesson);
+      body = <OrderStep key={step.id} dock={dock} chip={chip} item={item} savedCorrect={!!session.current.practice[step.ref]?.right}
+        submit={ok => recordPractice(step.ref, ok)} onContinue={advance} continueLabel={continueLabel}/>;
+      break;
+    }
     default: body = null;
   }
-  const ownsFooter = step.type === 'question' || (step.type === 'variant' && isExplorerLesson(lesson));
+  const ownsFooter = ['question', 'variant', 'terms', 'order'].includes(step.type);
   const canContinue = gatePassed(step, context);
   const station = step.type === 'activity';
   return <div className={`pn-lesson${station ? ' pn-lesson--station' : ''}`}>
