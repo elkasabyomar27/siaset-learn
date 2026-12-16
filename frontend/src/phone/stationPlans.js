@@ -85,7 +85,8 @@ const PLANS = {
     part(own(root, '.al-direction'), 'ctl', 'Direction'), part(own(root, '.pb-actions'), 'ctl'),
   ]}),
 
-  classification: root => ({tabs: [], parts: [
+  // phone game: one card at a time, swipe left/right for the class, up/down for the copy outcome (SwipeSort.jsx)
+  classification: root => ({tabs: [], game: 'swipe-sort', parts: [
     ...basics(root), part(own(root, '.cs-grid'), 'result'), verdicts(root),
     part(own(root, '.cs-tray'), 'ctl'), part(own(root, '.pb-actions'), 'ctl'),
   ]}),

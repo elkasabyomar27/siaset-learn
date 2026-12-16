@@ -4,6 +4,7 @@ import {useNavigate} from 'react-router';
 import {Sheet} from './ui.jsx';
 import {planFor} from './stationPlans.js';
 import {playSound} from './sound.js';
+import SwipeSort from './SwipeSort.jsx';
 import {EmptyState, GoalRing, Overlay} from './fitWidgets.jsx';
 
 const ROOT = '.lesson-body > section, .lab-page > main.story-lab';
@@ -12,7 +13,7 @@ const GOALS = '.pb-goals .eyebrow, .investigations-head b';
 const SAY_SKIP = '.op-results, .what-changed, figcaption, .hg-step-label';
 const COVER = {slots: '.pb-empty', meter: '.bw-readings', genes: '.op-result > b'};
 const TAGS = ['data-pn-short', 'data-pn-cover', 'data-pn-lone', 'data-pn', 'data-pn-off', 'data-pn-pan', 'data-pn-solo', 'data-pn-title', 'data-pn-say', 'data-pn-tone'];
-const NO_VIEW = {ordered: false, empty: false, hint: '', challenge: '', preview: '', overlay: ''};
+const NO_VIEW = {ordered: false, empty: false, hint: '', challenge: '', preview: '', overlay: '', game: ''};
 const NO_AFTER = {predicted: '', clamped: false};
 
 /**
@@ -132,6 +133,7 @@ export default function StationFit({activity, chip}) {
       </button>)}
     </div>, root)}
     {root && view.empty && <EmptyState root={root} preview={view.preview} challenge={view.challenge} hint={view.hint}/>}
+    {root && view.game === 'swipe-sort' && createPortal(<SwipeSort root={root}/>, root, 'game')}
     {root && view.overlay && <Overlay root={root} spec={view.overlay} challenge={view.challenge}/>}
     {choices.map((c, i) => createPortal(<div className={`pn-fit-choices${c.options.some(([, text]) => text.split(/\s+/).some(word => word.length > 10)) ? ' pn-fit-choices--wide' : ''}`} role="group" aria-label={c.label || 'Choose an answer'}>
       {c.options.map(([value, text]) => <button type="button" className="pn-fit-choice" key={value} aria-pressed={c.value === value} onClick={() => pick(c.select, value)}>{text}</button>)}
@@ -257,7 +259,7 @@ function tagParts(root, plan, wanted, marked) {
   return {
     tabs, active,
     goals: goalText ? {n: Number(goalText[1]), total: Number(goalText[2])} : null,
-    view: {ordered: Boolean(built.ordered), empty: root.hasAttribute('data-pn-empty'), hint: built.hint?.(active) ?? '', challenge: (typeof built.challenge === 'function' ? built.challenge(active) : built.challenge) ?? '', preview: built.preview ?? '', overlay},
+    view: {ordered: Boolean(built.ordered), empty: root.hasAttribute('data-pn-empty'), hint: built.hint?.(active) ?? '', challenge: (typeof built.challenge === 'function' ? built.challenge(active) : built.challenge) ?? '', preview: built.preview ?? '', overlay, game: built.game ?? ''},
     choices: found.map(c => ({select: c.select, host: c.host, options: c.options, value: c.value, label: c.label})),
     after: {predicted: answered ? answered.options.find(([v]) => v === answered.value)?.[1] ?? '' : '', clamped},
   };
