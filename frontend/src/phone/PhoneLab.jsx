@@ -70,7 +70,7 @@ export default function PhoneLab() {
     {shown.map(module => {
       const own = stops.filter(stop => stop.module === module.id);
       return <section key={module.id} id={`module-${module.id}`} tabIndex={-1} className="pn-module-section" aria-labelledby={`module-h-${module.id}`}>
-        <p className="pn-eyebrow">{fieldById(module.field)?.title} · {own.filter(stop => stop.completed).length} of {own.length} stations done</p>
+        <p className="pn-eyebrow"><span lang="en">{fieldById(module.field)?.title}</span> · {t('labRoom.moduleDone', {n: own.filter(stop => stop.completed).length, count: own.length})}</p>
         <h2 id={`module-h-${module.id}`} className="pn-title pn-title--sm" lang="en">{module.title}</h2>
         <p className="pn-note">{module.summary}</p>
         {module.chapters.map(chapter => <div key={chapter.id} id={`journey-${chapter.id}`} className="pn-shelf">

@@ -1,18 +1,20 @@
 // Badges are computed from records the app already keeps (XP days, lesson progress, labs). Only the date a
 // badge was first earned is stored. Pure: the catalog and the facts come in as arguments.
 
+import {tPlain as tp} from '../i18n/index.js';
+
 export const STREAK_BADGES = [3, 7, 30];
 
 export function badgeCatalog(modules = []) {
   return [
-    {id: 'first-station', title: 'First station', how: 'Finish your first station.', art: 'flask'},
-    {id: 'five-stations', title: 'Five stations', how: 'Finish 5 stations.', art: 'stack'},
-    ...modules.map(m => ({id: `module:${m.id}`, title: `${m.title} finished`, how: `Finish every station in ${m.title}.`, art: 'book'})),
-    ...STREAK_BADGES.map(n => ({id: `streak-${n}`, title: `${n}-day streak`, how: `Learn on ${n} days in a row.`, art: 'spark', days: n})),
-    {id: 'perfect-station', title: 'Perfect station', how: 'Finish a station with every check and practice question right on the first try.', art: 'star'},
+    {id: 'first-station', title: tp('phone.badgeList.first'), how: tp('phone.badgeList.firstHow'), art: 'flask'},
+    {id: 'five-stations', title: tp('phone.badgeList.five'), how: tp('phone.badgeList.fiveHow'), art: 'stack'},
+    ...modules.map(m => ({id: `module:${m.id}`, title: tp('phone.badgeList.module', {module: m.title}), how: tp('phone.badgeList.moduleHow', {module: m.title}), art: 'book'})),
+    ...STREAK_BADGES.map(n => ({id: `streak-${n}`, title: tp('phone.badgeList.streak', {n}), how: tp('phone.badgeList.streakHow', {n}), art: 'spark', days: n})),
+    {id: 'perfect-station', title: tp('phone.badgeList.perfect'), how: tp('phone.badgeList.perfectHow'), art: 'star'},
     // A lab record only keeps the finished experiment, not how many wrong checkpoint attempts came before it, so there is no honest "perfect lab".
-    {id: 'lab-finished', title: 'Lab finished', how: 'Finish a guided lab.', art: 'beaker'},
-    {id: 'goal-7', title: 'Goal getter', how: 'Reach your daily XP goal on 7 days.', art: 'ring'},
+    {id: 'lab-finished', title: tp('phone.badgeList.lab'), how: tp('phone.badgeList.labHow'), art: 'beaker'},
+    {id: 'goal-7', title: tp('phone.badgeList.goal'), how: tp('phone.badgeList.goalHow'), art: 'ring'},
   ];
 }
 
