@@ -10,7 +10,7 @@ export function badgeCatalog(modules = []) {
     {id: 'first-station', title: tp('phone.badgeList.first'), how: tp('phone.badgeList.firstHow'), art: 'flask'},
     {id: 'five-stations', title: tp('phone.badgeList.five'), how: tp('phone.badgeList.fiveHow'), art: 'stack'},
     ...modules.map(m => ({id: `module:${m.id}`, title: tp('phone.badgeList.module', {module: m.title}), how: tp('phone.badgeList.moduleHow', {module: m.title}), art: 'book'})),
-    ...STREAK_BADGES.map(n => ({id: `streak-${n}`, title: tp('phone.badgeList.streak', {n}), how: tp('phone.badgeList.streakHow', {n}), art: 'spark', days: n})),
+    ...STREAK_BADGES.map(n => ({id: `streak-${n}`, title: tp('phone.badgeList.streak', {n, count: n}), how: tp('phone.badgeList.streakHow', {n, count: n}), art: 'spark', days: n})),
     {id: 'perfect-station', title: tp('phone.badgeList.perfect'), how: tp('phone.badgeList.perfectHow'), art: 'star'},
     // A lab record only keeps the finished experiment, not how many wrong checkpoint attempts came before it, so there is no honest "perfect lab".
     {id: 'lab-finished', title: tp('phone.badgeList.lab'), how: tp('phone.badgeList.labHow'), art: 'beaker'},
