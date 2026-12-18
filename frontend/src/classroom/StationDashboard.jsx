@@ -2,33 +2,35 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { assignedTopics, buildResults, stationTotals } from './stationResults.js';
 
 const num = topic => String(topic.order).padStart(2, '0');
-const LABEL = { done: 'Done', progress: 'In progress', new: 'Not started' };
+import { t } from '../i18n/index.js';
+
+const LABEL = { done: t('status.done'), progress: t('status.progress'), new: t('class.dash.notStarted') };
 
 function cellText(result) {
-  if (result.status === 'done') return '✓ Done';
-  if (result.status === 'progress') return `◐ ${result.detail.inspected}/${result.detail.views} views`;
-  return '○ Not started';
+  if (result.status === 'done') return `✓ ${LABEL.done}`;
+  if (result.status === 'progress') return `◐ ${t('class.dash.views', {n: result.detail.inspected, m: result.detail.views})}`;
+  return `○ ${LABEL.new}`;
 }
 
 function Detail({ student, topic, result, onClose }) {
   return <div className="station-detail" role="region" aria-label={`${student.name}, ${num(topic)} ${topic.title}`}>
     <div className="station-detail-head"><b>{student.name} · {num(topic)} {topic.title}</b>
-      <button type="button" className="class-link" onClick={onClose}>Close</button></div>
-    <p>Status: {LABEL[result.status]}</p>
+      <button type="button" className="class-link" onClick={onClose}>{t('btn.close')}</button></div>
+    <p>{t('class.dash.status', {status: LABEL[result.status]})}</p>
     {result.detail.kind === 'lesson'
-      ? <><p>Views inspected: {result.detail.inspected} of {result.detail.views}</p>
-        <ul>{result.detail.questions.map(q => <li key={q.key}><b>{q.label}:</b> {q.answer === undefined ? 'Not answered' : <>{q.answerText} · {q.correct ? '✓ Correct' : '✗ Not correct'}</>}</li>)}</ul></>
-      : <p>{result.detail.saved ? 'Completed lab review saved.' : 'No completed lab review saved yet.'}</p>}
+      ? <><p>{t('class.dash.inspected', {n: result.detail.inspected, m: result.detail.views})}</p>
+        <ul>{result.detail.questions.map(q => <li key={q.key}><b>{q.label}:</b> {q.answer === undefined ? t('class.dash.notAnswered') : <><span lang="en" dir="ltr">{q.answerText}</span> · {q.correct ? t('class.dash.correct') : t('class.dash.incorrect')}</>}</li>)}</ul></>
+      : <p>{result.detail.saved ? t('class.dash.labSaved') : t('class.dash.labNotSaved')}</p>}
   </div>;
 }
 
 /** Presentational dashboard for one load state; StationDashboard below fetches the data. */
 export function StationDashboardView({ load, topics, results, totals, submissions = [], joinCode, onRefresh }) {
   const [open, setOpen] = useState(null);
-  if (load === 'loading') return <div className="station-dashboard" aria-busy="true"><p role="status" className="class-muted">Loading progress…</p></div>;
-  if (load === 'error') return <div className="station-dashboard"><p role="alert" className="class-status">Couldn’t load progress. Check your connection.</p>
-    <button type="button" className="class-button" onClick={onRefresh}>Try again</button></div>;
-  if (!results.length) return <div className="station-dashboard"><p className="class-muted">No students yet. Share the join code <b>{joinCode}</b>.</p></div>;
+  if (load === 'loading') return <div className="station-dashboard" aria-busy="true"><p role="status" className="class-muted">{t('class.dash.loading')}</p></div>;
+  if (load === 'error') return <div className="station-dashboard"><p role="alert" className="class-status">{t('class.dash.error')}</p>
+    <button type="button" className="class-button" onClick={onRefresh}>{t('btn.tryAgain')}</button></div>;
+  if (!results.length) return <div className="station-dashboard"><p className="class-muted">{t('class.dash.noStudents', {code: <b><bdi dir="ltr">{joinCode}</bdi></b>})}</p></div>;
   const complete = results.filter(s => topics.every(t => s.stations[t.id]?.status === 'done')).length;
   const files = new Map(submissions.map(s => [s.user_id, s]));
   const showFiles = submissions.length > 0;
@@ -36,12 +38,12 @@ export function StationDashboardView({ load, topics, results, totals, submission
   const current = open && results.find(s => s.userId === open.userId);
   const currentTopic = open && topics.find(t => t.id === open.topicId);
   return <div className="station-dashboard" aria-busy={refreshing ? 'true' : undefined}>
-    <div className="station-dashboard-head"><p><b>{complete} of {results.length} complete</b> <span className="class-muted">· every assigned station done</span></p>
-      <span role="status" className="class-muted">{refreshing ? 'Updating…' : ''}</span>
-      <button type="button" className="class-button" onClick={onRefresh}>Refresh</button></div>
+    <div className="station-dashboard-head"><p><b>{t('class.dash.complete', {n: complete, m: results.length})}</b> <span className="class-muted">· {t('class.dash.everyDone')}</span></p>
+      <span role="status" className="class-muted">{refreshing ? t('common.updating') : ''}</span>
+      <button type="button" className="class-button" onClick={onRefresh}>{t('btn.refresh')}</button></div>
     <div className="station-grid-scroll">
       <table className="station-grid">
-        <thead><tr><th scope="col">Student</th>{topics.map(t => <th key={t.id} scope="col" title={t.title}>{num(t)} {t.title}</th>)}{showFiles && <th scope="col">File</th>}</tr></thead>
+        <thead><tr><th scope="col">{t('class.sub.student')}</th>{topics.map(t => <th key={t.id} scope="col" title={t.title}>{num(t)} {t.title}</th>)}{showFiles && <th scope="col">{t('class.dash.file')}</th>}</tr></thead>
         <tbody>
           {results.map(student => <tr key={student.userId}><th scope="row">{student.name}</th>
             {topics.map(t => { const r = student.stations[t.id]; return <td key={t.id}>
@@ -50,8 +52,8 @@ export function StationDashboardView({ load, topics, results, totals, submission
             {showFiles && <td>{files.get(student.userId)?.file_name ?? '—'}</td>}</tr>)}
         </tbody>
         <tfoot>
-          <tr><th scope="row">Done</th>{topics.map(t => <td key={t.id}>{totals[t.id].done}/{totals[t.id].total}</td>)}{showFiles && <td>{submissions.length} files</td>}</tr>
-          <tr><th scope="row">Most missed</th>{topics.map(t => <td key={t.id}>{totals[t.id].mostMissed ?? '—'}</td>)}{showFiles && <td/>}</tr>
+          <tr><th scope="row">{LABEL.done}</th>{topics.map(t => <td key={t.id}>{totals[t.id].done}/{totals[t.id].total}</td>)}{showFiles && <td>{t('class.dash.files', {count: submissions.length})}</td>}</tr>
+          <tr><th scope="row">{t('class.dash.mostMissed')}</th>{topics.map(t => <td key={t.id}>{totals[t.id].mostMissed ?? '—'}</td>)}{showFiles && <td/>}</tr>
         </tfoot>
       </table>
     </div>

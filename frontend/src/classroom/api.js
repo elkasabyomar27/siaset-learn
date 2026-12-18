@@ -1,31 +1,32 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {fmtDateTime, t} from '../i18n/index.js';
 
 // Friendly text for the error codes raised by the classroom database functions and the teacher-request function.
 const MESSAGES = {
-  sign_in_required: 'Sign in to continue.',
-  class_not_found: 'No class uses that code. Check it with your teacher.',
-  own_class: 'You teach this class, so you can’t join it as a student.',
-  class_full: 'This class is full.',
-  not_your_class: 'Only the class teacher can do that.',
-  game_not_found: 'No live game uses that PIN. Check the number on the screen.',
-  own_game: 'You are hosting this game. Join from another account.',
-  nickname_taken: 'Someone in this game already uses that nickname. Pick another.',
-  game_full: 'This game is full.',
-  question_closed: 'Time’s up for this question.',
-  already_answered: 'You already answered this question.',
-  not_in_game: 'Join the game first.',
-  not_your_quiz: 'Only the quiz owner can start it.',
-  details_required: 'Fill in your school and why you want teacher access.',
-  recently_declined: 'Your last request was declined. You can ask again tomorrow.',
-  email_failed: 'The request could not be emailed. Please try again in a minute.',
-  not_configured: 'Teacher requests are not set up on this site yet.',
-  origin_denied: 'Teacher requests aren’t enabled for this web address yet.',
-  link_used_or_invalid: 'This approval link was already used or is no longer valid.',
-  'row-level security': 'You don’t have permission to do that.',
-  'Payload too large': 'That file is too large. The limit is 25 MB.',
-  'mime type': 'That file type isn’t allowed. Use PDF, Word, PowerPoint, Excel, text or an image.',
+  sign_in_required: t('class.err.signInRequired'),
+  class_not_found: t('class.err.classNotFound'),
+  own_class: t('class.err.ownClass'),
+  class_full: t('class.err.classFull'),
+  not_your_class: t('class.err.notYourClass'),
+  game_not_found: t('class.err.gameNotFound'),
+  own_game: t('class.err.ownGame'),
+  nickname_taken: t('class.err.nicknameTaken'),
+  game_full: t('class.err.gameFull'),
+  question_closed: t('class.err.questionClosed'),
+  already_answered: t('class.err.alreadyAnswered'),
+  not_in_game: t('class.err.notInGame'),
+  not_your_quiz: t('class.err.notYourQuiz'),
+  details_required: t('class.err.detailsRequired'),
+  recently_declined: t('class.err.recentlyDeclined'),
+  email_failed: t('class.err.emailFailed'),
+  not_configured: t('class.err.notConfigured'),
+  origin_denied: t('class.err.originDenied'),
+  link_used_or_invalid: t('class.err.linkUsedOrInvalid'),
+  'row-level security': t('class.err.rowLevelSecurity'),
+  'Payload too large': t('class.err.payloadTooLarge'),
+  'mime type': t('class.err.mimeType'),
 };
-export function friendlyError(error, fallback = 'Something went wrong. Please try again.') {
+export function friendlyError(error, fallback = t('class.err.generic')) {
   const text = [error?.message, error?.context?.error, error?.error, typeof error === 'string' ? error : ''].filter(Boolean).join(' ');
   const key = Object.keys(MESSAGES).find(k => text.includes(k));
   return key ? MESSAGES[key] : fallback;
@@ -41,7 +42,7 @@ export async function teacherRequest(client, body) {
   if (error) {
     let detail = null;
     try { detail = await error.context?.json(); } catch { /* not JSON */ }
-    throw Error(friendlyError(detail || error, error.context?.status === 404 ? 'Teacher requests are not set up on this site yet.' : undefined));
+    throw Error(friendlyError(detail || error, error.context?.status === 404 ? t('class.err.notConfigured') : undefined));
   }
   return data;
 }
@@ -100,7 +101,7 @@ export const OPTION_STYLES = [
 
 export function formatDate(value) {
   if (!value) return '';
-  return new Date(value).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+  return fmtDateTime(value, {dateStyle: 'medium', timeStyle: 'short'});
 }
 export function safeFileName(name) {
   const cleaned = String(name).normalize('NFKD').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(-120);

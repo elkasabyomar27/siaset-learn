@@ -18,7 +18,7 @@ export default function RouteExperience() {
   }, []);
 
   useLayoutEffect(() => {
-    document.title = t('route.documentTitle', {title});
+    document.title = String(t('route.documentTitle', {title})).replace(/[\u2066-\u2069]/g, '');
     const changed = previousIdentity.current !== null && previousIdentity.current !== identity;
     previousIdentity.current = identity;
     if (changed) {

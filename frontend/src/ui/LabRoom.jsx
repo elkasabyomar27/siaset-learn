@@ -70,7 +70,7 @@ export default function LabRoom() {
         </div> : <p className="lab-next-done">{t('labRoom.allDone')}</p>}
       </div>
       <aside className="lab-room-progress" aria-label={t('labRoom.yourProgress')}>
-        <div className="lab-room-progress-head"><b>{t('labRoom.progressAll')}</b><bdi><strong>{done}</strong> / {stops.length}</bdi></div>
+        <div className="lab-room-progress-head"><b>{t('labRoom.progressAll')}</b><bdi dir="ltr"><strong>{done}</strong> / {stops.length}</bdi></div>
         <div className="lab-progress" role="progressbar" aria-label={t('common.stationsCompleted')} aria-valuemin={0} aria-valuemax={stops.length} aria-valuenow={done}><i style={{ width: `${Math.round(done / stops.length * 100)}%` }}/></div>
         <p className="lab-quiet">{t('labRoom.evidenceNote')}</p>
         <div className="lab-room-tiles">

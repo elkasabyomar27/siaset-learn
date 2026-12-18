@@ -1,3 +1,4 @@
+import {t} from '../i18n/index.js';
 // Live quiz state and calls, shared by the desktop screens (QuizHost, QuizPlay) and the phone screens.
 // No markup and no styles here, so each surface keeps its own look.
 import {useEffect, useRef, useState} from 'react';
@@ -55,7 +56,7 @@ export function usePlayGame(client, user, sessionId) {
       client.from('quiz_players').select('user_id, nickname, score, correct_count').eq('session_id', sessionId).order('score', {ascending: false}).order('joined_at'),
       client.from('quiz_answers').select('question_index, choice, is_correct, points').eq('session_id', sessionId).eq('user_id', user.id),
     ]);
-    if (s.error || !s.data) { setMessage(s.error ? friendlyError(s.error) : 'This game isn’t available. Check the PIN and join again.'); return; }
+    if (s.error || !s.data) { setMessage(s.error ? friendlyError(s.error) : t('live.unavailable')); return; }
     setSession(s.data); setPlayers(p.data || []);
     setAnswers(Object.fromEntries((a.data || []).map(r => [r.question_index, r])));
   }, 1500);

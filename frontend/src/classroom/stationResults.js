@@ -7,7 +7,9 @@ import { isCorrect } from '../features/transposable-elements/lessonProgress.js';
 import { lessonById } from '../features/transposable-elements/curriculum/lessons.js';
 import { allTopics } from '../features/transposable-elements/curriculum/modules.js';
 
-const QUESTIONS = [['exercise', 'Applied reasoning'], ['check', 'Knowledge check'], ['check2', 'Knowledge check 2']];
+import {t} from '../i18n/index.js';
+
+const QUESTIONS = [['exercise', t('class.dash.applied')], ['check', t('class.dash.check')], ['check2', t('class.dash.check2')]];
 
 /** Topics for the assignment's station ids, in the teacher's order; unknown ids are skipped. */
 export function assignedTopics(stationIds = []) {

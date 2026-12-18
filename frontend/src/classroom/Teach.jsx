@@ -6,11 +6,13 @@ import TeacherClasses from './TeacherClasses.jsx';
 import TeacherQuizzes from './TeacherQuizzes.jsx';
 import ClassroomNav from './ClassroomNav.jsx';
 import './classroom.css';
+import {fmtDate, t} from '../i18n/index.js';
+
 
 export function ClassroomGate({client, user, ready, children}) {
-  if (!client) return <p className="class-notice">Accounts aren’t configured on this site, so classroom features are unavailable.</p>;
-  if (!ready) return <p role="status">Checking your account…</p>;
-  if (!user) return <div className="class-card class-empty"><h2>Sign in to use the classroom</h2><p>Classes, assignments and live quizzes are linked to your account.</p><Link className="class-button primary" to="/account">Sign in or create an account</Link></div>;
+  if (!client) return <p className="class-notice">{t('class.noAccounts')}</p>;
+  if (!ready) return <p role="status">{t('auth.page.checking')}</p>;
+  if (!user) return <div className="class-card class-empty"><h2>{t('class.signInTitle')}</h2><p>{t('class.signInBody')}</p><Link className="class-button primary" to="/account">{t('btn.signInOrCreate')}</Link></div>;
   return children;
 }
 
@@ -22,19 +24,19 @@ function RequestTeacherAccess({client, teacher}) {
     setBusy(true); setMessage('');
     try {
       const result = await teacherRequest(client, {action: 'request', school: values.get('school'), reason: values.get('reason')});
-      setMessage(result.alreadySent ? 'Your request was already sent. The site owner has been emailed.' : result.status === 'approved' ? 'You’re approved.' : 'Request sent. You’ll get an email once the site owner reviews it.');
+      setMessage(result.alreadySent ? t('class.req.already') : result.status === 'approved' ? t('class.req.approved') : t('class.req.sent'));
       teacher.reload();
     } catch (error) { setMessage(error.message); } finally { setBusy(false); }
   }
   const pending = teacher.status === 'pending', declined = teacher.status === 'declined';
   return <section className="class-card teacher-request">
-    <p className="class-eyebrow">TEACHER ACCESS</p>
-    <h2>{pending ? 'Your request is waiting for approval' : declined ? 'Your last request was declined' : 'Become a teacher'}</h2>
-    <p>{pending ? `Sent ${new Date(teacher.request.created_at).toLocaleDateString()}. The site owner reviews every request by email. You can update the details below and resend after 10 minutes.` : 'Teachers can create classes, post assignments and run live quizzes. Tell us a little about where you teach; every request is checked by the site owner.'}</p>
+    <p className="class-eyebrow">{t('class.req.eyebrow')}</p>
+    <h2>{pending ? t('class.req.pending') : declined ? t('class.req.declined') : t('class.req.become')}</h2>
+    <p>{pending ? t('class.req.pendingBody', {date: fmtDate(teacher.request.created_at)}) : t('class.req.intro')}</p>
     <form onSubmit={submit} className="class-form">
-      <label>School or organisation<input name="school" required maxLength={200} defaultValue={teacher.request?.school || ''} disabled={busy}/></label>
-      <label>How will you use SIASET?<textarea name="reason" required maxLength={1000} rows={3} defaultValue={teacher.request?.reason || ''} disabled={busy}/></label>
-      <button className="class-button primary" disabled={busy}>{busy ? 'Sending…' : pending ? 'Resend request' : 'Request teacher access'}</button>
+      <label>{t('class.req.school')}<input name="school" required maxLength={200} defaultValue={teacher.request?.school || ''} disabled={busy}/></label>
+      <label>{t('class.req.reason')}<textarea name="reason" required maxLength={1000} rows={3} defaultValue={teacher.request?.reason || ''} disabled={busy}/></label>
+      <button className="class-button primary" disabled={busy}>{busy ? t('common.sending') : pending ? t('btn.resendRequest') : t('btn.requestTeacher')}</button>
     </form>
     {message && <p role="status" className="class-status">{message}</p>}
   </section>;
@@ -46,15 +48,15 @@ export default function Teach() {
   const [tab, setTab] = useState('classes');
   return <main className="dashboard classroom-page">
     <ClassroomNav/>
-    <header className="class-heading"><p className="class-eyebrow">SIASET / CLASSROOM</p><h1>Teach</h1><p>Run your classes, collect assignments and host live quizzes.</p></header>
+    <header className="class-heading"><p className="class-eyebrow">{t('class.eyebrow')}</p><h1>{t('route.teach')}</h1><p>{t('class.teachLede')}</p></header>
     <ClassroomGate client={client} user={user} ready={ready}>
-      {teacher.status === 'loading' ? <p role="status">Loading…</p>
-        : teacher.status === 'unavailable' ? <p className="class-notice">The classroom isn’t set up on this site yet. The site owner needs to apply the classroom database update.</p>
+      {teacher.status === 'loading' ? <p role="status">{t('common.loading')}</p>
+        : teacher.status === 'unavailable' ? <p className="class-notice">{t('class.notSetUp')}</p>
         : teacher.status !== 'approved' ? <RequestTeacherAccess client={client} teacher={teacher}/>
         : <>
-          <div className="class-tabs" role="tablist" aria-label="Teaching tools">
-            <button role="tab" aria-selected={tab === 'classes'} onClick={() => setTab('classes')}>Classes &amp; assignments</button>
-            <button role="tab" aria-selected={tab === 'quizzes'} onClick={() => setTab('quizzes')}>Live quizzes</button>
+          <div className="class-tabs" role="tablist" aria-label={t('class.tools')}>
+            <button role="tab" aria-selected={tab === 'classes'} onClick={() => setTab('classes')}>{t('class.tabClasses')}</button>
+            <button role="tab" aria-selected={tab === 'quizzes'} onClick={() => setTab('quizzes')}>{t('landing.teach3')}</button>
           </div>
           {tab === 'classes' ? <TeacherClasses client={client}/> : <TeacherQuizzes client={client}/>}
         </>}
