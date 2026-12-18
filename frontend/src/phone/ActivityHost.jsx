@@ -19,6 +19,7 @@ import Thermocycler from '../features/transposable-elements/components/Thermocyc
 import GelBench from '../features/transposable-elements/components/GelBench.jsx';
 import DigestBench from '../features/transposable-elements/components/DigestBench.jsx';
 import Laboratory from '../features/transposable-elements/Laboratory.jsx';
+import {t} from '../i18n/index.js';
 
 const activities = {
   introduction: () => <MobilityGates mode="intro"/>,
@@ -52,7 +53,8 @@ export const hasActivity = lessonId => lessonId in activities;
  * the visual in a card, the controls in the white sheet.
  */
 export function Host({children, wide = false}) {
-  return <div className={`pn-host${wide ? ' pn-host--lab' : ''}`}>{children}</div>;
+  // Station activities are English for now: the whole host keeps English language and left-to-right layout.
+  return <div className={`pn-host${wide ? ' pn-host--lab' : ''}`} lang="en" dir="ltr">{children}</div>;
 }
 
 /** Wraps any hands-on component in the context its stylesheets expect (used by the sandbox route). */
@@ -63,6 +65,6 @@ export function LabFrame({children, page = 'lab'}) {
 export default function ActivityHost({lessonId, laboratory = false}) {
   const render = activities[lessonId];
   if (laboratory) return <LabFrame><Laboratory/></LabFrame>;
-  if (!render) return <p className="pn-note">This station has no hands-on activity.</p>;
+  if (!render) return <p className="pn-note">{t('phone.step.noActivity')}</p>;
   return <Host><div className="app workspace-shell lab-shell" data-surface="academic" data-page="lesson"><div className="lab-page"><main className="laboratory lessons"><article className="panel lesson-body">{render()}</article></main></div></div></Host>;
 }

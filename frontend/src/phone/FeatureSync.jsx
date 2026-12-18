@@ -6,11 +6,12 @@ import {shouldNotify, withReachedDay} from './goalMath.js';
 import {badgeState, goalState, remindersState, useLocalState} from './localState.js';
 import {useXp, xpStore} from './xp.js';
 import {localDay} from './xpMath.js';
+import {tPlain} from '../i18n/index.js';
 
 /** Shows the streak reminder through the service worker when there is one (so it works from an installed app), else directly. */
 export async function showReminder(streak) {
-  const title = `Keep your ${streak}-day streak`;
-  const options = {body: 'One station or a quick review is enough.', icon: '/icons/icon-192.png', tag: 'siaset-streak', data: {url: '/learn'}};
+  const title = tPlain('phone.notify.title', {n: streak});
+  const options = {body: tPlain('phone.notify.body'), icon: '/icons/icon-192.png', tag: 'siaset-streak', data: {url: '/learn'}};
   // Android Chrome has no page Notification constructor, so give a first-visit worker time to activate.
   try {
     const registration = await Promise.race([navigator.serviceWorker?.ready, new Promise(resolve => setTimeout(resolve, 10000))]);

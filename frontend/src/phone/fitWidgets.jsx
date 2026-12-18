@@ -1,4 +1,5 @@
 import {createPortal} from 'react-dom';
+import {t} from '../i18n/index.js';
 
 /** Generic, setting-free previews for a station's empty start screen. They never read the experiment's state. */
 const Strand = () => <svg className="pn-fit-prev" viewBox="0 0 240 120" aria-hidden="true" focusable="false">
@@ -55,7 +56,7 @@ export function Overlay({root, spec, challenge}) {
   if (kind === 'slots') {
     const [n, total] = rest.map(Number);
     return createPortal(<div className={`pn-fit-slots${n > 0 ? ' pn-fit-slots--used' : ''}`} data-pn="overlay" data-pn-kind="slots" aria-hidden="true">
-      {Array.from({length: total}, (_, i) => <span key={i} className={`pn-fit-slot${i < n ? ' is-filled' : i === n ? ' is-next' : ''}`}>{i < n ? '✓' : i === n ? <>+<small>Add a part</small></> : '+'}</span>)}
+      {Array.from({length: total}, (_, i) => <span key={i} className={`pn-fit-slot${i < n ? ' is-filled' : i === n ? ' is-next' : ''}`}>{i < n ? '✓' : i === n ? <>+<small>{t('phone.step.addPart')}</small></> : '+'}</span>)}
     </div>, root);
   }
   if (kind === 'meter') {
@@ -69,7 +70,7 @@ export function Overlay({root, spec, challenge}) {
       </svg>
       <div className="pn-fit-meter-rows">
         {rows.map(([k, v]) => <div key={k} className="pn-fit-meter-row"><span>{k}</span><span className="pn-fit-meter-bar"><i style={{width: `${Math.min(100, Number(v) / 1.2 * 100)}%`}}/></span><b>{v}</b></div>)}
-        <small>Absorbance, 0 to 1.2</small>
+        <small>{t('phone.step.absorbance')}</small>
       </div>
       {challenge && <p className="pn-fit-challenge">{challenge}</p>}
     </div>, root);

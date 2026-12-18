@@ -27,6 +27,7 @@ import PhoneWelcome from './PhoneWelcome.jsx';
 import {LabFrame} from './ActivityHost.jsx';
 import {Helix} from './icons.jsx';
 import {useXp} from './xp.js';
+import {t} from '../i18n/index.js';
 
 const Sandbox = lazy(() => import('../features/transposable-elements/Sandbox.jsx'));
 
@@ -47,9 +48,9 @@ function Home() {
 /** The free sandbox in the station layout: close goes back to the lab, nothing here records progress. */
 function SandboxScreen() {
   return <div className="pn-station-page">
-    <StationBar closeTo="/lab" label="Free bench · never records progress"/>
-    <PhoneStation title="Your DNA playground" chip="Hands-on: Sandbox" activity="sandbox">
-      <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><LabFrame><Sandbox/></LabFrame></Suspense>
+    <StationBar closeTo="/lab" label={t('phone.sandbox.bar')}/>
+    <PhoneStation title={t('phone.sandbox.title')} chip={t('phone.sandbox.chip')} activity="sandbox">
+      <Suspense fallback={<p className="pn-station-note" role="status">{t('common.settingUp')}</p>}><LabFrame><Sandbox/></LabFrame></Suspense>
     </PhoneStation>
   </div>;
 }
@@ -57,8 +58,8 @@ function SandboxScreen() {
 function NotFound() {
   return <Framed><main className="pn-note-page pn-notfound">
     <span className="pn-disc pn-disc--sm"><Helix size={38} stroke="#176D80"/></span>
-    <p className="pn-code">404</p><h1 className="pn-h1">This sample went missing.</h1><p className="pn-body">The page you asked for is not on any bench.</p>
-    <Link className="pn-btn pn-btn--teal" to="/learn">Back to the path</Link><Link className="pn-btn pn-btn--ghost" to="/lab">Open the lab</Link>
+    <p className="pn-code">404</p><h1 className="pn-h1">{t('notFound.title')}</h1><p className="pn-body">{t('notFound.body')}</p>
+    <Link className="pn-btn pn-btn--teal" to="/learn">{t('btn.backToPath')}</Link><Link className="pn-btn pn-btn--ghost" to="/lab">{t('btn.openLab')}</Link>
   </main></Framed>;
 }
 
@@ -69,7 +70,7 @@ export default function PhoneApp() {
     <SoundUnlock/>
     <XpSync/>
     <FeatureSync/>
-    <a className="skip-link" href="#main-content">Skip to content</a>
+    <a className="skip-link" href="#main-content">{t('common.skip')}</a>
     <Routes>
       <Route path="/" element={<Home/>}/>
       <Route path="/learn" element={<Framed><LearnPath/></Framed>}/>

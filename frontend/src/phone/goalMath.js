@@ -1,4 +1,5 @@
 import {localDay} from './xpMath.js';
+import {t} from '../i18n/index.js';
 
 // Pure arithmetic for the daily goal, the streak-at-risk banner and the reminder rule. No React, no storage.
 
@@ -27,7 +28,7 @@ export function withReachedDay(reached, today, todayXp, goal) {
 /** Streak at risk and it is evening: the last active day was yesterday and nothing has been earned today. `summary` is xpMath.summarize(). */
 export const streakWarningDue = (summary, now = new Date(), hour = REMIND_HOUR) => !!summary?.atRisk && summary.streak > 0 && now.getHours() >= hour;
 
-export const streakBannerText = streak => `Keep your ${streak}-day streak: one station or a quick review.`;
+export const streakBannerText = streak => t('phone.streak.banner', {n: streak});
 
 /** One reminder a day, only when the learner opted in, the browser allows it and the streak is at risk in the evening. */
 export function shouldNotify({enabled, permission, summary, now = new Date(), lastDay = null}) {

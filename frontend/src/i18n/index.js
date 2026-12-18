@@ -99,6 +99,9 @@ export function t(key, vars) {
   return rich ? createElement(Fragment, null, ...out) : out.join('');
 }
 
+/** `t` as plain text without isolation marks, for places that are not rendered HTML: document titles, aria-labels, notifications. */
+export const tPlain = (key, vars) => String(t(key, vars)).replace(/[\u2066-\u2069]/g, '');
+
 /** Whether a key exists in the current language (no English fallback). */
 export const has = key => lookup(DICTIONARIES[getLang()], key) !== undefined;
 

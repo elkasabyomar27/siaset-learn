@@ -4,20 +4,21 @@ import {Link, useNavigate} from 'react-router';
 import {useAuth} from '../auth/AuthProvider.jsx';
 import {Back, Close} from './icons.jsx';
 import {sheetStack} from './sheetStack.js';
+import {t} from '../i18n/index.js';
 
 /** The sign-in gate for classroom screens. Same cases and wording as the desktop ClassroomGate. */
 export function Gate({children}) {
   const {client, user, ready} = useAuth();
-  if (!client) return <p className="pn-notice" role="status">Accounts aren’t configured on this site, so classroom features are unavailable.</p>;
-  if (!ready) return <p className="pn-note" role="status">Checking your account…</p>;
-  if (!user) return <section className="pn-card pn-empty"><h2 className="pn-section-title">Sign in to use the classroom</h2><p className="pn-body">Classes, assignments and live quizzes are linked to your account.</p><Link className="pn-btn pn-btn--teal" to="/account">Sign in or create an account</Link></section>;
+  if (!client) return <p className="pn-notice" role="status">{t('class.noAccounts')}</p>;
+  if (!ready) return <p className="pn-note" role="status">{t('phone.checkingAccount')}</p>;
+  if (!user) return <section className="pn-card pn-empty"><h2 className="pn-section-title">{t('class.signInTitle')}</h2><p className="pn-body">{t('class.signInBody')}</p><Link className="pn-btn pn-btn--teal" to="/account">{t('btn.signInOrCreate')}</Link></section>;
   return children;
 }
 
 export const Notice = ({tone = 'info', children}) => children ? <p className={`pn-notice pn-notice--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>{children}</p> : null;
 
 /** Heading for a screen reached from a list: a back control, then the title. */
-export function SubHead({title, eyebrow, onBack, backLabel = 'Back', right}) {
+export function SubHead({title, eyebrow, onBack, backLabel = t('btn.back'), right}) {
   return <header className="pn-subhead">
     <button type="button" className="pn-iconbtn" onClick={onBack} aria-label={backLabel}><Back size={22}/></button>
     <div className="pn-subhead-text">{eyebrow && <p className="pn-eyebrow">{eyebrow}</p>}<h1 className="pn-subtitle">{title}</h1></div>
@@ -60,7 +61,7 @@ export function Sheet({title, onClose, children, tall = false}) {
   return createPortal(<div className="pn-root pn-scrim pn-scrim--sheet" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className={`pn-modal pn-sheetbox${tall ? ' is-tall' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={box} tabIndex={-1}>
       <span className="pn-grabber" aria-hidden="true"/>
-      <div className="pn-sheet-bar"><h2>{title}</h2><button type="button" className="pn-iconbtn" onClick={onClose} aria-label="Close"><Close size={20}/></button></div>
+      <div className="pn-sheet-bar"><h2>{title}</h2><button type="button" className="pn-iconbtn" onClick={onClose} aria-label={t('btn.close')}><Close size={20}/></button></div>
       {children}
     </div>
   </div>, document.body);
@@ -75,7 +76,7 @@ export function useConfirm() {
     {state.text && <p className="pn-body">{state.text}</p>}
     <div className="pn-actions">
       <button type="button" className={`pn-btn ${state.danger === false ? 'pn-btn--teal' : 'pn-btn--red'}`} onClick={() => close(true)}>{state.action}</button>
-      <button type="button" className="pn-btn pn-btn--ghost" onClick={() => close(false)}>{state.cancel ?? 'Cancel'}</button>
+      <button type="button" className="pn-btn pn-btn--ghost" onClick={() => close(false)}>{state.cancel ?? t('btn.cancel')}</button>
     </div>
   </Sheet>;
   return [ask, node];
@@ -102,7 +103,7 @@ export function FullSheet({title, onClose, footer, children}) {
   const box = useRef(null);
   useSheetBehaviour(box, onClose);
   return createPortal(<div className="pn-root pn-full" role="dialog" aria-modal="true" aria-label={title} ref={box} tabIndex={-1}>
-    <header className="pn-full-top"><button type="button" className="pn-close" onClick={onClose} aria-label="Close"><Close size={24}/></button><h2>{title}</h2></header>
+    <header className="pn-full-top"><button type="button" className="pn-close" onClick={onClose} aria-label={t('btn.close')}><Close size={24}/></button><h2>{title}</h2></header>
     <div className="pn-full-body">{children}</div>
     {footer && <footer className="pn-footer pn-full-foot">{footer}</footer>}
   </div>, document.body);

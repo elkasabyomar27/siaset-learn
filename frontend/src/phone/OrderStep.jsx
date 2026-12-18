@@ -4,6 +4,7 @@ import {hapticCorrect, hapticWrong} from './haptics.js';
 import FeedbackSheet from './FeedbackSheet.jsx';
 import {StepShell} from './AnswerStep.jsx';
 import {checkOrder} from './practice.js';
+import {t, tPlain} from '../i18n/index.js';
 
 /** Tile ids that spell the correct order (a tile with a repeated label can stand in for either copy). */
 function solvedIds(item) {
@@ -28,27 +29,27 @@ export default function OrderStep({dock, chip, item, savedCorrect, submit, onCon
     if (result.ok) hapticCorrect(); else hapticWrong();
   }
   return <>
-    <StepShell chip={chip} title="Put the parts in order">
-      <p className="pn-body">Build the <b>{item.label}</b> view from top to bottom. Tap a part to place it, tap a placed part to take it back.</p>
-      <ol className="pn-slots" aria-label="Your order">
+    <StepShell chip={chip} title={t('phone.step.orderTitle')}>
+      <p className="pn-body">{t('phone.step.orderBody', {view: <b lang="en" dir="ltr">{item.label}</b>})}</p>
+      <ol className="pn-slots" aria-label={t('phone.step.yourOrder')} lang="en">
         {Array.from({length: total}, (_, slot) => {
           const id = answer[slot], filled = id !== undefined;
           const tone = phase === 'right' ? ' is-right' : phase === 'wrong' ? ' is-wrong' : '';
           return <li key={slot}>{filled
-            ? <button type="button" className={`pn-slot is-filled${tone}`} disabled={!building} onClick={() => setAnswer(answer.filter(x => x !== id))} aria-label={`Part ${slot + 1}: ${label(id)}. Tap to remove.`}><i>{slot + 1}</i><span>{label(id)}</span></button>
+            ? <button type="button" className={`pn-slot is-filled${tone}`} disabled={!building} onClick={() => setAnswer(answer.filter(x => x !== id))} aria-label={tPlain('phone.step.partAria', {n: slot + 1, label: label(id)})}><i>{slot + 1}</i><span>{label(id)}</span></button>
             : <span className="pn-slot"><i>{slot + 1}</i></span>}</li>;
         })}
       </ol>
-      <div role="group" aria-label="Parts to place" className="pn-pieces">
+      <div role="group" aria-label={t('phone.step.partsToPlace')} className="pn-pieces" lang="en">
         {item.tiles.filter(tile => !answer.includes(tile.id)).map(tile => <button key={tile.id} type="button" className="pn-piece" disabled={!building} onClick={() => setAnswer([...answer, tile.id])}>{tile.label}</button>)}
       </div>
     </StepShell>
     {dock && createPortal(building
-      ? <footer className="pn-footer"><button type="button" className="pn-btn pn-btn--teal" disabled={answer.length < total} onClick={check}>Check</button></footer>
+      ? <footer className="pn-footer"><button type="button" className="pn-btn pn-btn--teal" disabled={answer.length < total} onClick={check}>{t('btn.check')}</button></footer>
       : <FeedbackSheet right={phase === 'right'} xp={phase === 'right' ? xp : 0}
-          title={phase === 'right' ? (already ? 'You answered this correctly' : tries === 1 ? 'Right on the first try' : 'Correct') : 'Not quite'}
-          text={phase === 'right' ? `Order: ${item.correct.join(', ')}. ${item.explanation}` : `${placed} of ${total} in the right place. Look at the arrows and the labels, then try again.`}
-          actionLabel={phase === 'right' ? continueLabel : 'Try again'}
+          title={phase === 'right' ? (already ? t('phone.step.answeredBefore') : tries === 1 ? t('phone.step.firstTry') : t('phone.step.correct')) : t('phone.step.notQuite')}
+          text={phase === 'right' ? t('phone.step.orderRight', {order: item.correct.join(', '), explanation: item.explanation}) : t('phone.step.orderWrong', {placed, total})}
+          actionLabel={phase === 'right' ? continueLabel : t('btn.tryAgain')}
           onAction={phase === 'right' ? onContinue : () => { setAnswer([]); setPhase('build'); }}/>, dock)}
   </>;
 }

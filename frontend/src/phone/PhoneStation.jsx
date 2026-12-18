@@ -4,6 +4,7 @@ import {Close} from './icons.jsx';
 import {sheetTop} from './stationLayout.js';
 import StationFit from './StationFit.jsx';
 import {hasPlan} from './stationPlans.js';
+import {t} from '../i18n/index.js';
 
 const SHEET_LEAD = 24;
 const ROOT = '.lesson-body > section, .lab-page > main.story-lab';
@@ -48,7 +49,7 @@ export default function PhoneStation({title, chip, activity, children}) {
     return () => { resizer.disconnect(); mutations.disconnect(); };
   }, [fit]);
   return <div className={`pn-station${fit ? ' pn-fit' : ''}`} ref={station}>
-    <h1 className="pn-sr" ref={heading} tabIndex={-1}>{title}</h1>
+    <h1 className="pn-sr" ref={heading} tabIndex={-1} lang="en">{title}</h1>
     {fit ? <StationFit activity={activity} chip={chip}/> : chip && <p className="pn-station-chip" aria-hidden="true">{chip}</p>}
     {children}
   </div>;
@@ -57,7 +58,7 @@ export default function PhoneStation({title, chip, activity, children}) {
 /** Top bar for stations that are not inside the lesson player (the sandbox): close, label. */
 export function StationBar({closeTo, label}) {
   return <header className="pn-lesson-top pn-station-bar">
-    <Link to={closeTo} className="pn-close" aria-label="Close station"><Close size={22} stroke="#C6DBE5"/></Link>
+    <Link to={closeTo} className="pn-close" aria-label={t('phone.step.closeStation')}><Close size={22} stroke="#C6DBE5"/></Link>
     <span className="pn-station-bar-label">{label}</span>
   </header>;
 }

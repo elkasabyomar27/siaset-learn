@@ -45,3 +45,7 @@ text:lang(ar), tspan:lang(ar) { letter-spacing: 0; }
 .lang-switch { font: inherit; font-weight: 600; font-size: 14px; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; background: transparent; color: inherit; cursor: pointer; }
 .lang-switch span { font-family: var(--font-ar), 'Noto Sans Arabic', Tahoma, sans-serif; }
 .lang-switch span:lang(en) { font-family: var(--font-body, system-ui), sans-serif; }
+
+/* Lesson content inside translated chrome: keeps its own language and direction without adding a layout box. */
+.pn-en { display: contents; }
+.pn-welcome-lang { align-self: flex-end; margin-block-end: 8px; }

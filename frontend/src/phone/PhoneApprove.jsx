@@ -4,6 +4,7 @@ import {useAuth} from '../auth/AuthProvider.jsx';
 import {formatDate, teacherRequest} from '../classroom/api.js';
 import {Cap, Check} from './icons.jsx';
 import {Notice} from './ui.jsx';
+import {t} from '../i18n/index.js';
 
 /**
  * /teach/approve on a phone. Opened from the approval email: the one-time token in the link is the permission to decide,
@@ -28,18 +29,18 @@ export default function PhoneApprove() {
   }
   return <main className="pn-solo" id="main-content" tabIndex={-1}>
     <header><Link to="/" aria-label="SiaSet home"><img src="/branding/siaset-logo-compact-light.svg" alt="SiaSet" width="104" height="30"/></Link></header>
-    <div><p className="pn-eyebrow">Teacher request</p><h1 className="pn-title">Review teacher request</h1></div>
-    {!client ? <Notice>Accounts aren’t configured on this site.</Notice>
+    <div><p className="pn-eyebrow">{t('phone.approve.eyebrow')}</p><h1 className="pn-title">{t('phone.approve.title')}</h1></div>
+    {!client ? <Notice>{t('class.approve.noAccounts')}</Notice>
       : result ? <section className="pn-card"><span className={`pn-num ${result.status === 'approved' ? 'pn-num--done' : 'pn-num--icon'}`}>{result.status === 'approved' ? <Check size={20} stroke="#fff" width={3}/> : <Cap size={20}/>}</span>
-          <h2 className="pn-section-title">{result.status === 'approved' ? `${result.display_name} is now a teacher` : `${result.display_name}’s request was declined`}</h2>
-          <p className="pn-body">{result.notified ? 'They’ve been emailed the outcome.' : 'The outcome email could not be sent, so let them know yourself.'}</p></section>
+          <h2 className="pn-section-title">{result.status === 'approved' ? t('phone.approve.approved', {name: result.display_name}) : t('class.approve.declined', {name: result.display_name})}</h2>
+          <p className="pn-body">{result.notified ? t('class.approve.notified') : t('class.approve.notNotified')}</p></section>
       : message ? <Notice tone="error">{message}</Notice>
-      : !request ? <p className="pn-note" role="status">Checking the link…</p>
+      : !request ? <p className="pn-note" role="status">{t('class.approve.checking')}</p>
       : <section className="pn-card pn-review">
-          <dl><dt>Name</dt><dd>{request.display_name}</dd><dt>Email</dt><dd>{request.email || '—'}</dd><dt>School / organisation</dt><dd>{request.school}</dd><dt>How they’ll use SIASET</dt><dd>{request.reason}</dd><dt>Requested</dt><dd>{formatDate(request.created_at)}</dd></dl>
-          <p className="pn-note">Teachers can create classes, see their own students’ submissions and host live quizzes. This link works once.</p>
-          <button type="button" className="pn-btn pn-btn--teal" disabled={busy} onClick={() => decide('approve')}>Approve teacher</button>
-          <button type="button" className="pn-btn pn-btn--ghost pn-danger" disabled={busy} onClick={() => decide('decline')}>Decline</button>
+          <dl><dt>{t('class.approve.name')}</dt><dd><bdi>{request.display_name}</bdi></dd><dt>{t('phone.approve.email')}</dt><dd><bdi dir="ltr">{request.email || '—'}</bdi></dd><dt>{t('class.approve.school')}</dt><dd dir="auto">{request.school}</dd><dt>{t('class.approve.use')}</dt><dd dir="auto">{request.reason}</dd><dt>{t('class.approve.requested')}</dt><dd>{formatDate(request.created_at)}</dd></dl>
+          <p className="pn-note">{t('class.approve.note')}</p>
+          <button type="button" className="pn-btn pn-btn--teal" disabled={busy} onClick={() => decide('approve')}>{t('btn.approveTeacher')}</button>
+          <button type="button" className="pn-btn pn-btn--ghost pn-danger" disabled={busy} onClick={() => decide('decline')}>{t('btn.decline')}</button>
         </section>}
   </main>;
 }

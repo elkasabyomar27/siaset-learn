@@ -7,6 +7,7 @@ import {scoreAssessment} from '../features/transposable-elements/assessment.js';
 import {xpStore, useXp} from './xp.js';
 import {Spark, Helix, Flask, Bars, People, Person} from './icons.jsx';
 import {unlockSound} from './sound.js';
+import {fmtNumber, t} from '../i18n/index.js';
 
 const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@500;600;700&display=swap';
 
@@ -54,19 +55,19 @@ export function XpSync() {
 
 export function StatsStrip({compact = false}) {
   const {streak, total, atRisk} = useXp();
-  const label = streak === 0 ? 'Start a streak' : atRisk ? 'Streak at risk' : `${streak} day streak`;
+  const label = streak === 0 ? t('phone.streak.start') : atRisk ? t('phone.streak.risk') : t('phone.streak.days', {count: streak});
   return <div className={`pn-stats${compact ? ' pn-stats--compact' : ''}`}>
-    <span className={`pn-chip pn-chip--streak${atRisk ? ' is-risk' : streak === 0 ? ' is-idle' : ''}`}><Helix size={16} width={2.6}/>{compact && streak > 0 && !atRisk ? `${streak} day${streak === 1 ? '' : 's'}` : label}{atRisk && streak > 0 ? <span className="pn-chip-note">{streak} days</span> : null}</span>
-    <span className="pn-chip pn-chip--xp"><Spark size={16} width={2.2}/>{total.toLocaleString()} XP</span>
+    <span className={`pn-chip pn-chip--streak${atRisk ? ' is-risk' : streak === 0 ? ' is-idle' : ''}`}><Helix size={16} width={2.6}/>{compact && streak > 0 && !atRisk ? t('phone.streak.short', {count: streak}) : label}{atRisk && streak > 0 ? <span className="pn-chip-note">{t('phone.streak.short', {count: streak})}</span> : null}</span>
+    <span className="pn-chip pn-chip--xp"><Spark size={16} width={2.2}/><bdi dir="ltr">{t('phone.xpAmount', {n: fmtNumber(total)})}</bdi></span>
   </div>;
 }
 
 const TABS = [
-  {id: 'learn', label: 'Learn', Icon: Helix, to: '/'},
-  {id: 'lab', label: 'Lab', Icon: Flask, to: '/lab'},
-  {id: 'practice', label: 'Practice', Icon: Bars, to: '/practice'},
-  {id: 'classes', label: 'Classes', Icon: People, to: '/classes'},
-  {id: 'me', label: 'Me', Icon: Person, to: '/account'},
+  {id: 'learn', label: () => t('phone.tabs.learn'), Icon: Helix, to: '/'},
+  {id: 'lab', label: () => t('phone.tabs.lab'), Icon: Flask, to: '/lab'},
+  {id: 'practice', label: () => t('phone.tabs.practice'), Icon: Bars, to: '/practice'},
+  {id: 'classes', label: () => t('phone.tabs.classes'), Icon: People, to: '/classes'},
+  {id: 'me', label: () => t('phone.tabs.me'), Icon: Person, to: '/account'},
 ];
 
 export function activeTab(pathname) {
@@ -85,14 +86,14 @@ export function TabBar({started}) {
   const teacher = useTeacherStatus(client, user);
   const current = activeTab(pathname);
   const tabs = TABS.map(tab => tab.id === 'classes' && teacher.status === 'approved' ? {...tab, to: '/teach'} : tab.id === 'learn' && !started ? {...tab, to: '/learn'} : tab);
-  return <nav className="pn-tabs" aria-label="Main">
+  return <nav className="pn-tabs" aria-label={t('phone.mainNav')}>
     {tabs.map(tab => { const {id, label, to} = tab, Icon = tab.Icon; return <Link key={id} to={to} className={`pn-tab${current === id ? ' is-active' : ''}`} aria-current={current === id ? 'page' : undefined}>
-      <span className="pn-tab-icon"><Icon size={22}/></span>{label}
+      <span className="pn-tab-icon"><Icon size={22}/></span>{label()}
     </Link>; })}
   </nav>;
 }
 
-export const Loading = () => <main className="pn-note-page" aria-busy="true"><p role="status" className="pn-note">Setting up the bench…</p></main>;
+export const Loading = () => <main className="pn-note-page" aria-busy="true"><p role="status" className="pn-note">{t('common.settingUp')}</p></main>;
 
 /** Screen with the bottom tab bar. */
 export function Framed({started = true, children}) {

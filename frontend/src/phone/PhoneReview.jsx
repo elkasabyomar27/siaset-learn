@@ -9,6 +9,7 @@ import {HeartPill} from './HeartsUi.jsx';
 import {Close, Target} from './icons.jsx';
 import {heartsState, reviewLog, useHearts} from './localState.js';
 import {reviewDoneRef} from './reviewModel.js';
+import {t} from '../i18n/index.js';
 
 /**
  * The quick daily review: up to five questions from stations the learner finished, one per screen, one try each.
@@ -53,18 +54,18 @@ export default function PhoneReview() {
     const item = questions[index], last = index === questions.length - 1;
     return <div className="pn-lesson pn-practice">
       <header className="pn-lesson-top">
-        <button type="button" className="pn-close" aria-label="Close review" onClick={() => navigate('/learn')}><Close size={22} stroke="#526B7C"/></button>
-        <div className="pn-bar pn-bar--lesson" role="progressbar" aria-label="Review progress" aria-valuenow={index} aria-valuemin={0} aria-valuemax={questions.length}><span style={{width: `${index / questions.length * 100}%`}}/></div>
+        <button type="button" className="pn-close" aria-label={t('phone.reviewScreen.close')} onClick={() => navigate('/learn')}><Close size={22} stroke="#526B7C"/></button>
+        <div className="pn-bar pn-bar--lesson" role="progressbar" aria-label={t('phone.reviewScreen.progress')} aria-valuenow={index} aria-valuemin={0} aria-valuemax={questions.length}><span style={{width: `${index / questions.length * 100}%`}}/></div>
         <HeartPill/>
         <span className="pn-step-count">{index + 1}/{questions.length}</span>
       </header>
       <main className="pn-lesson-main" id="main-content" tabIndex={-1} key={item.id}>
-        <AnswerStep dock={dock} chip={`Daily review · ${item.chip}`} tone={item.n % 2 ? 'teal' : 'amber'} title={item.title} options={item.options} correctIndex={item.correct} shuffleSeed={`review:${item.n}:${item.title}`}
+        <AnswerStep dock={dock} chip={t('phone.reviewScreen.chip', {chip: item.chip})} tone={item.n % 2 ? 'teal' : 'amber'} title={item.title} options={item.options} correctIndex={item.correct} shuffleSeed={`review:${item.n}:${item.title}`}
           lead={item.lead ? <p className="pn-cloze">{item.lead}</p> : null}
           savedCorrect={false} lockWrong
           submit={choice => answer(item, choice)}
-          right={item.explanation} wrong={`Correct answer: ${item.options[item.correct]}. ${item.explanation}`}
-          onContinue={() => (last ? finish() : setIndex(index + 1))} continueLabel={last ? 'See results' : 'Continue'}/>
+          right={item.explanation} wrong={t('phone.reviewScreen.correctWas', {answer: item.options[item.correct], explanation: item.explanation})}
+          onContinue={() => (last ? finish() : setIndex(index + 1))} continueLabel={last ? t('btn.seeResults') : t('btn.continue')}/>
       </main>
       <div className="pn-dock" ref={setDock}/>
     </div>;
@@ -74,14 +75,14 @@ export default function PhoneReview() {
     const {correct, xp, hearts: back} = result.current;
     return <Framed><main className="pn-screen" aria-labelledby="pn-review-title">
       <section className="pn-hero pn-hero--score">
-        <p className="pn-hero-eyebrow">Daily review</p>
-        <h1 id="pn-review-title" className="pn-score" role="status">{correct} of {questions.length} right</h1>
-        <p className="pn-hero-line">{xp > 0 ? `+${xp} XP. ` : ''}{back > 0 ? `${back} heart${back === 1 ? '' : 's'} back. ` : ''}Today counts toward your streak.</p>
+        <p className="pn-hero-eyebrow">{t('phone.review.title')}</p>
+        <h1 id="pn-review-title" className="pn-score" role="status">{t('phone.reviewScreen.score', {correct, total: questions.length})}</h1>
+        <p className="pn-hero-line">{xp > 0 ? <bdi dir="ltr">{t('phone.reviewScreen.xp', {n: xp})}</bdi> : ''}{back > 0 ? t('phone.reviewScreen.heartsBack', {count: back}) : ''}{t('phone.reviewScreen.counts')}</p>
       </section>
       <StatsStrip/>
       <div className="pn-actions">
-        <Link className="pn-btn pn-btn--orange" to="/learn">Back to the path</Link>
-        <Link className="pn-btn pn-btn--ghost" to="/practice">Open practice</Link>
+        <Link className="pn-btn pn-btn--orange" to="/learn">{t('btn.backToPath')}</Link>
+        <Link className="pn-btn pn-btn--ghost" to="/practice">{t('btn.openPractice')}</Link>
       </div>
       <BadgeSheet/>
     </main></Framed>;
@@ -89,15 +90,15 @@ export default function PhoneReview() {
 
   return <Framed><main className="pn-screen">
     <header className="pn-screen-head">
-      <div><p className="pn-eyebrow">Practice</p><h1 className="pn-title">Daily review</h1></div>
+      <div><p className="pn-eyebrow">{t('phone.complete.practice')}</p><h1 className="pn-title">{t('phone.review.title')}</h1></div>
       <StatsStrip compact/>
     </header>
-    <section className="pn-card pn-card--plain" aria-label="About the daily review">
+    <section className="pn-card pn-card--plain" aria-label={t('phone.reviewScreen.about')}>
       <span className="pn-num pn-num--icon"><Target size={20}/></span>
-      {status === 'ready' && <><p className="pn-body">{items.length} question{items.length === 1 ? '' : 's'} from stations you finished. One try each. A correct answer gives a heart back and counts toward your streak. It never changes your saved progress.</p></>}
-      {status === 'done' && <p className="pn-body">You finished today’s review: {log.correct} of {log.total} right. A new set is ready tomorrow.</p>}
-      {status === 'locked' && <p className="pn-body">Finish a station to unlock review.</p>}
+      {status === 'ready' && <><p className="pn-body">{t('phone.reviewScreen.ready', {count: items.length})}</p></>}
+      {status === 'done' && <p className="pn-body">{t('phone.reviewScreen.done', {correct: log.correct, total: log.total})}</p>}
+      {status === 'locked' && <p className="pn-body">{t('phone.reviewScreen.locked')}</p>}
     </section>
-    {status === 'ready' ? <button type="button" className="pn-btn pn-btn--orange" onClick={start}>Start review</button> : <Link className="pn-btn pn-btn--teal" to="/learn">Back to the path</Link>}
+    {status === 'ready' ? <button type="button" className="pn-btn pn-btn--orange" onClick={start}>{t('btn.startReview')}</button> : <Link className="pn-btn pn-btn--teal" to="/learn">{t('btn.backToPath')}</Link>}
   </main></Framed>;
 }
