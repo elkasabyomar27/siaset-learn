@@ -1,12 +1,13 @@
+import {t} from '../i18n/index.js';
 // Client-side guidance only. Supabase Auth still enforces its own password policy on the server.
 export const MIN_PASSWORD_LENGTH = 12;
 const COMMON = ['password', 'passw0rd', 'qwerty', 'azerty', '123456', '654321', 'letmein', 'welcome', 'admin', 'iloveyou', 'abc123', 'monkey', 'dragon', 'football', 'siaset'];
 export const LEVELS = [
   {id: 'empty', label: '', bars: 0},
-  {id: 'weak', label: 'Weak', bars: 1},
-  {id: 'fair', label: 'Fair', bars: 2},
-  {id: 'good', label: 'Good', bars: 3},
-  {id: 'strong', label: 'Strong', bars: 4},
+  {id: 'weak', label: t('auth.pw.weak'), bars: 1},
+  {id: 'fair', label: t('auth.pw.fair'), bars: 2},
+  {id: 'good', label: t('auth.pw.good'), bars: 3},
+  {id: 'strong', label: t('auth.pw.strong'), bars: 4},
 ];
 
 /** Personal words worth refusing: the email's local part and each word of the display name. */
@@ -45,18 +46,18 @@ export function passwordStrength(password = '', context) {
   const value = String(password), lower = value.toLowerCase();
   const pattern = predictablePart(value);
   const personal = personalWords(context).find(word => lower.includes(word));
-  const shown = text => `“${text}”`;
+  const shown = text => t('auth.pw.quoted', {text});
   const checks = [
-    {id: 'length', label: `At least ${MIN_PASSWORD_LENGTH} characters`, met: value.length >= MIN_PASSWORD_LENGTH, required: true,
-      fix: `Add ${MIN_PASSWORD_LENGTH - value.length} more character${MIN_PASSWORD_LENGTH - value.length === 1 ? '' : 's'}`},
-    {id: 'lower', label: 'A lowercase letter', met: /[a-z]/.test(value)},
-    {id: 'upper', label: 'An uppercase letter', met: /[A-Z]/.test(value)},
-    {id: 'number', label: 'A number', met: /\d/.test(value)},
-    {id: 'symbol', label: 'A symbol, such as ! ? # or %', met: /[^A-Za-z0-9\s]/.test(value)},
-    {id: 'pattern', label: 'No common words, sequences or repeats', met: !!value && !pattern, required: true,
-      fix: pattern ? `Change ${shown(pattern)}: it’s a common pattern that is guessed first` : ''},
-    {id: 'personal', label: 'Doesn’t contain your name or email', met: !!value && !personal, required: true,
-      fix: personal ? `Remove ${shown(personal)}: it’s part of your name or email` : ''},
+    {id: 'length', label: t('auth.pw.length', {n: MIN_PASSWORD_LENGTH}), met: value.length >= MIN_PASSWORD_LENGTH, required: true,
+      fix: t('auth.pw.addMore', {count: MIN_PASSWORD_LENGTH - value.length})},
+    {id: 'lower', label: t('auth.pw.lower'), met: /[a-z]/.test(value)},
+    {id: 'upper', label: t('auth.pw.upper'), met: /[A-Z]/.test(value)},
+    {id: 'number', label: t('auth.pw.number'), met: /\d/.test(value)},
+    {id: 'symbol', label: t('auth.pw.symbol'), met: /[^A-Za-z0-9\s]/.test(value)},
+    {id: 'pattern', label: t('auth.pw.pattern'), met: !!value && !pattern, required: true,
+      fix: pattern ? t('auth.pw.patternFix', {text: shown(pattern)}) : ''},
+    {id: 'personal', label: t('auth.pw.personal'), met: !!value && !personal, required: true,
+      fix: personal ? t('auth.pw.personalFix', {text: shown(personal)}) : ''},
   ];
   const acceptable = checks.every(check => !check.required || check.met);
   let level;

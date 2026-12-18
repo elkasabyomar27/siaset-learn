@@ -7,7 +7,7 @@
 .topic-evidence-state { display:inline-flex; align-items:center; gap:6px; font-size:9px; color:#526B7C; }
 .topic-evidence-state i { height:5px; width:5px; border:1px solid #166653; border-radius:50%; }
 .topic-evidence-state.is-completed { color:#166653; }.topic-evidence-state.is-completed i { background:#166653; border-color:#166653; }
-.topic-navigation-controls select { max-width:260px; min-height:42px; padding:10px 30px 10px 12px; border:1px solid #CBD9E2; background:#FFFFFF; border-radius:7px; color:#166653; font-size:11px; }
+.topic-navigation-controls select { max-width:260px; min-height:42px; padding-block:10px 10px;padding-inline:12px 30px; border:1px solid #CBD9E2; background:#FFFFFF; border-radius:7px; color:#166653; font-size:11px; }
 .topic-arrows { display:flex; gap:5px; }
 .topic-arrows > :is(a,span) { display:grid; place-items:center; width:40px; height:42px; border:1px solid #CBD9E2; border-radius:7px; background:#FFFFFF; font-size:17px; color:#166653; }
 .topic-arrows > a:hover { background:#F5F8FC; border-color:#166653; }
@@ -41,7 +41,7 @@
 .workspace-shell .topic-workspace .lesson-section > .quiet { font-size:11px; color:#526B7C; line-height:1.85; padding-top:12px; border-top:1px solid #CBD9E2; }
 .topic-workspace .lesson-section > ul { padding:0; margin:20px 0 30px; list-style:none; display:grid; gap:10px; }
 .topic-workspace .lesson-section > ul li { padding:12px 16px; border:1px solid #CBD9E2; border-radius:8px; background:#FFFFFF; color:#166653; font-size:13px; line-height:1.8; }
-.topic-workspace .lesson-section > ul li::before { content:'↗'; display:inline-block; margin-right:10px; color:#166653; }
+.topic-workspace .lesson-section > ul li::before { content:'↗'; display:inline-block; margin-inline-end:10px; color:#166653; }
 .topic-workspace .lesson-section > .tags { margin-top:20px; gap:8px; }
 .workspace-shell .topic-workspace .tags span { background:#EAF2F6; border:1px solid #CBD9E2; color:#166653; font-size:11px; padding:8px 12px; border-radius:20px; }
 .topic-workspace .exploration-tabs { display:flex; flex-wrap:wrap; padding:12px; border:1px solid #CBD9E2; background:#F5F8FC; border-radius:10px; gap:8px; margin:22px 0; }
@@ -49,7 +49,7 @@
 .workspace-shell .topic-workspace .exploration-tabs button[aria-pressed=true] { color:#166653; border-color:#166653; background:#E7F5EF; box-shadow:inset 0 -3px #10283F; }
 .topic-workspace .scientific-diagram { position:relative; margin:24px 0; border:1px solid #3c5361; border-radius:12px; background:radial-gradient(#758b9b25 1px,transparent 1px),#11212b; background-size:20px 20px; padding:16px; scrollbar-width:thin; scrollbar-color:#6d8691 #14232b; }
 .topic-workspace .scientific-diagram .lesson-svg { background:transparent; border:0; min-width:560px; max-height:none; width:100%; }
-.topic-workspace .lesson-section > p[role=status]:not(.feedback) { padding:16px 20px; background:#F5F8FC; border:1px solid #CBD9E2; border-left:3px solid #166653; border-radius:8px; color:#166653; font-size:13px; }
+.topic-workspace .lesson-section > p[role=status]:not(.feedback) { padding:16px 20px; background:#F5F8FC; border:1px solid #CBD9E2; border-inline-start:3px solid #166653; border-radius:8px; color:#166653; font-size:13px; }
 .workspace-shell .topic-workspace .lesson-section:has(> .lesson-question) { background:#FFFFFF; border-top:3px solid #166653; }
 .topic-workspace .lesson-question { border:0; margin:0; padding:0; display:grid; gap:10px; min-width:0; }
 .workspace-shell .topic-workspace .lesson-question legend { font-size:19px; line-height:1.7; color:#10283F; max-width:70ch; margin-bottom:22px; }
@@ -61,8 +61,8 @@
 .topic-workspace .lesson-question .answer-text { flex:1; min-width:0; }
 .topic-workspace .lesson-question .answer-verdict { flex-shrink:0; font-size:12px; font-weight:600; letter-spacing:.02em; white-space:nowrap; }
 .topic-workspace .lesson-question input { margin:4px 0 0; width:17px; height:17px; flex-shrink:0; accent-color:#166653; }
-.workspace-shell .topic-workspace .lesson-section .feedback { padding:17px 20px; margin:20px 0 0; border:1px solid #F5B75E; border-left:3px solid #F5B75E; background:#F5F8FC; color:#805214; border-radius:8px; font-size:13px; line-height:1.9; }
-.workspace-shell .topic-workspace .lesson-section .feedback.good { background:#F5F8FC; border-color:#166653; border-left-color:#166653; color:#166653; }
+.workspace-shell .topic-workspace .lesson-section .feedback { padding:17px 20px; margin:20px 0 0; border:1px solid #F5B75E; border-inline-start:3px solid #F5B75E; background:#F5F8FC; color:#805214; border-radius:8px; font-size:13px; line-height:1.9; }
+.workspace-shell .topic-workspace .lesson-section .feedback.good { background:#F5F8FC; border-color:#166653; border-inline-start-color:#166653; color:#166653; }
 .workspace-shell .topic-workspace .lessons .primary-button { min-height:46px; padding:12px 18px; font-size:12px; border:1px solid #166653; background:#166653; color:#fff; border-radius:7px; }
 .workspace-shell .topic-workspace .lessons .primary-button:disabled { color:#526B7C; border-color:#CBD9E2; background:#F5F8FC; opacity:1; cursor:not-allowed; }
 .topic-workspace .lesson-section > label { display:grid; gap:10px; color:#166653; font-size:12px; margin-block:20px 12px; }
@@ -88,7 +88,7 @@
   .topic-navigation-controls { gap:8px; }
   .topic-evidence-state { flex-basis:100%; }
   .topic-navigation-controls > label { flex:1; min-width:0; }
-  .topic-navigation-controls select { width:100%; max-width:100%; font-size:10px; padding-right:16px; }
+  .topic-navigation-controls select { width:100%; max-width:100%; font-size:10px; padding-inline-end:16px; }
   .topic-arrows { flex-shrink:0; }
   .topic-edition { font-size:7px; gap:10px; }
   .topic-edition > span:last-child { display:none; }
@@ -114,7 +114,7 @@
 .topic-workspace .model-notes > summary::before { content:'+'; display:inline-grid; place-items:center; width:22px; height:22px; border:1px solid #CBD9E2; border-radius:50%; color:#166653; font-size:14px; flex-shrink:0; }
 .topic-workspace .model-notes[open] > summary::before { content:'−'; }
 .topic-workspace .model-notes > summary h2 { margin:0; }
-.topic-workspace .model-notes-list { margin:14px 0; padding-left:20px; color:#166653; font-size:13px; line-height:1.8; }
+.topic-workspace .model-notes-list { margin:14px 0; padding-inline-start:20px; color:#166653; font-size:13px; line-height:1.8; }
 .topic-workspace .model-notes > summary:focus-visible { outline:2px solid #166653; outline-offset:4px; border-radius:4px; }
 
 /* Lesson reset: kept apart from Previous/Next and confirmed before anything is cleared */

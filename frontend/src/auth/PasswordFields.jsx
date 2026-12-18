@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { t } from '../i18n/index.js';
 import { MIN_PASSWORD_LENGTH, passwordStrength } from './passwordStrength.js';
 
 function EyeIcon({open}) {
@@ -14,8 +15,8 @@ export function PasswordInput({label, hint, describedBy, children, ...input}) {
   return <div className="password-field">
     <label htmlFor={id}>{label}</label>
     <div className="password-input">
-      <input id={id} type={visible ? 'text' : 'password'} spellCheck={false} autoCapitalize="off" aria-describedby={describedBy} {...input}/>
-      <button type="button" className="password-toggle" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} aria-controls={id} disabled={input.disabled} onClick={() => setVisible(value => !value)}><EyeIcon open={!visible}/></button>
+      <input id={id} dir="ltr" type={visible ? 'text' : 'password'} spellCheck={false} autoCapitalize="off" aria-describedby={describedBy} {...input}/>
+      <button type="button" className="password-toggle" aria-label={visible ? t('auth.pw.hide') : t('auth.pw.show')} aria-pressed={visible} aria-controls={id} disabled={input.disabled} onClick={() => setVisible(value => !value)}><EyeIcon open={!visible}/></button>
     </div>
     {hint && <small>{hint}</small>}
     {children}
@@ -26,7 +27,7 @@ export function PasswordInput({label, hint, describedBy, children, ...input}) {
  * New password + confirmation with a live strength meter and checklist. Renders inputs named
  * `password` and `confirmPassword`, so the surrounding form can keep reading them with FormData.
  */
-export function NewPasswordFields({label = 'Password', disabled = false}) {
+export function NewPasswordFields({label = t('auth.password'), disabled = false}) {
   const [password, setPassword] = useState(''), [confirm, setConfirm] = useState('');
   const [context, setContext] = useState({email: '', name: ''});
   const anchor = useRef(null), ids = useId();
@@ -50,21 +51,21 @@ export function NewPasswordFields({label = 'Password', disabled = false}) {
     <PasswordInput label={label} name="password" value={password} onChange={event => setPassword(event.target.value)} required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" disabled={disabled} describedBy={`${ids}-strength ${ids}-checks`}>
       <div className={`password-strength is-${level.id}`}>
         <div className="password-meter" aria-hidden="true">{[1, 2, 3, 4].map(bar => <span key={bar} className={bar <= level.bars ? 'is-on' : ''}/>)}</div>
-        <p id={`${ids}-strength`} aria-live="polite">{password ? <>Strength: <b>{level.label}</b>{fixes.length > 0 && <span className="password-next"> · {fixes.length === 1 ? 'fix the item marked ✗' : `fix the ${fixes.length} items marked ✗`}</span>}</> : 'Use a long phrase with a mix of character types.'}</p>
+        <p id={`${ids}-strength`} aria-live="polite">{password ? <>{t('auth.pw.strength')} <b>{level.label}</b>{fixes.length > 0 && <span className="password-next"> · {t('auth.pw.fixItems', {count: fixes.length})}</span>}</> : t('auth.pw.hint')}</p>
       </div>
-      <ul id={`${ids}-checks`} className="password-checks" aria-label="Password requirements">
+      <ul id={`${ids}-checks`} className="password-checks" aria-label={t('auth.pw.requirements')}>
         {checks.map(check => {
           const missing = !!password && check.required && !check.met;
           return <li key={check.id} className={check.met ? 'is-met' : missing ? 'is-missing' : ''}>
             <span aria-hidden="true">{check.met ? '✓' : missing ? '✗' : check.required ? '•' : '+'}</span>
-            <span>{check.label}{!check.required && <em> (recommended)</em>}{missing && check.fix && <small className="password-fix">{check.fix}</small>}</span>
-            <span className="sr-only">{check.met ? ' — done' : missing ? ' — needs fixing' : ' — not yet'}</span>
+            <span>{check.label}{!check.required && <em> {t('auth.pw.recommended')}</em>}{missing && check.fix && <small className="password-fix">{check.fix}</small>}</span>
+            <span className="sr-only">{check.met ? t('auth.pw.srDone') : missing ? t('auth.pw.srFix') : t('auth.pw.srNotYet')}</span>
           </li>;
         })}
       </ul>
     </PasswordInput>
-    <PasswordInput label="Confirm password" name="confirmPassword" value={confirm} onChange={event => setConfirm(event.target.value)} required autoComplete="new-password" disabled={disabled} aria-invalid={mismatch || undefined} describedBy={`${ids}-match`}>
-      <p id={`${ids}-match`} className={`password-match${confirm ? mismatch ? ' is-bad' : ' is-good' : ''}`} aria-live="polite">{confirm ? mismatch ? 'Passwords don’t match yet.' : '✓ Passwords match.' : 'Type the same password again.'}</p>
+    <PasswordInput label={t('auth.confirmPassword')} name="confirmPassword" value={confirm} onChange={event => setConfirm(event.target.value)} required autoComplete="new-password" disabled={disabled} aria-invalid={mismatch || undefined} describedBy={`${ids}-match`}>
+      <p id={`${ids}-match`} className={`password-match${confirm ? mismatch ? ' is-bad' : ' is-good' : ''}`} aria-live="polite">{confirm ? mismatch ? t('auth.pw.mismatch') : t('auth.pw.match') : t('auth.pw.again')}</p>
     </PasswordInput>
   </>;
 }

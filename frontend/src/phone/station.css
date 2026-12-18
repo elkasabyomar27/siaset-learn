@@ -23,7 +23,7 @@
 .pn-station-page > .pn-station { flex: 1; }
 
 .pn-station { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--navy); color: var(--page); isolation: isolate; }
-.pn-station::before { content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; top: var(--pn-sheet-top, 100%);
+.pn-station::before { content: ''; position: absolute; z-index: 0; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; top: var(--pn-sheet-top, 100%);
   background: linear-gradient(var(--border), var(--border)) 50% 10px / 44px 5px no-repeat, var(--surface); border-radius: 26px 26px 0 0; }
 .pn-station-chip { margin: 4px 24px 0; font: 700 14px/1.2 var(--body); color: var(--orange); }
 .pn-station-note { margin: 8px 24px 0; font-size: 14px; font-weight: 600; color: var(--nav-text); }
@@ -49,7 +49,7 @@
 
 /* the visual: first figure, or the lab's stage wrapper, is a card between the header and the sheet */
 .pn-root .pn-host :is(.lesson-body > section, .lab-page > main.story-lab) > :is(figure:first-of-type, .sl-stage-wrap) { order: -2; margin: 0 16px 16px; border-radius: 18px; border: 2px solid var(--navy-tint); background: var(--molecular, #0E1419); color: #DFE8EC; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.pn-root .pn-host :is(.lesson-body > section, .lab-page > main.story-lab) > :is(figure:first-of-type, .sl-stage-wrap)[data-pn-pan]::after { content: 'Swipe sideways to see the rest'; display: block; position: sticky; left: 0; padding: 6px 12px 8px; font: 600 12px/1 var(--body); color: var(--muted-border, #A8BAC3); }
+.pn-root .pn-host :is(.lesson-body > section, .lab-page > main.story-lab) > :is(figure:first-of-type, .sl-stage-wrap)[data-pn-pan]::after { content: 'Swipe sideways to see the rest'; display: block; position: sticky; inset-inline-start: 0; padding: 6px 12px 8px; font: 600 12px/1 var(--body); color: var(--muted-border, #A8BAC3); }
 .pn-root .pn-host figure { margin: 0; }
 .pn-root .pn-host .pb-stage { border: 2px solid var(--navy-tint); border-radius: 18px; background: #0E1419; }
 .pn-root .pn-host .pb-stage-head { color: #A8BAC3; border-bottom: 1px solid var(--navy-tint); letter-spacing: .04em; font-size: 12px; }
@@ -85,7 +85,7 @@
 .pn-root .pn-host .parts-bench .outline-button[aria-pressed="true"] { border-color: var(--teal); background: var(--selected); box-shadow: 0 4px 0 var(--teal); color: var(--teal-shade); }
 .pn-root .pn-host :is(.outline-button, .cs-card, .cs-cell, .pb-part-button)[aria-pressed="true"] small { color: var(--teal-shade); }
 .pn-root .pn-host :is(.outline-button, .cs-card, .cs-cell, .pb-part-button):disabled { opacity: 1; background: var(--page); color: #6D8393; box-shadow: 0 4px 0 var(--subtle); border-color: var(--subtle); cursor: not-allowed; }
-.pn-root .pn-host .pb-part-button { flex-direction: row; justify-content: flex-start; text-align: left; gap: 10px; }
+.pn-root .pn-host .pb-part-button { flex-direction: row; justify-content: flex-start; text-align: start; gap: 10px; }
 .pn-root .pn-host .pb-part-button b { font-size: 15px; }
 .pn-root .pn-host .pb-swatch { width: 30px; height: 30px; border-radius: 8px; color: var(--navy); }
 .pn-root .pn-host .pb-kind-cargo .pb-swatch, .pn-root .pn-host .pb-tile.pb-kind-cargo { background: var(--cyan); }
@@ -133,7 +133,7 @@
 .pn-root .pn-host summary { min-height: 48px; display: flex; align-items: center; font: 700 15px/1.3 var(--body); color: var(--teal-shade); cursor: pointer; }
 .pn-root .pn-host details[open] { padding-bottom: 12px; }
 .pn-root .pn-host table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--navy); }
-.pn-root .pn-host th, .pn-root .pn-host td { padding: 8px 6px; border-bottom: 1px solid var(--subtle); text-align: left; background: none; color: inherit; }
+.pn-root .pn-host th, .pn-root .pn-host td { padding: 8px 6px; border-bottom: 1px solid var(--subtle); text-align: start; background: none; color: inherit; }
 .pn-root .pn-host .lab-notebook-scroll { overflow-x: auto; }
 
 /* ---- fixes found on the device pass ---- */
@@ -155,12 +155,12 @@
 .pn-root .pn-host .cs-col-head, .pn-root .pn-host .cs-row-head { color: var(--muted-strong); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; hyphens: auto; }
 .pn-root .pn-host .cs-cell { min-height: 72px; }
 .pn-root .pn-host .rs-stages { grid-template-columns: 1fr; }
-.pn-root .pn-host .rs-stage { min-height: 76px; align-items: flex-start; text-align: left; }
+.pn-root .pn-host .rs-stage { min-height: 76px; align-items: flex-start; text-align: start; }
 .pn-root .pn-host .rs-stage-head b { color: var(--navy); font-size: 15px; }
 .pn-root .pn-host .rs-stage-head small { color: var(--muted); font-size: 13px; }
 .pn-root .pn-host .bw-table th { font-size: 12px; white-space: normal; }
 .pn-root .pn-host .bw-card { padding: 14px; border: 2px solid var(--subtle); border-radius: 16px; background: var(--page); }
-.pn-root .pn-host .bw-cards { list-style: none; margin-left: 20px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.pn-root .pn-host .bw-cards { list-style: none; margin-inline-start: 20px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .pn-root .pn-host .bw-readings { font: 700 15px/1.4 var(--body); color: var(--navy); margin: 0 0 8px; }
 .pn-root .pn-host .bw-step { border-top: 2px solid var(--subtle); padding-top: 14px; }
 
@@ -171,7 +171,7 @@
 .pn-root .pn-host .sl-scene-note { color: #A8BAC3; }
 .pn-root .pn-host .sl-vitals { color: #A8BAC3; font-size: 11px; border-bottom-color: var(--navy-tint); }
 .pn-root .pn-host .sl-vitals b { color: #fff; }
-.pn-root .pn-host :is(.lesson-body > section, .lab-page > main.story-lab) .bench-header h1 { order: 0; margin: 4px 0 8px; padding: 0; text-align: left; text-indent: 0; font: 800 24px/1.15 var(--display); letter-spacing: 0; color: var(--page); }
+.pn-root .pn-host :is(.lesson-body > section, .lab-page > main.story-lab) .bench-header h1 { order: 0; margin: 4px 0 8px; padding: 0; text-align: start; text-indent: 0; font: 800 24px/1.15 var(--display); letter-spacing: 0; color: var(--page); }
 .pn-root .pn-host .bench-switcher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 20px 16px; }
 .pn-root .pn-host .bench-switcher button { min-width: 0; min-height: 68px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 4px 0 var(--border); color: var(--navy); grid-template-columns: auto; justify-items: start; }
 .pn-root .pn-host .bench-switcher button > span { grid-row: auto; font-size: 12px; padding: 0; color: var(--muted); }

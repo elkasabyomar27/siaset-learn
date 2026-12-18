@@ -4,12 +4,12 @@
 .concept-diagram .concept-diagram-heading h3, .cell-ownership-diagram .concept-diagram-heading h3 { margin:7px 0 0; font:550 18px/1.5 system-ui,sans-serif; color:#3d583d; letter-spacing:-.4px; }
 .concept-diagram-count { flex-shrink:0; margin-top:2px; padding:5px 8px; border:1px solid #dce6d3; border-radius:20px; background:#f2f6eb; color:#7d8d6b; font:10px/1.5 system-ui,sans-serif; }
 .concept-annotation-layout { position:relative; padding-top:30px; }
-.annotation-connector { position:absolute; top:11px; left:8%; right:8%; height:1px; background:#c0cfb3; }
+.annotation-connector { position:absolute; top:11px; inset-inline-start:8%; inset-inline-end:8%; height:1px; background:#c0cfb3; }
 .concept-annotation-layout ol { position:relative; display:flex; gap:16px; list-style:none; padding:0; margin:0; }
 .concept-annotation-layout li { position:relative; display:flex; flex:1 1 0; flex-direction:column; min-width:0; min-height:105px; padding:18px; border:1px solid #d6dfcb; border-top:3px solid var(--scientific-element,#d3b775); border-radius:10px; background:#fffefa; box-shadow:0 4px 10px #344e2704; }
 .concept-annotation-layout .annotation-tsd { border-top-color:var(--scientific-tsd,#c79cda); }
 .annotation-pin { position:absolute; left:50%; top:-27px; width:11px; height:11px; border:2px solid #a9bd93; background:#fffefa; border-radius:50%; transform:translateX(-50%); }
-.annotation-pin::after { content:''; position:absolute; left:3px; top:9px; height:13px; width:1px; background:#c0cfb3; }
+.annotation-pin::after { content:''; position:absolute; inset-inline-start:3px; top:9px; height:13px; width:1px; background:#c0cfb3; }
 .annotation-label { display:flex; align-items:center; gap:8px; color:#8c9a7c; font:7px/1.8 system-ui,sans-serif; letter-spacing:1px; }
 .annotation-label > span:first-child { color:#6d865a; font-size:10px; letter-spacing:.5px; }
 .annotation-content { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px 0 7px; color:#405b3c; font:550 16px/1.7 system-ui,sans-serif; overflow-wrap:anywhere; }
@@ -32,13 +32,13 @@
   .concept-diagram-heading { margin-bottom:22px; gap:10px; }
   .concept-diagram .concept-diagram-heading h3, .cell-ownership-diagram .concept-diagram-heading h3 { font-size:16px; }
   .concept-diagram-count { font-size:9px; padding:4px 6px; }
-  .concept-annotation-layout { padding:0 0 0 22px; }
-  .annotation-connector { top:16px; bottom:16px; left:5px; right:auto; height:auto; width:1px; }
+  .concept-annotation-layout { padding-block:0 0;padding-inline:22px 0; }
+  .annotation-connector { top:16px; bottom:16px; inset-inline-start:5px; inset-inline-end:auto; height:auto; width:1px; }
   .concept-annotation-layout ol { flex-direction:column; gap:12px; }
   .concept-annotation-layout li { min-height:75px; padding:14px; }
-  .annotation-pin { left:-18px; top:24px; width:9px; height:9px; transform:none; }
-  .annotation-pin::after { left:7px; top:2px; width:10px; height:1px; }
-  .annotation-content { text-align:left; justify-content:flex-start; font-size:14px; padding:8px 0 0; }
+  .annotation-pin { inset-inline-start:-18px; top:24px; width:9px; height:9px; transform:none; }
+  .annotation-pin::after { inset-inline-start:7px; top:2px; width:10px; height:1px; }
+  .annotation-content { text-align:start; justify-content:flex-start; font-size:14px; padding:8px 0 0; }
   .concept-diagram--terminal .concept-annotation-layout li { flex:auto!important; }
   .cell-ownership-grid { grid-template-columns:1fr; }
 }

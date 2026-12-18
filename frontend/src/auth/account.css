@@ -2,7 +2,7 @@
 .account-page form { display: grid; gap: 1rem; margin-block: 1.5rem; max-width: 30rem; }
 .account-page label { display: grid; gap: .4rem; }
 .account-page input { width: 100%; padding: .8rem; border: 1px solid #CBD9E2; border-radius: .35rem; background: white; color: #10283F; box-sizing: border-box; }
-.account-page button { padding: .8rem 1rem; margin: .3rem .4rem .3rem 0; cursor: pointer; white-space: normal; }
+.account-page button { padding: .8rem 1rem; margin-block: .3rem .3rem;margin-inline: 0 .4rem; cursor: pointer; white-space: normal; }
 .account-page button:disabled { opacity: .6; cursor: wait; }
 .account-page :focus-visible { outline: 3px solid #166653; outline-offset: 3px; }
 
@@ -13,7 +13,7 @@
 .sidebar-account .profile-avatar { width:38px; height:38px; border:1px solid #176D8066; }
 .sidebar-profile-text { display:grid; gap:5px; min-width:0; flex:1; }
 .sidebar-profile-text b, .sidebar-profile-text small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.sidebar-account .profile-card-arrow { font-size:13px!important; color:#176D80!important; margin-left:auto; flex-shrink:0; }
+.sidebar-account .profile-card-arrow { font-size:13px!important; color:#176D80!important; margin-inline-start:auto; flex-shrink:0; }
 .workspace-shell .account-page.account-studio { max-width:1160px; padding:44px 38px; margin:0 auto; background:transparent; border:0; box-shadow:none; }
 .account-page-heading { margin-bottom:30px; }
 .workspace-shell .account-page-heading h1 { font-size:clamp(30px,3.3vw,46px); letter-spacing:-1.8px; margin:12px 0; }
@@ -36,7 +36,7 @@
 .confirmation-help { padding:16px; border:1px solid #166653; border-radius:9px; background:#F5F8FC; margin-bottom:20px; }
 .confirmation-help b { font-size:13px; color:#166653; }
 .confirmation-help p { font-size:11px; color:#166653; overflow-wrap:anywhere; }
-.workspace-shell .confirmation-help button { min-height:40px; font-size:11px; background:white; border:1px solid #166653; border-radius:6px; color:#166653; margin:4px 6px 0 0; padding:9px 12px; }
+.workspace-shell .confirmation-help button { min-height:40px; font-size:11px; background:white; border:1px solid #166653; border-radius:6px; color:#166653; margin-block:4px 0;margin-inline:0 6px; padding:9px 12px; }
 .account-mode-tabs { display:flex; gap:6px; background:#F5F8FC; padding:5px; border-radius:10px; }
 .workspace-shell .account-mode-tabs button { flex:1; margin:0; background:transparent; border:1px solid transparent; border-radius:7px; color:#465E70; font-size:13px; padding:10px; }
 .workspace-shell .account-mode-tabs button[aria-pressed=true] { border-color:#CBD9E2; background:white; color:#115365; box-shadow:0 2px 6px #10283F10; font-weight:650; }
@@ -53,7 +53,7 @@
 .workspace-shell .avatar-choices button[aria-pressed=true] { border-color:#176D80; box-shadow:0 0 0 2px #10283F66; background:#F5F8FC; }
 .signup-avatars > p { font-size:10px; color:#526B7C; margin:12px 0 0; }
 .workspace-shell .account-studio .account-submit, .workspace-shell .profile-editor .primary-button { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:48px; background:#176D80; color:white; border:1px solid #176D80; border-radius:8px; padding:12px 16px; font-size:13px; margin:0; }
-.workspace-shell .account-studio .account-text-button { border:0; background:none; color:#115365; font-size:11px; padding:7px 0; margin:0; min-height:36px; text-align:left; justify-self:start; }
+.workspace-shell .account-studio .account-text-button { border:0; background:none; color:#115365; font-size:11px; padding:7px 0; margin:0; min-height:36px; text-align:start; justify-self:start; }
 .account-or-divider { display:flex; align-items:center; gap:12px; color:#526B7C; font-size:11px; margin:20px 0; }
 .account-or-divider::before, .account-or-divider::after { content:''; height:1px; background:#EAF2F6; flex:1; }
 .workspace-shell .account-studio .google-auth-button { width:100%; margin:0; display:flex; justify-content:center; align-items:center; gap:12px; min-height:48px; background:white; border:1px solid #CBD9E2; color:#465E70; border-radius:8px; font-size:13px; }
@@ -112,8 +112,8 @@
 .password-field > label { font-size:12px; font-weight:550; color:#115365; }
 .password-field > small { font-size:10px; color:#526B7C; }
 .password-input { position:relative; }
-.workspace-shell .account-studio .password-input input { padding-right:52px; }
-.workspace-shell .account-page .password-toggle { position:absolute; top:50%; right:4px; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:40px; min-height:0; margin:0; padding:0; border:0; border-radius:6px; background:transparent; color:#115365; }
+.workspace-shell .account-studio .password-input input { padding-inline-end:52px; }
+.workspace-shell .account-page .password-toggle { position:absolute; top:50%; inset-inline-end:4px; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:40px; min-height:0; margin:0; padding:0; border:0; border-radius:6px; background:transparent; color:#115365; }
 .workspace-shell .account-page .password-toggle:hover { background:#F5F8FC; color:#115365; }
 .workspace-shell .account-page .password-toggle[aria-pressed=true] { color:#115365; }
 .password-toggle svg { width:20px; height:20px; }

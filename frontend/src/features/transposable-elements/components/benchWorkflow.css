@@ -1,6 +1,6 @@
 /* Bench Workflow benches (stations 19–22). Brand tokens only; gel colours come from the
    --scientific-* variables in src/scientific.css and are used only inside the SVG diagrams. */
-.bw-handoff { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border-left: 4px solid var(--lab-teal); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--color-surface-subtle); color: var(--color-text); }
+.bw-handoff { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border-inline-start: 4px solid var(--lab-teal); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--color-surface-subtle); color: var(--color-text); }
 .bw-handoff .eyebrow { margin: 0 0 var(--space-2); }
 .bw-handoff a { color: var(--color-link); }
 .bw-handoff dl { display: grid; gap: var(--space-2); margin: 0; }
@@ -19,8 +19,8 @@
 .bw-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
 .bw-step { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
 .bw-table { border-collapse: collapse; margin: var(--space-3) 0; font-variant-numeric: tabular-nums; }
-.bw-table th, .bw-table td { padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; }
-.bw-table thead th { text-align: left; color: var(--color-text-secondary); }
+.bw-table th, .bw-table td { padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: end; }
+.bw-table thead th { text-align: start; color: var(--color-text-secondary); }
 .bw-chart { display: block; width: 100%; max-width: 420px; margin: var(--space-3) 0; color: var(--color-text-secondary); }
 .gel-figure { margin: var(--space-4) 0; }
 .gel-svg { display: block; height: min(340px, 70vh); width: auto; max-width: 100%; }
@@ -45,7 +45,7 @@
   html body .parts-bench--gel .cb-control--cards > div { grid-template-columns: 1fr; }
   html body .parts-bench--gel .cb-control button {
     min-height: 56px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
-    padding: 8px 14px 8px 18px; text-align: left; white-space: nowrap; font-size: 16px !important; font-weight: 600;
+    padding-block: 8px 8px;padding-inline: 18px 14px; text-align: start; white-space: nowrap; font-size: 16px !important; font-weight: 600;
     border: 2px solid var(--color-border); border-radius: var(--radius-md); position: relative;
   }
   html body .parts-bench--gel .cb-control:not(.cb-control--cards) button { align-items: center; padding-inline: 8px; }
@@ -56,7 +56,7 @@
   }
   html body .parts-bench--gel .cb-control:not(.cb-control--cards) button[aria-pressed="true"] { box-shadow: inset 0 -5px 0 var(--color-brand-highlight); }
   html body .parts-bench--gel .cb-control button[aria-pressed="true"]::after {
-    content: "\2713"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--color-brand-secondary);
+    content: "\2713"; position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--color-brand-secondary);
   }
   html body .parts-bench--gel .cb-control:not(.cb-control--cards) button[aria-pressed="true"]::after { display: none; }
   html body .parts-bench--gel .bw-toggle { min-height: 56px; }

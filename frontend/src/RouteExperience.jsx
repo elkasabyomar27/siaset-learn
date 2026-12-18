@@ -1,5 +1,6 @@
 import {useLayoutEffect, useRef} from 'react';
 import {useLocation, useNavigationType} from 'react-router';
+import {t} from './i18n/index.js';
 import {routePresentation} from './features/transposable-elements/routePresentation.js';
 
 // Keep route accessibility separate from scientific and learner state.
@@ -17,7 +18,7 @@ export default function RouteExperience() {
   }, []);
 
   useLayoutEffect(() => {
-    document.title = `${title} | SIASET Learn`;
+    document.title = t('route.documentTitle', {title});
     const changed = previousIdentity.current !== null && previousIdentity.current !== identity;
     previousIdentity.current = identity;
     if (changed) {

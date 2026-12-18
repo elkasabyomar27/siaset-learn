@@ -9,7 +9,7 @@
   box-shadow: 0 10px 28px rgba(16, 40, 63, .35);
 }
 .pwa-toast p { margin: 0; font-size: 14px; font-weight: 600; }
-.pwa-toast-actions { display: flex; gap: 8px; margin-left: auto; }
+.pwa-toast-actions { display: flex; gap: 8px; margin-inline-start: auto; }
 .pwa-toast button { min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm, 8px); font-size: 14px; font-weight: 600; cursor: pointer; }
 .pwa-toast-reload { background: var(--color-brand-highlight, #F5B75E); color: #10283F; border: 0; }
 .pwa-toast-dismiss { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .5); }
@@ -19,5 +19,5 @@
 .lab-install:focus-visible { outline: 3px solid var(--color-brand-accent, #68D9D1); outline-offset: 2px; }
 .lab-install-hint { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.4; background: var(--color-surface-selected, #E1F4F2); color: var(--color-text, #10283F); border: 1px solid var(--color-brand-secondary, #176D80); }
 @media (max-width: 760px) {
-  .lab-install { width: 100%; text-align: left; justify-content: flex-start; }
+  .lab-install { width: 100%; text-align: start; justify-content: flex-start; }
 }

@@ -1,3 +1,4 @@
+import {t} from '../i18n/index.js';
 import {safeDestination} from './config.js';
 import {authRequestError} from './errors.js';
 const FLOW_KEY = 'siaset-auth-flow-v1';
@@ -6,10 +7,10 @@ function readFlow(storage){try{return JSON.parse(storage.getItem(FLOW_KEY)||'nul
 // Explicit new email requests can supersede pending links, while Web Locks still serialize SDK work.
 export async function startAuthFlow(kind, action, {locks = globalThis.navigator?.locks, storage = globalThis.localStorage,
   now = Date.now, makeId = () => crypto.randomUUID(), destination = '/account', replacePending = false} = {}) {
-  if (!locks) throw Error('Use a browser supporting secure account coordination.');
+  if (!locks) throw Error(t('auth.err.locks'));
   return locks.request('siaset-auth-flow', async () => {
     const previous = readFlow(storage);
-    if (!replacePending && previous && Number.isFinite(previous.started) && now() >= previous.started && now() - previous.started < MAX_AGE) throw Error('Another sign-in or email link is pending. Finish it or restart the account flow.');
+    if (!replacePending && previous && Number.isFinite(previous.started) && now() >= previous.started && now() - previous.started < MAX_AGE) throw Error(t('auth.err.pending'));
     const flow = {id: makeId(), kind, started: now(), destination: safeDestination(destination)};
     storage.setItem(FLOW_KEY, JSON.stringify(flow));
     try {
@@ -21,7 +22,7 @@ export async function startAuthFlow(kind, action, {locks = globalThis.navigator?
   });
 }
 export async function restartAuthFlow({locks = globalThis.navigator?.locks, storage = globalThis.localStorage} = {}) {
-  if (!locks) throw Error('Secure account coordination is unavailable.');
+  if (!locks) throw Error(t('auth.err.locksRestart'));
   await locks.request('siaset-auth-flow', () => storage.removeItem(FLOW_KEY));
 }
 
@@ -33,18 +34,18 @@ export function finishAuthFlow(client, href, {storage = globalThis.localStorage,
   const code = url.searchParams.get('code');
   const recovery = url.pathname === '/auth/recovery';
   history.replaceState(history.state, '', url.pathname);
-  if (url.searchParams.has('error') || !code) return Promise.reject(Error('This link is invalid or cancelled. Restart sign-in in this browser.'));
+  if (url.searchParams.has('error') || !code) return Promise.reject(Error(t('auth.err.linkInvalid')));
   const key = `${url.pathname}:${code}`;
   if (exchanges.has(key)) return exchanges.get(key);
   const exchange = async () => {
     const flow = readFlow(storage);
     if (!flow || typeof flow.id !== 'string' || !flow.id || !['signup','google','recovery'].includes(flow.kind) || !Number.isFinite(flow.started) || now() - flow.started > MAX_AGE || flow.started > now() || recovery !== (flow.kind === 'recovery'))
-      throw Error('This link has expired or belongs to a different browser flow. Request a new link.');
+      throw Error(t('auth.err.linkExpired'));
     const result = await client.auth.exchangeCodeForSession(code);
-    if (result.error || !result.data.session) throw Error('This link could not be verified. Restart in the same browser.');
+    if (result.error || !result.data.session) throw Error(t('auth.err.linkUnverified'));
     const verified = await client.auth.getUser();
     if (verified.error || !verified.data.user || verified.data.user.id !== result.data.session.user.id)
-      throw Error('Account verification failed. Restart sign-in.');
+      throw Error(t('auth.err.verifyFailed'));
     storage.removeItem(FLOW_KEY);
     return {recovery, destination: safeDestination(flow.destination), owner: verified.data.user.id};
   };

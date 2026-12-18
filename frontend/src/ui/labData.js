@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { allChapters, fields, modulesInField, fieldForTopic } from '../features/transposable-elements/curriculum/modules.js';
 
 // Read-only views over existing learner evidence. Nothing here records or changes progress.
@@ -8,7 +9,7 @@ export function stationStatus(stop, progress) {
   return started ? 'progress' : 'new';
 }
 
-export const STATUS_LABEL = { done: 'Done', progress: 'In progress', new: 'New' };
+export const STATUS_LABEL = { done: t('status.done'), progress: t('status.progress'), new: t('status.new') };
 
 export function chapterBadges(stops) {
   return allChapters.map(chapter => {

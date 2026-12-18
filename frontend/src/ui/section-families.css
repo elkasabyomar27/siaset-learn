@@ -8,7 +8,7 @@
 .section-switcher nav a.active { color:#166653; background:#FFFFFF; border-color:#CBD9E2; box-shadow:0 2px 5px #10283F07; font-weight:650; }
 .section-switcher nav a:hover { color:#166653; background:#FFFFFF; }
 .learning-overview .curriculum-hero h1 { font-size:clamp(40px,4.7vw,68px); }
-.workspace-shell .learning-overview .home-continue { padding:24px 26px; margin:28px 0 46px; background:#FFFFFF; border:1px solid #CBD9E2; border-left:4px solid #166653; border-radius:12px; }
+.workspace-shell .learning-overview .home-continue { padding:24px 26px; margin:28px 0 46px; background:#FFFFFF; border:1px solid #CBD9E2; border-inline-start:4px solid #166653; border-radius:12px; }
 .learning-overview .home-continue .eyebrow { font-size:8px; color:#166653; }
 .learning-overview .home-continue h2 { color:#166653; font-size:21px; }
 .learning-overview .home-continue p { color:#526B7C; font-size:12px; }
@@ -73,7 +73,7 @@
 .workspace-shell .review-workspace .lesson-section h2 { color:#10283F; font-size:23px; letter-spacing:-.6px; margin:8px 0 18px; }
 .workspace-shell .review-workspace .lesson-section :is(p,li) { color:#145F70; font-size:13px; line-height:1.8; }
 .review-workspace .feature-actions { gap:10px; margin:24px 0; }
-.workspace-shell[data-page=assessment] .review-workspace .laboratory > p[role=status]:has(+ form) { position:sticky; top:12px; z-index:2; max-width:100%; margin:24px 0 20px; border:1px solid #CBD9E2; border-left:4px solid #176D80; border-radius:9px; padding:14px 18px; color:#10283F; background:#F5F8FC; box-shadow:0 5px 14px #10283F08; font-size:12px; }
+.workspace-shell[data-page=assessment] .review-workspace .laboratory > p[role=status]:has(+ form) { position:sticky; top:12px; z-index:2; max-width:100%; margin:24px 0 20px; border:1px solid #CBD9E2; border-inline-start:4px solid #176D80; border-radius:9px; padding:14px 18px; color:#10283F; background:#F5F8FC; box-shadow:0 5px 14px #10283F08; font-size:12px; }
 .workspace-shell[data-page=assessment] .review-workspace form > .lesson-section { margin:16px 0; border-color:#CBD9E2; box-shadow:0 3px 10px #10283F03; }
 .review-workspace form .lesson-section > .eyebrow { display:inline-flex; color:#145F70; font-size:9px; letter-spacing:1.2px; padding:6px 9px; background:#F5F8FC; border:1px solid #CBD9E2; border-radius:5px; margin:0 0 20px; }
 .review-workspace .lesson-question { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0; border:0; min-width:0; }
@@ -89,13 +89,13 @@
 .workspace-shell[data-page=assessment] .review-workspace form > .lesson-section:last-child { background:#FFFFFF; display:flex; align-items:center; justify-content:flex-end; padding:20px; border:1px solid #CBD9E2; border-radius:12px; }
 .workspace-shell[data-page=progress] .review-workspace .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:26px 0; }
 .workspace-shell[data-page=progress] .review-workspace .metrics > div { position:relative; overflow:hidden; background:#fff; border:1px solid #CBD9E2; border-top:3px solid #176D80; border-radius:12px; padding:24px; display:block; }
-.workspace-shell[data-page=progress] .review-workspace .metrics > div::after { content:''; position:absolute; width:86px; height:86px; border:12px solid #CBD9E2; border-radius:50%; right:-24px; bottom:-30px; pointer-events:none; }
+.workspace-shell[data-page=progress] .review-workspace .metrics > div::after { content:''; position:absolute; width:86px; height:86px; border:12px solid #CBD9E2; border-radius:50%; inset-inline-end:-24px; bottom:-30px; pointer-events:none; }
 .review-workspace .metrics > div > span { display:block; color:#145F70; font-size:9px; letter-spacing:1.2px; margin:0 0 20px; }
 .review-workspace .metrics strong { position:relative; z-index:1; font-size:36px; color:#10283F; font-weight:500; }
 .workspace-shell[data-page=progress] .review-workspace .laboratory > .panel { margin-top:28px; background:#FFFFFF; }
 .review-workspace .panel > ul { list-style:none; padding:0; display:grid; gap:10px; margin:0 0 30px; }
 .review-workspace .panel > ul li { border:1px solid #CBD9E2; padding:14px 16px; border-radius:8px; background:#fff; }
-.review-workspace .panel > ul li::before { content:'◇'; color:#145F70; margin-right:12px; }
+.review-workspace .panel > ul li::before { content:'◇'; color:#145F70; margin-inline-end:12px; }
 .review-workspace .lesson-path { list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0; margin-top:20px; }
 .workspace-shell .review-workspace .lesson-path a { display:grid; grid-template-columns:38px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; gap:8px 14px; min-height:118px; padding:20px; border:1px solid #CBD9E2; border-radius:11px; background:#fff; box-shadow:none; }
 .workspace-shell .review-workspace .lesson-path a:hover { background:#FFFFFF; border-color:#176D80; }

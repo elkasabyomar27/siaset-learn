@@ -1,0 +1,47 @@
+/* Right-to-left and Arabic typography. Layout uses logical properties everywhere else; this file holds the rest. */
+
+/* Direction factor for horizontal motion: translateX(calc(22px * var(--dir))) slides in from the reading start. */
+:root { --dir: 1; }
+[dir='rtl'] { --dir: -1; }
+
+/* Arrows and chevrons that mean "back" or "forward" point the other way in RTL. Icons such as the helix do not. */
+.rtl-mirror { display: inline-block; }
+[dir='rtl'] .rtl-mirror { transform: scaleX(-1); }
+[dir='rtl'] .rtl-mirror-svg svg { transform: scaleX(-1); }
+
+/* English islands (lesson bodies, station activities, figures) keep left-to-right layout inside an RTL page. */
+[dir='rtl'] [dir='ltr'] { text-align: start; }
+
+/* Values typed left to right (email, PIN, codes) stay LTR but sit at the reading start of the field. */
+[dir='rtl'] input[dir='ltr'] { text-align: right; }
+[dir='rtl'] input[dir='ltr']::placeholder { text-align: right; }
+
+/* Toggle knobs travel toward the reading end. */
+[dir='rtl'] .pn-switch.is-on span { transform: translateX(-20px); }
+
+/* Arabic font: config.js sets --font-ar. Every font token used by the desktop and phone shells points at it. */
+html:lang(ar) {
+  --font-body: var(--font-ar), 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
+  --font-display: var(--font-ar), 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
+}
+html:lang(ar) .pn-root {
+  --body: var(--font-ar), 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
+  --display: var(--font-ar), 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
+}
+/* Some legacy rules name a Latin font directly; Arabic text never uses them. English islands keep theirs. */
+:where(body, h1, h2, h3, h4, h5, h6, p, li, a, span, b, strong, small, label, button, input, select, textarea, legend, summary, figcaption, output, th, td, dt, dd):lang(ar) {
+  font-family: var(--font-ar), 'Noto Sans Arabic', Tahoma, system-ui, sans-serif !important;
+}
+
+/* Arabic letters join: no tracking, no case. Taller lines leave room for marks above and below. */
+*:lang(ar) { letter-spacing: 0 !important; text-transform: none !important; }
+html:lang(ar) body { line-height: 1.7; }
+:is(h1, h2, h3, h4, h5, h6):lang(ar) { line-height: 1.4 !important; }
+:is(p, li, dd, dt, blockquote, figcaption, label, small, summary):lang(ar) { line-height: 1.75 !important; }
+/* SVG text tracking is set with attributes; reset it for Arabic labels too. */
+text:lang(ar), tspan:lang(ar) { letter-spacing: 0; }
+
+/* Language switch */
+.lang-switch { font: inherit; font-weight: 600; font-size: 14px; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; background: transparent; color: inherit; cursor: pointer; }
+.lang-switch span { font-family: var(--font-ar), 'Noto Sans Arabic', Tahoma, sans-serif; }
+.lang-switch span:lang(en) { font-family: var(--font-body, system-ui), sans-serif; }

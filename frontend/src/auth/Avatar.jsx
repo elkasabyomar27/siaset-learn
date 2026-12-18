@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AVATARS, AVATAR_BUCKET, profileDetails } from './profile.js';
 import { useAuth } from './AuthProvider.jsx';
+import { t } from '../i18n/index.js';
 
 export function PresetAvatar({preset='helix',label}){
   const avatar=AVATARS.find(item=>item.id===preset)||AVATARS[0];
@@ -29,8 +30,8 @@ export default function Avatar({user,preview,preset,label}){
     return ()=>{active=false;if(url)URL.revokeObjectURL(url);};
   },[client,owner,path]);
   const src=preview||(image?.owner===owner&&image?.path===path?image.url:null);
-  return <span className="profile-avatar">{src&&failed!==src?<img src={src} alt={label||'Profile avatar'} onError={()=>setFailed(src)}/>:<PresetAvatar preset={preset||details.preset} label={label}/>}</span>;
+  return <span className="profile-avatar">{src&&failed!==src?<img src={src} alt={label||t('auth.avatarAlt')} onError={()=>setFailed(src)}/>:<PresetAvatar preset={preset||details.preset} label={label}/>}</span>;
 }
 export function AvatarChoices({value,onChange,disabled=false}){
-  return <div className="avatar-choices" role="group" aria-label="Choose your avatar">{AVATARS.map(avatar=><button type="button" key={avatar.id} aria-pressed={value===avatar.id} aria-label={`${avatar.name} avatar`} title={avatar.name} disabled={disabled} onClick={()=>onChange(avatar.id)}><PresetAvatar preset={avatar.id}/><span>{avatar.name}</span></button>)}</div>;
+  return <div className="avatar-choices" role="group" aria-label={t('auth.chooseAvatar')}>{AVATARS.map(avatar=><button type="button" key={avatar.id} aria-pressed={value===avatar.id} aria-label={t('auth.avatarName', {name: t(`auth.avatars.${avatar.id}`)})} title={t(`auth.avatars.${avatar.id}`)} disabled={disabled} onClick={()=>onChange(avatar.id)}><PresetAvatar preset={avatar.id}/><span>{t(`auth.avatars.${avatar.id}`)}</span></button>)}</div>;
 }
