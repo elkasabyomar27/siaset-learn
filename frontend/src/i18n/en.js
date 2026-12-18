@@ -1187,6 +1187,7 @@ export default {
       handsOn: 'Hands-on',
       apply: 'Apply it',
       check: 'Check',
+      labGoal: 'Goal',
     },
     account: {
       fixItems: {one: 'fix the item marked with a cross', other: 'fix the {count} items marked with a cross'},

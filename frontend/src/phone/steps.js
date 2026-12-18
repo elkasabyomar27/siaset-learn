@@ -32,7 +32,7 @@ export function deriveLessonSteps(lesson) {
   if (!lesson) return [];
   const explorer = isExplorerLesson(lesson), order = orderItem(lesson);
   return [
-    {id: 'intro', type: 'intro', chip: tPlain('phone.chip.goal')},
+    {id: 'intro', type: 'intro', chip: tPlain('phone.chip.labGoal')},
     ...clozeItems(lesson).map((item, n) => ({id: `terms-${n + 1}`, type: 'terms', chip: tPlain('phone.chip.fill'), index: n, ref: `${lesson.id}:terms:${n + 1}`})),
     ...lesson.variants.map((variant, index) => ({id: `view-${index + 1}`, type: 'variant', chip: explorer ? tPlain('phone.chip.predict') : tPlain('phone.chip.match'), index, position: index + 1, of: lesson.variants.length})),
     ...(order ? [{id: 'order', type: 'order', chip: tPlain('phone.chip.order'), ref: `${lesson.id}:order`}] : []),
@@ -47,8 +47,8 @@ export function deriveLessonSteps(lesson) {
 export function deriveLabSteps(topic) {
   if (topic?.learning?.kind !== 'laboratory') return [];
   return [
-    {id: 'goal', type: 'goal', chip: 'Goal'},
-    {id: 'hands-on', type: 'activity', chip: 'Hands-on'},
+    {id: 'goal', type: 'goal', chip: tPlain('phone.chip.labGoal')},
+    {id: 'hands-on', type: 'activity', chip: tPlain('phone.chip.handsOn')},
   ];
 }
 
