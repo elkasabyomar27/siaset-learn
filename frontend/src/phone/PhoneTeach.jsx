@@ -48,7 +48,7 @@ function NewAssignment({client, cls, onClose, onPosted}) {
   }
   return <FullSheet title={t('phone.teach.newAssignment')} onClose={onClose} footer={<button type="submit" form="pn-new-assignment" className="pn-btn pn-btn--teal" disabled={busy}>{busy ? t('phone.teach.posting') : t('btn.postAssignment')}</button>}>
     <form id="pn-new-assignment" className="pn-form" onSubmit={post}>
-      <p className="pn-note">For {cls.name}</p>
+      <p className="pn-note">{t('phone.teach.forClass', {name: cls.name})}</p>
       <Field label={t('class.form.title')}><input name="title" required maxLength={160} dir="auto"/></Field>
       <Field label={t('class.form.due')}><input name="due" type="datetime-local"/></Field>
       <Field label={t('class.form.instructions')}><textarea name="instructions" maxLength={5000} rows={4} dir="auto"/></Field>
@@ -109,7 +109,7 @@ function ClassDetail({client, cls, onBack, onChanged, onDeleted}) {
         <div><b dir="auto">{a.title}</b><small>{a.due_at ? t('class.due', {date: formatDate(a.due_at)}) : t('class.noDue')}{a.stations?.length ? t('phone.teach.stationsN', {count: a.stations.length}) : ''}</small></div><span className="pn-go rtl-mirror" aria-hidden="true">›</span></button></li>)}</ul>
     </section> : <section aria-label={t('phone.teach.students')}>
       <ClassLeaderboard client={client} classId={cls.id} teacher/>
-      {members?.length === 0 && <p className="pn-card pn-card--plain pn-note">No one has joined yet. Share the join code {cls.join_code}.</p>}
+      {members?.length === 0 && <p className="pn-card pn-card--plain pn-note">{t('class.noStudents', {code: <bdi dir="ltr">{cls.join_code}</bdi>})}</p>}
       <ul className="pn-rows">{members?.map(m => <li key={m.user_id} className="pn-card pn-student"><div><b><bdi>{m.display_name}</bdi></b><small>{t('class.joinedOn', {date: fmtDate(m.joined_at)})}</small></div>
         <button type="button" className="pn-btn pn-btn--ghost pn-btn--small pn-danger" onClick={async () => { if (await confirm({title: tPlain('phone.teach.removeTitle', {name: m.display_name}), text: tPlain('phone.teach.removeText', {cls: cls.name}), action: t('btn.removeStudent')}) && await act(client.from('class_members').delete().eq('class_id', cls.id).eq('user_id', m.user_id), t('class.removed', {name: m.display_name}))) reloadMembers(); }}>{t('btn.remove')}</button></li>)}</ul>
     </section>}

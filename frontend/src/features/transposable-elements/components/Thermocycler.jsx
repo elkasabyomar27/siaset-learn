@@ -3,9 +3,10 @@ import { SAMPLE, PCR, PCR_OUTCOMES, runPcr, pcrTable, idealCopies, templateCopie
 import { benchStep, initialStep } from '../benchStep.js';
 import { SampleHandoff, Controls, Predict, Gates, Verdict, LiveRegion, PracticeNote } from './BenchParts.jsx';
 import GelImage from './GelImage.jsx';
+import {appLocale} from '../../../i18n/index.js';
 
 const OUTCOME_OPTIONS = Object.entries(PCR_OUTCOMES).map(([k, v]) => [k, v.label]);
-const fmt = n => n.toLocaleString('en-US');
+const fmt = n => n.toLocaleString(appLocale());
 const startCopies = Math.round(templateCopies() / 100) * 100;
 const CYCLE10 = [['11k', 'About 11,000'], ['1.1m', 'About 1.1 million'], ['110k', 'About 110,000']];
 

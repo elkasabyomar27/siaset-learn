@@ -3,6 +3,7 @@ import { SAMPLE, ENZYMES, SIZE_CHOICES, digest, cutsFor, fragmentsMatch, migrate
 import { benchStep, initialStep } from '../benchStep.js';
 import { SampleHandoff, Predict, Verdict, LiveRegion, PracticeNote } from './BenchParts.jsx';
 import GelImage from './GelImage.jsx';
+import {appLocale} from '../../../i18n/index.js';
 
 const DEFAULTS = {enzymes: ['EcoRI'], partial: false};
 const L = SAMPLE.ampliconBp;
@@ -52,7 +53,7 @@ export default function DigestBench() {
       <p>Cutting a <b>linear</b> molecule at n sites gives n + 1 pieces. Cutting a <b>circle</b> at n sites gives n pieces.</p>
       <Predict label="A 3,000 bp circular plasmid has one EcoRI site. What does a complete EcoRI digest give?" options={CIRCLE} value={circle.prediction} onChange={value => circleDispatch({type: 'predict', value})} />
       <div className="pb-actions"><button type="button" className="primary-button" disabled={!circle.prediction} onClick={() => circleDispatch({type: 'reveal', evaluate: () => ({outcome: 'one'})})}>Reveal</button></div>
-      <LiveRegion>{circle.result && <Verdict tone={circle.result.correct ? 'good' : 'bad'}><b>{circle.result.correct ? '✓ Right.' : '✗ Not quite.'}</b> One cut opens the circle into a single linear {digest(3000, [100], {topology: 'circular'})[0].toLocaleString('en-US')} bp piece.</Verdict>}</LiveRegion>
+      <LiveRegion>{circle.result && <Verdict tone={circle.result.correct ? 'good' : 'bad'}><b>{circle.result.correct ? '✓ Right.' : '✗ Not quite.'}</b> One cut opens the circle into a single linear {digest(3000, [100], {topology: 'circular'})[0].toLocaleString(appLocale())} bp piece.</Verdict>}</LiveRegion>
     </section>
     <div className="pb-actions"><button type="button" className="outline-button" onClick={() => dispatch({type: 'reset', settings: DEFAULTS})}>Reset the digest</button></div>
     <PracticeNote>The amplicon and its sites are a schematic teaching example.</PracticeNote>

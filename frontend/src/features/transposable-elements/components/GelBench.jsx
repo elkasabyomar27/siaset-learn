@@ -3,6 +3,7 @@ import { SAMPLE, GEL, GEL_OUTCOMES, runGel, bracket } from '../benchWorkflow.js'
 import { benchStep, initialStep } from '../benchStep.js';
 import { SampleHandoff, Controls, Predict, Verdict, LiveRegion, PracticeNote } from './BenchParts.jsx';
 import GelImage from './GelImage.jsx';
+import {appLocale} from '../../../i18n/index.js';
 
 const CONFIG = {...GEL, defaults: {...GEL.defaults, ethanol: false}, controls: [...GEL.controls, {key: 'ethanol', label: 'Load a sample that still has ethanol in it', type: 'toggle'}]};
 const BRACKETS = [['700-800', '700–800 bp'], ['800-900', '800–900 bp'], ['900-1000', '900–1,000 bp']];
@@ -42,7 +43,7 @@ export default function GelBench() {
     <h2 id={`${uid}-title`}>Run your PCR product beside a ladder.</h2>
     <SampleHandoff from={{title: 'PCR Amplification', href: '/learn/bench-workflow/pcr-amplification'}} items={[
       {label: 'PCR product', value: `Expected ${SAMPLE.ampliconBp} bp, set by where the primers bind`},
-      {label: 'Ladder', value: `${SAMPLE.ladder[1] - SAMPLE.ladder[0]} bp steps, ${SAMPLE.ladder[0]}–${SAMPLE.ladder.at(-1).toLocaleString('en-US')} bp`},
+      {label: 'Ladder', value: `${SAMPLE.ladder[1] - SAMPLE.ladder[0]} bp steps, ${SAMPLE.ladder[0]}–${SAMPLE.ladder.at(-1).toLocaleString(appLocale())} bp`},
     ]} />
     <p className="pb-goal">Pour the gel, set up the electrodes and choose how long to run. Predict where the product will sit against the ladder, then run it.</p>
     <Controls config={CONFIG} settings={step.settings} onChange={patch => act({type: 'set', patch})} />

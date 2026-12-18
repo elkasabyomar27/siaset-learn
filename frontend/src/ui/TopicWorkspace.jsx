@@ -20,6 +20,7 @@ export default function TopicWorkspace({children}){
       <div className="topic-navigation-controls"><span className={`topic-evidence-state${topic.completed?' is-completed':''}`}><i aria-hidden="true"/>{topic.completed?t('status.completed'):t('status.notCompleted')}</span><label><span className="sr-only">{t('station.jump')}</span><select value={topic.id} onChange={event=>navigate(topics.find(item=>item.id===event.target.value).href)}>{topics.map(item=><option key={item.id} value={item.id}>{String(item.order).padStart(2,'0')} / {item.title}</option>)}</select></label><div className="topic-arrows">{topics[index-1]?<Link to={topics[index-1].href} aria-label={t('station.previous', {title: topics[index-1].title})} title={topics[index-1].title}><span className="rtl-mirror">←</span></Link>:<span className="rtl-mirror" aria-hidden="true">←</span>}{topics[index+1]?<Link to={topics[index+1].href} aria-label={t('station.next', {title: topics[index+1].title})} title={topics[index+1].title}><span className="rtl-mirror">→</span></Link>:<span className="rtl-mirror" aria-hidden="true">→</span>}</div></div>
     </header>
     {challenge&&<section className="station-challenge" aria-label={t('station.challenge')}><span className="station-challenge-label">{t('station.challengeLabel', {n: String(topic.order).padStart(2,'0')})}</span><p lang="en" dir="ltr">{challenge}</p></section>}
-    {children}
+    {/* Lesson bodies and labs are English for now: they keep English language and left-to-right layout. */}
+    <div className="en-island" lang="en" dir="ltr">{children}</div>
   </div>;
 }

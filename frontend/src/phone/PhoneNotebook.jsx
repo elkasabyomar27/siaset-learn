@@ -35,7 +35,7 @@ export default function PhoneNotebook() {
       </div>
       <div className="pn-bar" role="progressbar" aria-label={tr('phone.notebook.completion')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.percentage}><span style={{width: `${summary.percentage}%`}}/></div>
     </section>
-    <p className="pn-note">Denominator: all {summary.total} topics across {modules.length} modules = {lessons} interactive lessons plus {guided} guided laboratories. Sandbox activity and assessment scores do not complete topics. Not a secure certification. Past lab visits are not counted without a newly recorded completed review.</p>
+    <p className="pn-note">{tr('phone.notebook.denominator', {total: summary.total, modules: modules.length, lessons, guided})}</p>
 
     <section aria-labelledby="pn-fields-h"><h2 id="pn-fields-h" className="pn-section-title">{tr('phone.notebook.byField')}</h2>
       <div className="pn-tiles2">{byField.map(f => <div key={f.id} className="pn-tile2"><span>{f.title}</span><b>{f.done} / {f.total}</b><small>{f.modules} {f.modules === 1 ? 'module' : 'modules'}</small></div>)}

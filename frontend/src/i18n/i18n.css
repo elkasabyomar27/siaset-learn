@@ -49,3 +49,4 @@ text:lang(ar), tspan:lang(ar) { letter-spacing: 0; }
 /* Lesson content inside translated chrome: keeps its own language and direction without adding a layout box. */
 .pn-en { display: contents; }
 .pn-welcome-lang { align-self: flex-end; margin-block-end: 8px; }
+.en-island { display: contents; }

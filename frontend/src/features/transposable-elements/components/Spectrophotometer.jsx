@@ -2,6 +2,7 @@ import { useId, useReducer, useState } from 'react';
 import { SAMPLE, QUANT_SAMPLES, VERDICTS, quantify, verdictFor, DS_DNA_NG_PER_UL_PER_A260 } from '../benchWorkflow.js';
 import { benchStep, initialStep } from '../benchStep.js';
 import { SampleHandoff, Predict, Verdict, LiveRegion, PracticeNote } from './BenchParts.jsx';
+import {appLocale} from '../../../i18n/index.js';
 
 const VERDICT_OPTIONS = Object.entries(VERDICTS).map(([k, v]) => [k, v.label]);
 const evaluateCard = card => () => { const r = quantify({...card, volumeUl: SAMPLE.volumeUl}); return {...r, outcome: verdictFor(r)}; };
@@ -42,7 +43,7 @@ export default function Spectrophotometer() {
         {CONC_OPTIONS.map(c => <button type="button" key={c} className="outline-button" aria-pressed={answer === c} onClick={() => setAnswer(c)}>{c} ng/µL</button>)}
       </div>
       <LiveRegion>{answer !== null && <Verdict tone={answer === ours.concentration ? 'good' : 'bad'}>
-        <b>{answer === ours.concentration ? '✓ Right.' : '✗ Not quite.'}</b> {SAMPLE.readings.a260} × {DS_DNA_NG_PER_UL_PER_A260} ng/µL = {ours.concentration} ng/µL; × {SAMPLE.volumeUl} µL = {ours.yieldNg.toLocaleString('en-US')} ng, about {(ours.yieldNg / 1000).toFixed(1)} µg. This DNA goes on to the PCR station.
+        <b>{answer === ours.concentration ? '✓ Right.' : '✗ Not quite.'}</b> {SAMPLE.readings.a260} × {DS_DNA_NG_PER_UL_PER_A260} ng/µL = {ours.concentration} ng/µL; × {SAMPLE.volumeUl} µL = {ours.yieldNg.toLocaleString(appLocale())} ng, about {(ours.yieldNg / 1000).toFixed(1)} µg. This DNA goes on to the PCR station.
       </Verdict>}</LiveRegion>
     </section>
     <PracticeNote>Flag cut-offs are teaching values, not instrument specifications.</PracticeNote>
