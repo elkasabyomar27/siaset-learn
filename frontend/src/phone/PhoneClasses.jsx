@@ -10,6 +10,7 @@ import {stationStatus, STATUS_LABEL} from '../ui/labData.js';
 import {Clip, People, Play} from './icons.jsx';
 import {assignmentPill, percent} from './classModel.js';
 import {Field, Gate, Notice, Sheet, useConfirm} from './ui.jsx';
+import {t, tPlain} from '../i18n/index.js';
 import ClassLeaderboard from './ClassLeaderboard.jsx';
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -23,9 +24,9 @@ function HandIn({client, user, cls, assignment, submission, hasStations, onClose
   async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget, values = new FormData(form), file = values.get('file');
-    if (!file?.size) { setMessage('Choose a file to hand in.'); return; }
-    if (file.size > MAX_BYTES) { setMessage('That file is too large. The limit is 25 MB.'); return; }
-    if (!ALLOWED_TYPES.includes(file.type)) { setMessage('That file type isn’t allowed. Use PDF, Word, PowerPoint, Excel, text or an image.'); return; }
+    if (!file?.size) { setMessage(t('class.file.choose')); return; }
+    if (file.size > MAX_BYTES) { setMessage(t('class.err.payloadTooLarge')); return; }
+    if (!ALLOWED_TYPES.includes(file.type)) { setMessage(t('class.err.mimeType')); return; }
     setBusy(true); setMessage('');
     const path = `${cls.id}/${assignment.id}/${user.id}/${Date.now()}-${safeFileName(file.name)}`;
     try {
@@ -38,16 +39,16 @@ function HandIn({client, user, cls, assignment, submission, hasStations, onClose
       if (saved.error) { await client.storage.from('class-submissions').remove([path]); throw saved.error; }
       if (submission) await client.storage.from('class-submissions').remove([submission.file_path]);
       onChanged(); onClose();
-    } catch (error) { setMessage(friendlyError(error, 'The upload failed. Check your connection and try again.')); } finally { setBusy(false); }
+    } catch (error) { setMessage(friendlyError(error, t('class.file.uploadFailed'))); } finally { setBusy(false); }
   }
-  return <Sheet title={submission ? 'Replace your file' : 'Hand in'} onClose={busy ? () => {} : onClose}>
+  return <Sheet title={submission ? t('class.file.replace') : t('phone.classes.handIn')} onClose={busy ? () => {} : onClose}>
     <p className="pn-body pn-sheet-lead">{assignment.title}</p>
     <form className="pn-form" onSubmit={submit}>
-      <Field label={submission ? 'New file' : hasStations ? 'Your file (optional)' : 'Your file'} hint="PDF, Word, PowerPoint, Excel, text or an image, up to 25 MB."><input name="file" type="file" accept={ACCEPT} required disabled={busy} className="pn-file"/></Field>
-      <Field label="Note to your teacher (optional)"><input name="note" maxLength={2000} disabled={busy}/></Field>
-      {submission?.graded_at && <p className="pn-note">Handing in again clears the current grade so your teacher can mark the new file.</p>}
+      <Field label={submission ? t('phone.classes.newFile') : hasStations ? t('class.file.optional') : t('class.file.label')} hint={t('phone.classes.fileHint')}><input name="file" type="file" accept={ACCEPT} required disabled={busy} className="pn-file"/></Field>
+      <Field label={t('class.file.note')}><input dir="auto" name="note" maxLength={2000} disabled={busy}/></Field>
+      {submission?.graded_at && <p className="pn-note">{t('class.file.againNote')}</p>}
       <Notice tone="error">{message}</Notice>
-      <button className="pn-btn pn-btn--teal" disabled={busy}>{busy ? 'Uploading…' : submission ? 'Hand in again' : 'Hand in'}</button>
+      <button className="pn-btn pn-btn--teal" disabled={busy}>{busy ? t('common.uploading') : submission ? t('btn.handInAgain') : t('btn.handIn')}</button>
     </form>
   </Sheet>;
 }
@@ -62,30 +63,30 @@ function AssignmentCard({client, user, cls, assignment, submission, onChanged}) 
   const pill = assignmentPill({submission, overdue, stationsTotal: assigned.length, stationsDone});
   async function view() {
     const {data, error} = await client.storage.from('class-submissions').createSignedUrl(submission.file_path, 300, {download: submission.file_name});
-    if (error) setMessage(friendlyError(error, 'The file could not be opened.')); else window.open(data.signedUrl, '_blank', 'noopener');
+    if (error) setMessage(friendlyError(error, t('class.file.openFailed'))); else window.open(data.signedUrl, '_blank', 'noopener');
   }
   return <article className="pn-card pn-assign">
-    <div className="pn-assign-head"><h3>{assignment.title}</h3><span className={`pn-pill ${pill.tone}`}>{pill.label}</span></div>
-    <p className={`pn-due${overdue && !submission ? ' is-late' : ''}`}>{assignment.due_at ? `Due ${formatDate(assignment.due_at)}` : 'No due date'}</p>
-    {assignment.instructions && <p className="pn-pre">{assignment.instructions}</p>}
+    <div className="pn-assign-head"><h3 dir="auto">{assignment.title}</h3><span className={`pn-pill ${pill.tone}`}>{pill.label}</span></div>
+    <p className={`pn-due${overdue && !submission ? ' is-late' : ''}`}>{assignment.due_at ? t('class.due', {date: formatDate(assignment.due_at)}) : t('class.noDue')}</p>
+    {assignment.instructions && <p className="pn-pre" dir="auto">{assignment.instructions}</p>}
     {assigned.length > 0 && <div className="pn-stations">
-      <div className="pn-stations-head"><b>Stations</b><span>{stationsDone} of {assigned.length} done</span></div>
-      <div className="pn-bar pn-bar--light" role="progressbar" aria-label="Assigned stations done" aria-valuemin={0} aria-valuemax={assigned.length} aria-valuenow={stationsDone}><span style={{width: `${percent(stationsDone, assigned.length)}%`}}/></div>
-      <ul className="pn-rows" aria-label="Assigned stations">{assigned.map(topic => { const stop = stops.find(s => s.id === topic.id), status = stationStatus(stop, progress);
+      <div className="pn-stations-head"><b>{t('phone.classes.stations')}</b><span>{t('phone.classes.stationsDone', {n: stationsDone, m: assigned.length})}</span></div>
+      <div className="pn-bar pn-bar--light" role="progressbar" aria-label={t('phone.classes.stationsDoneAria')} aria-valuemin={0} aria-valuemax={assigned.length} aria-valuenow={stationsDone}><span style={{width: `${percent(stationsDone, assigned.length)}%`}}/></div>
+      <ul className="pn-rows" aria-label={t('class.assigned')}>{assigned.map(topic => { const stop = stops.find(s => s.id === topic.id), status = stationStatus(stop, progress);
         return <li key={topic.id}><Link className={`pn-row-card pn-row-link${status === 'done' ? ' is-done' : status === 'progress' ? ' is-progress' : ''}`} to={stop.href}>
           <span className={`pn-num${status === 'done' ? ' pn-num--done' : status === 'progress' ? ' pn-num--progress' : ''}`}>{String(topic.order).padStart(2, '0')}</span>
-          <div><b>{topic.title}</b><small>Open station</small></div>
+          <div><b lang="en" dir="auto">{topic.title}</b><small>{t('btn.openStation')}</small></div>
           <span className={`pn-status${status === 'done' ? ' is-done' : status === 'progress' ? ' is-progress' : ''}`}>{STATUS_LABEL[status]}</span></Link></li>; })}</ul>
-      <p className="pn-note">Your teacher can see your progress and answers on these stations.</p>
+      <p className="pn-note">{t('class.privacy')}</p>
     </div>}
     {submission && <div className="pn-submission">
       <button type="button" className="pn-filebtn" onClick={view}><Clip size={20}/><span>{submission.file_name}</span></button>
-      <small>Handed in {formatDate(submission.submitted_at)}</small>
-      {submission.graded_at && <div className="pn-feedback"><b>Grade: {submission.grade || '—'}</b>{submission.feedback && <p>{submission.feedback}</p>}</div>}
+      <small>{t('phone.classes.handedInOn', {date: formatDate(submission.submitted_at)})}</small>
+      {submission.graded_at && <div className="pn-feedback"><b>{t('phone.classes.grade', {grade: submission.grade || '—'})}</b>{submission.feedback && <p dir="auto">{submission.feedback}</p>}</div>}
     </div>}
-    <button type="button" className={`pn-btn ${submission ? 'pn-btn--ghost' : 'pn-btn--teal'}`} onClick={() => setHandIn(true)}>{submission ? 'Replace your file' : 'Hand in'}</button>
+    <button type="button" className={`pn-btn ${submission ? 'pn-btn--ghost' : 'pn-btn--teal'}`} onClick={() => setHandIn(true)}>{submission ? t('class.file.replace') : t('btn.handIn')}</button>
     <Notice>{message}</Notice>
-    {handIn && <HandIn client={client} user={user} cls={cls} assignment={assignment} submission={submission} hasStations={assigned.length > 0} onClose={() => setHandIn(false)} onChanged={() => { setMessage('Handed in. Your teacher can see it now.'); onChanged(); }}/>}
+    {handIn && <HandIn client={client} user={user} cls={cls} assignment={assignment} submission={submission} hasStations={assigned.length > 0} onClose={() => setHandIn(false)} onChanged={() => { setMessage(t('class.file.handedIn')); onChanged(); }}/>}
   </article>;
 }
 
@@ -100,16 +101,16 @@ function ClassView({client, user, cls, onLeft}) {
   }, [client, cls.id, user.id]);
   useEffect(() => { load(); }, [load]);
   async function leave() {
-    if (await confirm({title: `Leave ${cls.name}?`, text: 'Your handed-in work stays with your teacher.', action: 'Leave class'})) {
+    if (await confirm({title: tPlain('phone.classes.leaveTitle', {name: cls.name}), text: t('phone.classes.leaveText'), action: t('btn.leaveClass')})) {
       await client.from('class_members').delete().eq('class_id', cls.id).eq('user_id', user.id); onLeft();
     }
   }
   return <section className="pn-classview" aria-label={cls.name}>
     <ClassLeaderboard client={client} classId={cls.id}/>
-    <h2 className="pn-section-title">Assignments<small>{cls.name}</small></h2>
-    {!data ? <p className="pn-note" role="status">Loading…</p> : data.assignments.length === 0 ? <p className="pn-card pn-card--plain pn-note">No assignments yet.</p>
+    <h2 className="pn-section-title">{t('phone.classes.assignments')}<small><bdi>{cls.name}</bdi></small></h2>
+    {!data ? <p className="pn-note" role="status">{t('common.loading')}</p> : data.assignments.length === 0 ? <p className="pn-card pn-card--plain pn-note">{t('class.noAssignments')}</p>
       : data.assignments.map(a => <AssignmentCard key={a.id} client={client} user={user} cls={cls} assignment={a} submission={data.submissions.find(s => s.assignment_id === a.id)} onChanged={load}/>)}
-    <button type="button" className="pn-link-btn pn-danger" onClick={leave}>Leave this class</button>
+    <button type="button" className="pn-link-btn pn-danger" onClick={leave}>{t('btn.leaveThisClass')}</button>
     {confirmNode}
   </section>;
 }
@@ -132,27 +133,27 @@ export default function PhoneClasses() {
     const form = event.currentTarget, code = new FormData(form).get('code');
     const {data, error} = await client.rpc('join_class', {p_code: code, p_display_name: profileDetails(user).name || user.email.split('@')[0]});
     if (error) { setMessage(friendlyError(error)); return; }
-    form.reset(); setMessage(`You joined ${data[0].class_name}.`); await load(); setSelected(data[0].class_id);
+    form.reset(); setMessage(t('class.joined', {name: data[0].class_name})); await load(); setSelected(data[0].class_id);
   }
   const current = classes?.find(c => c.id === selected);
   return <main className="pn-screen">
-    <header><p className="pn-eyebrow">Classroom</p><h1 className="pn-title">My classes</h1></header>
-    <p className="pn-body">Join your teacher’s class, hand in assignments and see your feedback.</p>
+    <header><p className="pn-eyebrow">{t('phone.classes.eyebrow')}</p><h1 className="pn-title">{t('phone.classes.title')}</h1></header>
+    <p className="pn-body">{t('class.myLede')}</p>
     <Gate>
-      {unavailable ? <Notice>The classroom isn’t set up on this site yet.</Notice> : <>
+      {unavailable ? <Notice>{t('class.notSetUpShort')}</Notice> : <>
         <form className="pn-card pn-join" onSubmit={join}>
-          <Field label="Class code" hint="Your teacher gives you a 6-character code."><input name="code" required minLength={6} maxLength={6} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="ABC234" className="pn-code-input"/></Field>
-          <button className="pn-btn pn-btn--teal">Join class</button>
+          <Field label={t('class.code')} hint={t('phone.classes.codeHint')}><input name="code" required minLength={6} maxLength={6} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="ABC234" className="pn-code-input" dir="ltr"/></Field>
+          <button className="pn-btn pn-btn--teal">{t('btn.joinClass')}</button>
         </form>
         <Notice tone={/^You joined/.test(message) ? 'ok' : 'info'}>{message}</Notice>
         <section aria-labelledby="pn-joined">
-          <h2 className="pn-section-title" id="pn-joined">Joined</h2>
-          {classes === null ? <p className="pn-note" role="status">Loading…</p> : classes.length === 0 ? <p className="pn-card pn-card--plain pn-note">You haven’t joined a class yet. Ask your teacher for the 6-letter code.</p>
+          <h2 className="pn-section-title" id="pn-joined">{t('class.joinedTitle')}</h2>
+          {classes === null ? <p className="pn-note" role="status">{t('common.loading')}</p> : classes.length === 0 ? <p className="pn-card pn-card--plain pn-note">{t('class.noneJoined')}</p>
             : <ul className="pn-rows">{classes.map(c => <li key={c.id}><button type="button" className={`pn-row-card pn-row-btn${c.id === selected ? ' is-done' : ''}`} aria-current={c.id === selected} onClick={() => setSelected(c.id)}>
-              <span className="pn-num pn-num--icon"><People size={20}/></span><div><b>{c.name}</b><small>{c.id === selected ? 'Showing assignments below' : 'Tap to see assignments'}</small></div></button></li>)}</ul>}
+              <span className="pn-num pn-num--icon"><People size={20}/></span><div><b dir="auto">{c.name}</b><small>{c.id === selected ? t('phone.classes.showing') : t('phone.classes.tapToSee')}</small></div></button></li>)}</ul>}
         </section>
-        {current && <ClassView key={current.id} client={client} user={user} cls={current} onLeft={() => { setSelected(null); setMessage(`You left ${current.name}.`); load(); }}/>}
-        <Link className="pn-row-card pn-row-card--dark pn-row-link" to="/play"><span className="pn-num pn-num--icon"><Play size={20}/></span><div><b>Join a live quiz</b><small>Enter the PIN from your teacher’s screen</small></div></Link>
+        {current && <ClassView key={current.id} client={client} user={user} cls={current} onLeft={() => { setSelected(null); setMessage(t('class.left', {name: current.name})); load(); }}/>}
+        <Link className="pn-row-card pn-row-card--dark pn-row-link" to="/play"><span className="pn-num pn-num--icon"><Play size={20}/></span><div><b>{t('phone.classes.joinQuiz')}</b><small>{t('phone.classes.joinQuizHint')}</small></div></Link>
       </>}
     </Gate>
   </main>;

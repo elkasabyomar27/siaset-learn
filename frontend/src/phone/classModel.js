@@ -1,11 +1,13 @@
 // Pure helpers for the phone classroom screens. The rules match the desktop pages so a student sees the same status in both.
 
+import {tPlain} from '../i18n/index.js';
+
 /** The status pill: a handed-in file decides it when there is one; otherwise station progress does. */
 export function assignmentPill({submission, overdue, stationsTotal, stationsDone}) {
-  if (submission?.graded_at) return {label: 'Graded', tone: 'graded'};
-  if (submission) return {label: 'Handed in', tone: 'done'};
-  if (stationsTotal > 0 && stationsDone === stationsTotal) return {label: 'Stations done', tone: 'done'};
-  return overdue ? {label: 'Overdue', tone: 'late'} : {label: 'To do', tone: ''};
+  if (submission?.graded_at) return {label: tPlain('class.pill.graded'), tone: 'graded'};
+  if (submission) return {label: tPlain('class.pill.handedIn'), tone: 'done'};
+  if (stationsTotal > 0 && stationsDone === stationsTotal) return {label: tPlain('class.pill.stationsDone'), tone: 'done'};
+  return overdue ? {label: tPlain('class.pill.overdue'), tone: 'late'} : {label: tPlain('class.pill.todo'), tone: ''};
 }
 
 /** "123456" -> "123 456", for the big join PIN. */

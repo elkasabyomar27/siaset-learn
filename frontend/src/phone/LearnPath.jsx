@@ -6,6 +6,7 @@ import {StatsStrip} from './chrome.jsx';
 import {DailyStrip, ReviewCard, StreakBanner} from './DailyUi.jsx';
 import {InstallPrompt} from './InstallUi.jsx';
 import {Check, Chevron, Book, Flask, Star} from './icons.jsx';
+import {t, tPlain} from '../i18n/index.js';
 
 const MODULE_KEY = 'siaset-phone-module-v1';
 const STARTED_KEY = 'siaset-phone-started-v1';
@@ -45,16 +46,16 @@ function Strand({height}) {
 function Station({stop, side, current}) {
   const lab = stop.learning.kind === 'laboratory';
   const state = stop.completed ? 'done' : current ? 'current' : 'open';
-  const verb = stop.completed ? 'Station done' : current ? 'Start station' : 'Station';
-  const label = `${verb}: ${stop.title}`;
+  const verb = stop.completed ? tPlain('phone.path.stationDone') : current ? tPlain('btn.startStation') : tPlain('phone.path.station');
+  const label = tPlain('phone.path.nodeLabel', {verb, title: stop.title});
   const body = stop.completed ? <Check size={30} stroke="#FFFFFF" width={3}/> : current ? <Flask size={38} stroke="#10283F"/> : lab ? <Flask size={26} stroke="#526B7C"/> : <Book size={26} stroke="#526B7C"/>;
   return <div className={`pn-row${current ? ' is-current' : ''}`} style={{'--x': side === 'left' ? '31%' : '69%', height: ROW + (current ? CURRENT_EXTRA : 0)}}>
-    {current && <div className="pn-bubble"><p>Up next</p><p>{stop.title}</p></div>}
+    {current && <div className="pn-bubble"><p>{t('phone.path.upNext')}</p><p lang="en" dir="auto">{stop.title}</p></div>}
     <div className="pn-node-wrap" style={{top: current ? CURRENT_EXTRA : 8}}>
       {stop.href
         ? <Link to={stop.href} className={`pn-node pn-node--${state}`} aria-label={label} data-station={stop.id}>{body}</Link>
-        : <span className={`pn-node pn-node--${state} is-unavailable`} role="img" aria-label={`${stop.title}, not available yet`}>{body}</span>}
-      {!current && <span className="pn-node-label" aria-hidden="true">{stop.title}</span>}
+        : <span className={`pn-node pn-node--${state} is-unavailable`} role="img" aria-label={tPlain('phone.path.unavailable', {title: stop.title})}>{body}</span>}
+      {!current && <span className="pn-node-label" aria-hidden="true" lang="en" dir="auto">{stop.title}</span>}
     </div>
   </div>;
 }
@@ -63,11 +64,11 @@ function Unit({unit, current}) {
   const height = unit.stops.reduce((sum, stop) => sum + ROW + (stop.id === current?.id ? CURRENT_EXTRA : 0), PAD * 2);
   return <section className="pn-unit" aria-labelledby={`unit-${unit.id}`}>
     <div className="pn-banner">
-      <p className="pn-banner-eyebrow">Unit {unit.index} of {unit.total}</p>
-      <h2 id={`unit-${unit.id}`}>{unit.title}</h2>
+      <p className="pn-banner-eyebrow">{t('phone.path.unitOf', {n: unit.index, m: unit.total})}</p>
+      <h2 id={`unit-${unit.id}`} lang="en" dir="auto">{unit.title}</h2>
       <div className="pn-banner-progress">
-        <div className="pn-bar" role="progressbar" aria-label={`${unit.title} progress`} aria-valuemin={0} aria-valuemax={unit.stops.length} aria-valuenow={unit.done}><span style={{width: `${unit.stops.length ? unit.done / unit.stops.length * 100 : 0}%`}}/></div>
-        <span>{unit.done} of {unit.stops.length}</span>
+        <div className="pn-bar" role="progressbar" aria-label={tPlain('phone.path.unitProgress', {title: unit.title})} aria-valuemin={0} aria-valuemax={unit.stops.length} aria-valuenow={unit.done}><span style={{width: `${unit.stops.length ? unit.done / unit.stops.length * 100 : 0}%`}}/></div>
+        <span>{t('phone.path.nOfM', {n: unit.done, m: unit.stops.length})}</span>
       </div>
     </div>
     <div className="pn-strand-wrap" style={{height}}>
@@ -98,16 +99,16 @@ function ModuleSheet({summaries, activeId, onClose, opener}) {
   return <div className="pn-scrim" onClick={onClose}>
     <div className="pn-modal" role="dialog" aria-modal="true" aria-labelledby="module-sheet-title" ref={sheet} onClick={event => event.stopPropagation()}>
       <span className="pn-grabber" aria-hidden="true"/>
-      <h2 id="module-sheet-title">Choose a module</h2>
+      <h2 id="module-sheet-title">{t('phone.path.chooseModule')}</h2>
       <ul className="pn-module-list">
         {summaries.map(item => <li key={item.id}>
           <Link to={item.basePath} onClick={onClose} className={`pn-module${item.id === activeId ? ' is-active' : ''}`} aria-current={item.id === activeId ? 'true' : undefined}>
-            <span className="pn-module-text"><b>{item.title}</b><small>{item.done} of {item.total} stations</small></span>
+            <span className="pn-module-text"><b lang="en">{item.title}</b><small>{t('phone.path.moduleStations', {done: item.done, total: item.total})}</small></span>
             <span className="pn-bar pn-bar--light" aria-hidden="true"><span style={{width: `${item.percent}%`}}/></span>
           </Link>
         </li>)}
       </ul>
-      <button type="button" className="pn-btn pn-btn--ghost" onClick={onClose}>Close</button>
+      <button type="button" className="pn-btn pn-btn--ghost" onClick={onClose}>{t('btn.close')}</button>
     </div>
   </div>;
 }
@@ -141,18 +142,18 @@ export default function LearnPath() {
   return <div className="pn-path">
     <header className="pn-path-header">
       <img className="pn-logo" src="/branding/siaset-logo-compact-light.svg" alt="SiaSet" width="112" height="32"/>
-      <button type="button" ref={opener} className="pn-module-pill" aria-label={`Switch module. Current: ${path.module.title}`} aria-haspopup="dialog" aria-expanded={sheet} onClick={() => setSheet(true)}>
-        <span className="pn-dot" aria-hidden="true"/><span className="pn-pill-text">{path.module.title}</span><Chevron size={14} stroke="#10283F"/>
+      <button type="button" ref={opener} className="pn-module-pill" aria-label={tPlain('phone.path.switchModule', {module: path.module.title})} aria-haspopup="dialog" aria-expanded={sheet} onClick={() => setSheet(true)}>
+        <span className="pn-dot" aria-hidden="true"/><span className="pn-pill-text" lang="en">{path.module.title}</span><Chevron size={14} stroke="#10283F"/>
       </button>
     </header>
     <div className="pn-path-stats"><StatsStrip/><DailyStrip/></div>
     <div className="pn-path-cards"><StreakBanner/><ReviewCard/><InstallPrompt stationsDone={summaries.reduce((sum, item) => sum + item.done, 0)}/></div>
-    <h1 className="pn-sr">{path.module.title}: your path, {path.done} of {path.total} stations done</h1>
+    <h1 className="pn-sr">{t('phone.path.srTitle', {module: path.module.title, done: path.done, total: path.total})}</h1>
     {path.units.map(unit => <Unit key={unit.id} unit={unit} current={path.current}/>)}
     <div className="pn-row pn-row--end" style={{'--x': '50%', height: ROW}}>
       <div className="pn-node-wrap" style={{top: 8}}>
-        <Link to={assessmentHref} className="pn-node pn-node--open" aria-label={`Practice: ${path.module.title}`}><Star size={26} stroke="#526B7C"/></Link>
-        <span className="pn-node-label" aria-hidden="true">Practice</span>
+        <Link to={assessmentHref} className="pn-node pn-node--open" aria-label={tPlain('phone.path.practiceAria', {module: path.module.title})}><Star size={26} stroke="#526B7C"/></Link>
+        <span className="pn-node-label" aria-hidden="true">{t('phone.complete.practice')}</span>
       </div>
     </div>
     {sheet && <ModuleSheet summaries={summaries} activeId={path.module.id} onClose={closeSheet} opener={opener.current}/>}
