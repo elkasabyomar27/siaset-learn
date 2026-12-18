@@ -19,6 +19,7 @@ import {playSound} from './sound.js';
 import StationComplete from './StationComplete.jsx';
 import PhoneStation from './PhoneStation.jsx';
 import {Close} from './icons.jsx';
+import {t, tPlain, uiLang} from '../i18n/index.js';
 
 const ActivityHost = lazy(() => import('./ActivityHost.jsx'));
 
@@ -31,9 +32,9 @@ const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A view's annotations in order. Colour only helps reading: terminal ends, genes and host DNA are told apart by their own labels. */
 const blockKind = text => /TSD|host/i.test(text) ? 'is-host' : /\bend\b|TIR|IS\d|terminal/i.test(text) ? 'is-ends' : /transposase|gene|encod/i.test(text) ? 'is-gene' : '';
 function BlockMap({title, blocks}) {
-  return <figure className="pn-map" aria-label={`${title}: ${blocks.join(', ')}`}>
+  return <figure className="pn-map" aria-label={`${title}: ${blocks.join(', ')}`} lang="en" dir="ltr">
     <ol>{blocks.map((block, i) => <li key={`${i}-${block}`} className={blockKind(block)}>{block}</li>)}</ol>
-    <figcaption>Schematic, not to scale.</figcaption>
+    <figcaption {...uiLang()}>{t('phone.lesson.schematic')}</figcaption>
   </figure>;
 }
 
@@ -45,18 +46,18 @@ function IntroStep({topic, lesson, chip}) {
   const text = lesson.concept;
   const present = lesson.terms.map(item => text.toLowerCase().includes(item.toLowerCase()));
   const pieces = term ? text.split(new RegExp(`(${escapeRegExp(term)})`, 'ig')) : [text];
-  return <StepShell chip={chip} title={challenge ?? topic.title}>
-    <p className="pn-lede">{place ? `Station ${place.index} of ${place.total} · ${place.module.title}` : topic.title}</p>
+  return <StepShell chip={chip} title={challenge ?? topic.title} contentLang="en">
+    <p className="pn-lede">{place ? t('phone.lesson.stationOf', {n: place.index, m: place.total, module: <span lang="en">{place.module.title}</span>}) : <span lang="en">{topic.title}</span>}</p>
     <div className="pn-card">
-      <p className="pn-card-title">You will be able to</p>
-      <ul className="pn-goals">{objectives.map(item => <li key={item}><span className="pn-goal-mark" aria-hidden="true"/>{item}</li>)}</ul>
+      <p className="pn-card-title">{t('phone.lesson.ableTo')}</p>
+      <ul className="pn-goals" lang="en" dir="auto">{objectives.map(item => <li key={item}><span className="pn-goal-mark" aria-hidden="true"/>{item}</li>)}</ul>
     </div>
     <div className="pn-keyidea">
-      <p className="pn-label">Key idea</p>
-      <p className="pn-body">{pieces.map((piece, i) => term && piece.toLowerCase() === term.toLowerCase() ? <mark key={i}>{piece}</mark> : <Fragment key={i}>{piece}</Fragment>)}</p>
+      <p className="pn-label">{t('phone.lesson.keyIdea')}</p>
+      <p className="pn-body" lang="en" dir="auto">{pieces.map((piece, i) => term && piece.toLowerCase() === term.toLowerCase() ? <mark key={i}>{piece}</mark> : <Fragment key={i}>{piece}</Fragment>)}</p>
       <div>
-        <p className="pn-label">{present.some(Boolean) ? 'Tap a term to find it in the text' : 'Terms in this station'}</p>
-        <div className="pn-terms">
+        <p className="pn-label">{present.some(Boolean) ? t('phone.lesson.tapTerm') : t('phone.lesson.terms')}</p>
+        <div className="pn-terms" lang="en">
           {lesson.terms.map((item, i) => present[i]
             ? <button key={item} type="button" className="pn-term" aria-pressed={term === item} onClick={() => setTerm(term === item ? null : item)}>{item}</button>
             : <span key={item} className="pn-term pn-term--plain">{item}</span>)}
@@ -69,11 +70,11 @@ function IntroStep({topic, lesson, chip}) {
 /** Lab stations keep the plain goal screen. */
 function GoalStep({topic, chip}) {
   const challenge = challengeFor(topic.id), place = positionInModule(topic.id);
-  return <StepShell chip={chip} title={challenge ?? topic.title}>
-    <p className="pn-lede">{place ? `Station ${place.index} of ${place.total} · ${place.module.title}` : topic.title}</p>
+  return <StepShell chip={chip} title={challenge ?? topic.title} contentLang="en">
+    <p className="pn-lede">{place ? t('phone.lesson.stationOf', {n: place.index, m: place.total, module: <span lang="en">{place.module.title}</span>}) : <span lang="en">{topic.title}</span>}</p>
     <div className="pn-card">
-      <p className="pn-card-title">You will be able to</p>
-      <ul className="pn-goals">{topic.learningObjectives.map(text => <li key={text}><span className="pn-goal-mark" aria-hidden="true"/>{text}</li>)}</ul>
+      <p className="pn-card-title">{t('phone.lesson.ableTo')}</p>
+      <ul className="pn-goals" lang="en" dir="auto">{topic.learningObjectives.map(text => <li key={text}><span className="pn-goal-mark" aria-hidden="true"/>{text}</li>)}</ul>
     </div>
   </StepShell>;
 }
@@ -81,9 +82,9 @@ function GoalStep({topic, chip}) {
 function ActivityStep({topic, lesson, done}) {
   const lab = topic.learning?.kind === 'laboratory';
   const activity = activityFor(topic.id);
-  return <PhoneStation title={lab ? topic.title : (challengeFor(topic.id) ?? topic.title)} chip={lab || !activity ? 'Hands-on lab' : `Hands-on: ${activity}`} activity={lab ? 'lab' : lesson?.id}>
-    {lab && !done && <p className="pn-station-note">Finish the lab and press Save to unlock the next step.</p>}
-    <Suspense fallback={<p className="pn-station-note" role="status">Setting up the bench…</p>}><ActivityHost lessonId={lesson?.id} laboratory={lab}/></Suspense>
+  return <PhoneStation title={lab ? topic.title : (challengeFor(topic.id) ?? topic.title)} chip={lab || !activity ? tPlain('phone.lesson.handsOnLab') : tPlain('phone.lesson.handsOn', {activity})} activity={lab ? 'lab' : lesson?.id}>
+    {lab && !done && <p className="pn-station-note">{t('phone.lesson.finishLab')}</p>}
+    <Suspense fallback={<p className="pn-station-note" role="status">{t('common.settingUp')}</p>}><ActivityHost lessonId={lesson?.id} laboratory={lab}/></Suspense>
   </PhoneStation>;
 }
 
@@ -155,18 +156,18 @@ function Player({topic}) {
   if (showComplete) return <StationComplete topic={topic} module={module} session={session.current} lesson={lesson} fresh={!completeAtOpen.current} onReset={lesson ? () => { progressRepository.resetLesson(lesson.id); session.current = newSession(); navigate({pathname, search, hash: ''}, {replace: true}); } : undefined}/>;
 
   const chip = step.chip;
-  const continueLabel = last ? 'Finish' : 'Continue';
+  const continueLabel = last ? t('btn.finish') : t('btn.continue');
   let body;
   switch (step.type) {
     case 'intro': body = <IntroStep topic={topic} lesson={lesson} chip={chip}/>; break;
     case 'goal': body = <GoalStep topic={topic} chip={chip}/>; break;
     case 'terms': {
       const item = clozeItems(lesson)[step.index];
-      body = <AnswerStep key={step.id} dock={dock} chip={chip} title="Which term fits the blank?" options={item.options} correctIndex={item.correctIndex}
+      body = <AnswerStep key={step.id} dock={dock} chip={chip} title={t('phone.lesson.whichTerm')} options={item.options} correctIndex={item.correctIndex}
         lead={<p className="pn-cloze">{item.blanked}</p>}
         savedCorrect={!!session.current.practice[step.ref]?.right}
         submit={choice => recordPractice(step.ref, choice === item.correctIndex)}
-        right={`Full sentence: ${item.sentence}`} wrong="Not that term. Read the sentence again, then try another."
+        right={t('phone.lesson.fullSentence', {sentence: item.sentence})} wrong={t('phone.lesson.notThatTerm')}
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
     }
@@ -178,7 +179,7 @@ function Player({topic}) {
         const {options, correctIndex} = matchOptions(lesson, step.index);
         body = <AnswerStep key={step.id} dock={dock} chip={chip} title={variant.label} options={options} correctIndex={correctIndex}
           diagram={<BlockMap title={variant.label} blocks={variant.blocks}/>}
-          lead={<p className="pn-body"><b>Which explanation fits this view?</b> <span className="pn-count">View {step.position} of {step.of}</span></p>}
+          lead={<p className="pn-body" {...uiLang()}><b>{t('phone.lesson.whichExplanation')}</b> <span className="pn-count">{t('phone.lesson.viewOf', {n: step.position, m: step.of})}</span></p>}
           savedCorrect={savedView}
           submit={choice => {
             const ok = choice === correctIndex;
@@ -186,17 +187,17 @@ function Player({topic}) {
             if (ok && !progressRepository.getSnapshot().progress[lesson.id]?.inspected?.includes(step.index)) progressRepository.recordLesson(lesson.id, 'inspect', step.index);
             return {ok, xp: 0};
           }}
-          right={`Yes, that explanation fits “${variant.label}”.`} wrong="That explanation belongs to a different view. Compare the diagram with each one, then try again."
+          right={t('phone.lesson.fits', {label: variant.label})} wrong={t('phone.lesson.otherView')}
           onContinue={advance} continueLabel={continueLabel}/>;
         break;
       }
       const options = outcomeChoices(lesson), correctIndex = options.indexOf(variant.outcome);
       body = <AnswerStep key={step.id} dock={dock} chip={chip} title={variant.label} options={options} correctIndex={correctIndex}
         diagram={<BlockMap title={variant.label} blocks={variant.blocks}/>}
-        lead={<p className="pn-body"><b>Predict the outcome for this set-up.</b> <span className="pn-count">View {step.position} of {step.of}</span></p>}
+        lead={<p className="pn-body" {...uiLang()}><b>{t('phone.lesson.predict')}</b> <span className="pn-count">{t('phone.lesson.viewOf', {n: step.position, m: step.of})}</span></p>}
         savedCorrect={savedView}
         submit={choice => { const ok = options[choice] === variant.outcome; if (!ok) miss(); if (ok) progressRepository.recordLesson(lesson.id, 'inspect', step.index); return {ok, xp: 0}; }}
-        right={`Supported by this context. Expected: ${variant.outcome}. ${variant.explanation}`} wrong="Look at the diagram again, then try another outcome."
+        right={t('phone.lesson.supported', {outcome: variant.outcome, explanation: variant.explanation})} wrong={t('phone.lesson.lookAgain')}
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
     }
@@ -206,7 +207,7 @@ function Player({topic}) {
       body = <AnswerStep key={step.id} dock={dock} chip={chip} tone={step.kind === 'exercise' ? 'teal' : 'amber'} title={question.question} options={question.options} correctIndex={question.correct} shuffleSeed={`${lesson.id}:${step.kind}`}
         savedCorrect={isCorrect(question, record?.[step.kind])}
         submit={choice => recordAnswer(step.kind, choice)}
-        right={question.explanation} wrong={`Hint: ${question.explanation}`}
+        right={question.explanation} wrong={t('phone.lesson.hint', {text: question.explanation})}
         onContinue={advance} continueLabel={continueLabel}/>;
       break;
     }
@@ -226,10 +227,10 @@ function Player({topic}) {
   const blocked = hearts.blocked && !completeAtOpen.current && HEART_STEPS.includes(step.type) && !answered;
   return <div className={`pn-lesson${station ? ' pn-lesson--station' : ''}`}>
     <header className="pn-lesson-top">
-      <Link to={module.basePath} className="pn-close" aria-label="Close lesson"><Close size={22} stroke="#526B7C"/></Link>
-      <div className="pn-bar pn-bar--lesson" role="progressbar" aria-label="Lesson progress" aria-valuenow={at} aria-valuemin={0} aria-valuemax={steps.length}><span style={{width: `${at / steps.length * 100}%`}}/></div>
+      <Link to={module.basePath} className="pn-close" aria-label={t('phone.lesson.close')}><Close size={22} stroke="#526B7C"/></Link>
+      <div className="pn-bar pn-bar--lesson" role="progressbar" aria-label={t('phone.lesson.progress')} aria-valuenow={at} aria-valuemin={0} aria-valuemax={steps.length}><span style={{width: `${at / steps.length * 100}%`}}/></div>
       <HeartPill/>
-      <span className="pn-step-count">{at}/{steps.length}</span>
+      <bdi className="pn-step-count" dir="ltr">{at}/{steps.length}</bdi>
     </header>
     <main className="pn-lesson-main" id="main-content" tabIndex={-1} key={step.id}>{body}</main>
     {blocked && <OutOfHearts backTo={module.basePath}/>}
@@ -244,7 +245,7 @@ export default function PhoneLesson({moduleId}) {
   const topic = moduleId
     ? allTopics.find(item => item.id === topicId && moduleForTopic(item.id)?.id === moduleId)
     : allTopics.find(item => item.learning?.experiment === experimentFromParams(params));
-  if (!topic) return <main className="pn-note-page"><h1 className="pn-h1">Station not found</h1><p className="pn-body">That station is not on the path.</p><Link className="pn-btn pn-btn--teal" to="/learn">Back to the path</Link></main>;
+  if (!topic) return <main className="pn-note-page"><h1 className="pn-h1">{t('phone.lesson.notFound')}</h1><p className="pn-body">{t('phone.lesson.notOnPath')}</p><Link className="pn-btn pn-btn--teal" to="/learn">{t('btn.backToPath')}</Link></main>;
   if (moduleId && topic.learning?.kind === 'laboratory') return <Navigate replace to={`/lab/transposable-elements?experiment=${topic.learning.experiment}`}/>;
   return <Player key={topic.id} topic={topic}/>;
 }

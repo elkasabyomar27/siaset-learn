@@ -175,5 +175,6 @@ test('a prediction step does not give its answer away by chip position or by sho
   // The explanation states the outcome, so it may only appear in the verdict (right copy), never as the lead before the answer.
   const player = readFileSync(new URL('../LessonPlayer.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(player, /Defined context:<\/b> \{variant\.explanation\}/);
-  assert.match(player, /right=\{`Supported by this context\. Expected: \$\{variant\.outcome\}\. \$\{variant\.explanation\}`\}/);
+  assert.match(player, /right=\{t\('phone\.lesson\.supported', \{outcome: variant\.outcome, explanation: variant\.explanation\}\)\}/);
+  assert.match(readFileSync(new URL('../../i18n/en.js', import.meta.url), 'utf8'), /supported: 'Supported by this context\. Expected: \{outcome\}\. \{explanation\}'/);
 });

@@ -102,6 +102,9 @@ export function t(key, vars) {
 /** `t` as plain text without isolation marks, for places that are not rendered HTML: document titles, aria-labels, notifications. */
 export const tPlain = (key, vars) => String(t(key, vars)).replace(/[\u2066-\u2069]/g, '');
 
+/** lang and dir of the app language, to bring translated text back out of an English content block. */
+export const uiLang = () => ({lang: getLang(), dir: isRtl() ? 'rtl' : 'ltr'});
+
 /** Whether a key exists in the current language (no English fallback). */
 export const has = key => lookup(DICTIONARIES[getLang()], key) !== undefined;
 

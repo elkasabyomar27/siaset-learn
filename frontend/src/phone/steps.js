@@ -1,6 +1,7 @@
 import {lessonById} from '../features/transposable-elements/curriculum/lessons.js';
 import {isCorrect} from '../features/transposable-elements/lessonProgress.js';
 import {clozeItems, orderItem, seededShuffle} from './practice.js';
+import {tPlain} from '../i18n/index.js';
 
 // Steps are derived from the existing lesson object. Nothing is authored here, so the phone player
 // can never drift from the lessons that the progress contract is pinned to.
@@ -31,14 +32,14 @@ export function deriveLessonSteps(lesson) {
   if (!lesson) return [];
   const explorer = isExplorerLesson(lesson), order = orderItem(lesson);
   return [
-    {id: 'intro', type: 'intro', chip: 'Goal and key idea'},
-    ...clozeItems(lesson).map((item, n) => ({id: `terms-${n + 1}`, type: 'terms', chip: 'Fill the blank', index: n, ref: `${lesson.id}:terms:${n + 1}`})),
-    ...lesson.variants.map((variant, index) => ({id: `view-${index + 1}`, type: 'variant', chip: explorer ? 'Predict' : 'Match the view', index, position: index + 1, of: lesson.variants.length})),
-    ...(order ? [{id: 'order', type: 'order', chip: 'Put in order', ref: `${lesson.id}:order`}] : []),
-    {id: 'hands-on', type: 'activity', chip: 'Hands-on'},
-    {id: 'apply', type: 'question', kind: 'exercise', chip: 'Apply it'},
-    {id: 'check', type: 'question', kind: 'check', chip: 'Check'},
-    ...(lesson.check2 ? [{id: 'check-2', type: 'question', kind: 'check2', chip: 'Check'}] : []),
+    {id: 'intro', type: 'intro', chip: tPlain('phone.chip.goal')},
+    ...clozeItems(lesson).map((item, n) => ({id: `terms-${n + 1}`, type: 'terms', chip: tPlain('phone.chip.fill'), index: n, ref: `${lesson.id}:terms:${n + 1}`})),
+    ...lesson.variants.map((variant, index) => ({id: `view-${index + 1}`, type: 'variant', chip: explorer ? tPlain('phone.chip.predict') : tPlain('phone.chip.match'), index, position: index + 1, of: lesson.variants.length})),
+    ...(order ? [{id: 'order', type: 'order', chip: tPlain('phone.chip.order'), ref: `${lesson.id}:order`}] : []),
+    {id: 'hands-on', type: 'activity', chip: tPlain('phone.chip.handsOn')},
+    {id: 'apply', type: 'question', kind: 'exercise', chip: tPlain('phone.chip.apply')},
+    {id: 'check', type: 'question', kind: 'check', chip: tPlain('phone.chip.check')},
+    ...(lesson.check2 ? [{id: 'check-2', type: 'question', kind: 'check2', chip: tPlain('phone.chip.check')}] : []),
   ];
 }
 

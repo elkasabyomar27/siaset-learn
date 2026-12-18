@@ -1,4 +1,5 @@
 import {clozeItems, seededShuffle} from './practice.js';
+import {tPlain} from '../i18n/index.js';
 
 // The quick daily review: questions drawn from lessons the learner has finished. Nothing is authored here.
 // Lessons are passed in, so the selection never depends on which curriculum happens to be loaded.
@@ -14,9 +15,9 @@ export function reviewPool(lessons) {
     for (const kind of KINDS) {
       const q = lesson[kind];
       if (!q || !Array.isArray(q.options) || !Number.isInteger(q.correct)) continue;
-      pool.push({id: `${lesson.id}:${kind}`, lessonId: lesson.id, source: kind, chip: kind === 'exercise' ? 'Apply it' : 'Check', title: q.question, options: q.options, correct: q.correct, explanation: q.explanation});
+      pool.push({id: `${lesson.id}:${kind}`, lessonId: lesson.id, source: kind, chip: kind === 'exercise' ? tPlain('phone.chip.apply') : tPlain('phone.chip.check'), title: q.question, options: q.options, correct: q.correct, explanation: q.explanation});
     }
-    clozeItems(lesson).forEach((item, n) => pool.push({id: `${lesson.id}:terms:${n + 1}`, lessonId: lesson.id, source: 'terms', chip: 'Fill the blank', title: 'Which term fits the blank?', lead: item.blanked, options: item.options, correct: item.correctIndex, explanation: `Full sentence: ${item.sentence}`}));
+    clozeItems(lesson).forEach((item, n) => pool.push({id: `${lesson.id}:terms:${n + 1}`, lessonId: lesson.id, source: 'terms', chip: tPlain('phone.chip.fill'), title: tPlain('phone.lesson.whichTerm'), lead: item.blanked, options: item.options, correct: item.correctIndex, explanation: tPlain('phone.lesson.fullSentence', {sentence: item.sentence})}));
   }
   return pool;
 }
